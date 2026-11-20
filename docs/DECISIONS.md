@@ -54,3 +54,13 @@ One line per decision that the specification left open, or where we chose a spec
 - A price RESTORE (value score back ≥ 3.8) is recorded as an already-Resolved `PriceReduction` flag, so the rule knows when the price last changed.
 - Rating comments go to MongoDB first with a placeholder `rating_id` ("pending-trip-N", unique per trip), because the real `Rating_ID` only exists after the MySQL insert; the document is updated right after. If the MySQL insert fails, the comment document is deleted again.
 - `LOKY_MAX_CPU_COUNT` is set in `app/__init__.py` to silence a harmless joblib warning on Windows 11 (no `wmic` tool).
+
+## Phases 5–6 – ML, relocation, nightly job
+- Forecast evaluation is ONE-day-ahead on the 8-week test window (lags come from real past values), which is the fair comparison with the "same weekday last week" baseline. The live 7-day forecast is recursive (later days use earlier predictions), so its real accuracy for days 2–7 is lower than the reported test metric.
+- Forecast dates are today … today+6 (Bengaluru calendar). Prices for later dates use m0 = 1.00 (no `Price_Factor` row).
+- Rating models use the vehicle's CURRENT condition (we do not keep condition history), a small known leak, written in ML.md.
+- Value-score "price ratio" for the rating model = price ÷ market reference (type base rate), the same definition the simulator used.
+- Relocation: the capacity constraint is `inflow − outflow ≤ max(0, capacity − units already at the branch)`. If a branch is already over capacity, nothing more may arrive, but it is not forced to send cars away. Generating a new plan marks older `Proposed` plans for the same days as `Expired` (they are replaced). Resources already in a Proposed/Approved plan are never picked twice.
+- Relocation runs are recorded in `ML_Model_Run` (model name `relocation`, no artifact) so every plan row can point to the run that created it.
+- Driver demand per branch = four-wheeler forecast × that branch's historical driver-request share × 1.2, as specified.
+- The nightly job's step 7 records whether the summary could be written to MongoDB (it reports "not stored" in degraded mode).
