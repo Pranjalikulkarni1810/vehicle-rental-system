@@ -28,3 +28,15 @@ One line per decision that the specification left open, or where we chose a spec
 - `v_profit_monthly` simplifications: driver salaries are charged to the driver's CURRENT branch for every month since they joined; maintenance is charged to the vehicle's current branch (Maintenance has no branch column).
 - `JSON_TABLE` cannot take a subquery as input, so the loyalty function first reads the JSON into a variable.
 - Development note: this project was built in a folder with a very long Windows path; Windows cannot load native Python libraries (numpy, cryptography) from paths over 260 characters. If you see "The filename or extension is too long", move the project to a short folder such as `C:\code\vehicle-rental`.
+
+## Phase 3 – synthetic data
+- The pricing formula lives in `services/pricing_core.py` as pure functions (no database access); `services/pricing.py` (Phase 4) only gathers inputs from MySQL. So the generator used the REAL pricing formula from the start instead of a temporary per-km stub, and no re-seed was needed after Phase 4.
+- Within each simulated day, requests are handled in time order, and a (vehicle, start) slot used by a cancelled booking is not reused, because UNIQUE(Vehicle_ID, Start_Date) covers cancelled rows too.
+- Without any rebalancing the deliberate one-way imbalance would empty Electronic City within weeks, so the simulation includes a historical "weekly manual rebalancing" every Monday (stored as Executed `Relocation_Plan` rows with no model run). This also gives the profit view real relocation costs.
+- A one-way drop is turned into a round trip if the drop branch is already at vehicle (or driver) capacity, so no branch ever exceeds capacity.
+- Ground truth for conversion: each request is shown a price and the customer books with probability `sigmoid(2.2 − 3.0·(price_ratio − 1) − 0.15·one_way + 0.4·weekend + noise)`; requests that do not book stay as non-converted quotes. Each booking also gets 3–5 extra non-converted "browsing" quotes at a higher price ratio, as the spec asks; these make the learned curve somewhat steeper than the formula alone.
+- `value_score` uses price paid ÷ MARKET reference price (type base rate × billed km × duration factor + driver charge). Over-priced vehicles have a per-km price 33 % above their type's base rate; using `Per_KM_Price_Basic` itself as the reference would hide the over-pricing.
+- Synthetic customers get a bcrypt hash of a random secret that is thrown away, so they cannot log in; only the documented demo accounts have known passwords.
+- Trips still running "today" are stored as Active bookings with an InProgress trip, so staff can complete them in the admin UI.
+- Determinism: the same `--seed` and `--end-date` give the same rows (checked by checksum on two runs). Which trips count as "still Active" depends on the current clock time.
+- `--small` = 120 days and 300 customers (used by tests and `verify_all`).
