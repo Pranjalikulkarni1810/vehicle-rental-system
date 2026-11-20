@@ -1,0 +1,30 @@
+[project]
+name = "vehicle-rental-backend"
+version = "1.0.0"
+description = "Intelligent Vehicle Rental System - FastAPI backend, MySQL + MongoDB, ML models"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # FastAPI uses function calls (Depends) as default arguments by design
+
+[tool.black]
+line-length = 120
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = false
+disallow_untyped_defs = false

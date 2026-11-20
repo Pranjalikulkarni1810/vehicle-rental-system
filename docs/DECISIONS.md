@@ -11,3 +11,20 @@ One line per decision that the specification left open, or where we chose a spec
 - `make` is not installed on Windows by default, so every Makefile target has a PowerShell script equivalent; the README shows both.
 - Added `pydantic-settings` (reads `.env` into a typed settings object; it is the official Pydantic v2 split-out of `BaseSettings`), `email-validator` (needed by Pydantic's `EmailStr`), `cryptography` (PyMySQL needs it for MySQL 8's default `caching_sha2_password` login) and `tzdata` (Windows has no system time-zone database for `Asia/Kolkata`).
 - `bcrypt` is pinned to 4.0.1 because newer versions break `passlib`'s version check.
+
+## Phase 1–2 – database
+- Apply order is schema → seed_policy → routines → views → triggers, because the views call stored functions (e.g. `fn_loyalty_discount`) and MySQL checks them when a view is created.
+- SQL files are applied by a small Python runner (`app/db/init.py`) that understands `DELIMITER $$`, so no MySQL command-line client is needed on Windows.
+- `Vehicle_Type_Cost` got an extra `Default_Seats` column so `GET /api/vehicle-types` can list seats from one table.
+- `Entity_Flag` has a generated column `Open_Key` with a UNIQUE index: it is filled only while a flag is Open, so the database itself allows one Open flag per entity and type.
+- `fn_booking_driver_hours`: a booking uses at most `MAX_DRIVER_HOURS_PER_DAY` driver hours per booked day (a 3-day trip is 30 hours, not 72). The trigger, the view and Python all use this rule.
+- `sp_create_booking` also refuses a booking whose drop branch differs from where the vehicle's NEXT booking starts (otherwise a one-way trip would strand a later customer). Same idea for drivers in the assignment service.
+- A UNIQUE(Vehicle_ID, Start_Date) clash inside `sp_create_booking` is reported as `VEHICLE_OVERLAP`. Because that key also covers cancelled bookings, search hides a vehicle that has any booking with exactly the same start.
+- `sp_start_trip` also checks the staff member's branch (`WRONG_BRANCH`), that the vehicle is still Available and physically at the pickup branch.
+- `sp_complete_trip` stores the ACTUAL drop branch in `Booking.Drop_Branch_ID`, and if the car comes back early it shortens `Booking.End_Date` to the return time, so `fn_vehicle_branch_at` stays correct.
+- The Trip UPDATE trigger re-checks driver rules only when the driver changes or a cancelled trip is revived; starting or completing a trip with the same driver is never blocked.
+- The vehicle status trigger blocks ANY change away from Retired (not only to Available).
+- `sp_execute_relocation` refuses a vehicle/driver with any live booking ending after 06:00 of the planned day (the spec's ±6 h rule plus later bookings, which a move would break).
+- `v_profit_monthly` simplifications: driver salaries are charged to the driver's CURRENT branch for every month since they joined; maintenance is charged to the vehicle's current branch (Maintenance has no branch column).
+- `JSON_TABLE` cannot take a subquery as input, so the loyalty function first reads the JSON into a variable.
+- Development note: this project was built in a folder with a very long Windows path; Windows cannot load native Python libraries (numpy, cryptography) from paths over 260 characters. If you see "The filename or extension is too long", move the project to a short folder such as `C:\code\vehicle-rental`.

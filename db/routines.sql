@@ -1,0 +1,516 @@
+-- =====================================================================
+-- routines.sql : stored FUNCTIONS and PROCEDURES
+-- Applied by `python -m app.db.init` (which understands DELIMITER lines).
+-- Every routine is dropped and re-created, so the file is safe to re-run.
+--
+-- Error convention: SIGNAL SQLSTATE '45000' with a short CODE as the
+-- message (for example VEHICLE_NOT_AVAILABLE). The API turns the code
+-- into HTTP 409 (conflict) or 422 (invalid input).
+--
+-- The server clock is UTC (docker-compose sets --default-time-zone=+00:00),
+-- and we use UTC_TIMESTAMP() to make that explicit.
+-- =====================================================================
+
+DELIMITER $$
+
+-- ---------------------------------------------------------------------
+-- fn_policy_num: read a numeric constant from the Policy table.
+-- Keeps every business number in one table instead of in code.
+-- ---------------------------------------------------------------------
+DROP FUNCTION IF EXISTS fn_policy_num $$
+CREATE FUNCTION fn_policy_num(p_key VARCHAR(60)) RETURNS DECIMAL(12,4)
+READS SQL DATA
+BEGIN
+  RETURN (SELECT CAST(Policy_Value AS DECIMAL(12,4)) FROM Policy WHERE Policy_Key = p_key);
+END $$
+
+-- ---------------------------------------------------------------------
+-- fn_loyalty_discount: the highest discount whose trip threshold is
+-- <= the customer's completed trips. LOYALTY_TIERS is a JSON list of
+-- [threshold, discount] pairs, so we unpack it with JSON_TABLE.
+-- ---------------------------------------------------------------------
+DROP FUNCTION IF EXISTS fn_loyalty_discount $$
+CREATE FUNCTION fn_loyalty_discount(p_trips INT) RETURNS DECIMAL(4,3)
+READS SQL DATA
+BEGIN
+  DECLARE v_disc DECIMAL(4,3);
+  -- JSON_TABLE cannot take a subquery directly, so read the JSON text first.
+  DECLARE v_tiers JSON DEFAULT (SELECT Policy_Value FROM Policy WHERE Policy_Key = 'LOYALTY_TIERS');
+  SELECT COALESCE(MAX(t.disc), 0) INTO v_disc
+    FROM JSON_TABLE(
+           v_tiers,
+           '$[*]' COLUMNS (thr INT PATH '$[0]', disc DECIMAL(4,3) PATH '$[1]')) AS t
+   WHERE t.thr <= COALESCE(p_trips, 0);
+  RETURN v_disc;
+END $$
+
+-- ---------------------------------------------------------------------
+-- fn_vehicle_branch_at: where will the vehicle be at time p_ts?
+-- = drop branch of its latest non-cancelled booking that ends by p_ts,
+--   otherwise its current Vehicle.Branch_ID.
+-- Why this is still right for the past: when a booking is completed,
+-- sp_complete_trip has already moved Vehicle.Branch_ID to that same drop
+-- branch, so both sources agree. For FUTURE bookings (Reserved/Active)
+-- the vehicle has not moved yet, so the booking row is the only source.
+-- ---------------------------------------------------------------------
+DROP FUNCTION IF EXISTS fn_vehicle_branch_at $$
+CREATE FUNCTION fn_vehicle_branch_at(p_vehicle INT, p_ts DATETIME) RETURNS INT
+READS SQL DATA
+BEGIN
+  RETURN COALESCE(
+    (SELECT b.Drop_Branch_ID FROM Booking b
+      WHERE b.Vehicle_ID = p_vehicle AND b.Status IN ('Reserved','Active','Completed')
+        AND b.End_Date <= p_ts
+      ORDER BY b.End_Date DESC LIMIT 1),
+    (SELECT v.Branch_ID FROM Vehicle v WHERE v.Vehicle_ID = p_vehicle));
+END $$
+
+-- ---------------------------------------------------------------------
+-- fn_driver_branch_at: same idea for drivers. A driver travels with the
+-- car, so after a trip the driver is at that booking's drop branch.
+-- ---------------------------------------------------------------------
+DROP FUNCTION IF EXISTS fn_driver_branch_at $$
+CREATE FUNCTION fn_driver_branch_at(p_driver INT, p_ts DATETIME) RETURNS INT
+READS SQL DATA
+BEGIN
+  RETURN COALESCE(
+    (SELECT b.Drop_Branch_ID FROM Trip t JOIN Booking b ON b.Booking_ID = t.Booking_ID
+      WHERE t.Driver_ID = p_driver AND t.Status <> 'Cancelled'
+        AND b.End_Date <= p_ts
+      ORDER BY b.End_Date DESC LIMIT 1),
+    (SELECT d.Branch_ID FROM Driver d WHERE d.Driver_ID = p_driver));
+END $$
+
+-- ---------------------------------------------------------------------
+-- fn_booking_driver_hours: driver working hours a booking uses.
+-- A driver works at most MAX_DRIVER_HOURS_PER_DAY per booked day, so a
+-- 3-day booking counts as at most 30 hours, not 72.
+-- ---------------------------------------------------------------------
+DROP FUNCTION IF EXISTS fn_booking_driver_hours $$
+CREATE FUNCTION fn_booking_driver_hours(p_start DATETIME, p_end DATETIME) RETURNS DECIMAL(8,2)
+READS SQL DATA
+BEGIN
+  DECLARE v_minutes INT DEFAULT TIMESTAMPDIFF(MINUTE, p_start, p_end);
+  DECLARE v_days INT DEFAULT GREATEST(1, CEIL(v_minutes / 1440));
+  RETURN LEAST(v_minutes / 60, v_days * fn_policy_num('MAX_DRIVER_HOURS_PER_DAY'));
+END $$
+
+-- =====================================================================
+-- PROCEDURES
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- sp_create_booking: the only way a booking is created by the app.
+-- The SELECT ... FOR UPDATE on the vehicle row is the key idea: two
+-- customers booking the same car at the same moment queue up on this
+-- lock, so the second one sees the first one's booking and fails.
+-- ---------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_create_booking $$
+CREATE PROCEDURE sp_create_booking(
+  IN p_customer INT, IN p_vehicle INT, IN p_pickup INT, IN p_drop INT,
+  IN p_start DATETIME, IN p_end DATETIME, IN p_est_km DECIMAL(8,1),
+  IN p_driver_requested BOOL, IN p_driver_id INT, IN p_est_price DECIMAL(10,2),
+  IN p_quote_ref VARCHAR(24), OUT p_booking_id INT)
+BEGIN
+  DECLARE v_status VARCHAR(20);
+  DECLARE v_km_left INT;
+  DECLARE v_expiry DATE;
+  DECLARE v_next_pickup INT;
+  DECLARE v_buffer DECIMAL(12,4) DEFAULT fn_policy_num('SERVICE_BUFFER_KM');
+
+  -- UNIQUE(Vehicle_ID, Start_Date) clash = someone booked this exact slot.
+  DECLARE EXIT HANDLER FOR 1062
+  BEGIN
+    ROLLBACK;
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_OVERLAP';
+  END;
+  -- Any other error: undo everything and pass the original message on.
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+
+  START TRANSACTION;
+
+  -- 1) Lock the vehicle row first (before any other read in this transaction).
+  SELECT Status, Next_Service_KM - Mileage_KM INTO v_status, v_km_left
+    FROM Vehicle WHERE Vehicle_ID = p_vehicle FOR UPDATE;
+
+  -- 2) Customer exists and licence valid until the end of the trip.
+  SELECT Licence_Expiry INTO v_expiry FROM Customer WHERE Customer_ID = p_customer;
+  IF v_expiry IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'CUSTOMER_NOT_FOUND';
+  END IF;
+  IF v_expiry < DATE(p_end) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'LICENCE_EXPIRED';
+  END IF;
+
+  -- 3) Vehicle exists and is in service.
+  IF v_status IS NULL OR v_status <> 'Available' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AVAILABLE';
+  END IF;
+
+  -- 4) Vehicle will be at the pickup branch when the trip starts.
+  IF fn_vehicle_branch_at(p_vehicle, p_start) <> p_pickup THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AT_PICKUP';
+  END IF;
+
+  -- 5) Enough kilometres left before the next service.
+  IF v_km_left < p_est_km + v_buffer THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SERVICE_DUE';
+  END IF;
+
+  -- 6) No bookings in the past.
+  IF p_start <= UTC_TIMESTAMP() THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'START_IN_PAST';
+  END IF;
+
+  -- 7) A later booking of this car must start where this one ends,
+  --    otherwise this trip would leave the car at the wrong branch.
+  SELECT b.Pickup_Branch_ID INTO v_next_pickup FROM Booking b
+   WHERE b.Vehicle_ID = p_vehicle AND b.Status IN ('Reserved','Active')
+     AND b.Start_Date >= p_end
+   ORDER BY b.Start_Date LIMIT 1;
+  IF v_next_pickup IS NOT NULL AND v_next_pickup <> p_drop THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AVAILABLE';
+  END IF;
+
+  -- 8) Driver hard rules (the Trip triggers check overlap and monthly caps).
+  IF p_driver_requested AND p_driver_id IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'DRIVER_REQUIRED';
+  END IF;
+  IF NOT p_driver_requested AND p_driver_id IS NOT NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'DRIVER_NOT_REQUESTED';
+  END IF;
+  IF p_driver_id IS NOT NULL AND fn_driver_branch_at(p_driver_id, p_start) <> p_pickup THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'DRIVER_NOT_AT_PICKUP';
+  END IF;
+
+  INSERT INTO Booking (Customer_ID, Vehicle_ID, Pickup_Branch_ID, Drop_Branch_ID, Start_Date, End_Date,
+                       Est_KM, Driver_Requested, Est_Price, Quote_Ref, Status, Payment_Status)
+  VALUES (p_customer, p_vehicle, p_pickup, p_drop, p_start, p_end,
+          p_est_km, p_driver_requested, p_est_price, p_quote_ref, 'Reserved', 'Pending');
+  SET p_booking_id = LAST_INSERT_ID();
+
+  INSERT INTO Trip (Booking_ID, Driver_ID, Status) VALUES (p_booking_id, p_driver_id, 'Scheduled');
+
+  COMMIT;
+END $$
+
+-- ---------------------------------------------------------------------
+-- sp_start_trip: staff hand over the vehicle at the pickup counter.
+-- ---------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_start_trip $$
+CREATE PROCEDURE sp_start_trip(IN p_trip INT, IN p_odometer INT, IN p_staff INT)
+BEGIN
+  DECLARE v_trip_status, v_booking_status, v_vehicle_status VARCHAR(20);
+  DECLARE v_booking, v_vehicle, v_driver, v_pickup, v_vehicle_branch, v_mileage INT;
+  DECLARE v_start DATETIME;
+  DECLARE v_staff_role VARCHAR(20);
+  DECLARE v_staff_branch INT;
+  DECLARE v_staff_found INT DEFAULT 0;
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+
+  START TRANSACTION;
+
+  SELECT t.Status, t.Booking_ID, t.Driver_ID, b.Status, b.Vehicle_ID, b.Pickup_Branch_ID, b.Start_Date
+    INTO v_trip_status, v_booking, v_driver, v_booking_status, v_vehicle, v_pickup, v_start
+    FROM Trip t JOIN Booking b ON b.Booking_ID = t.Booking_ID
+   WHERE t.Trip_ID = p_trip FOR UPDATE;
+
+  IF v_trip_status IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRIP_NOT_FOUND';
+  END IF;
+  IF v_trip_status <> 'Scheduled' OR v_booking_status <> 'Reserved' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRIP_NOT_SCHEDULED';
+  END IF;
+
+  -- Staff member must exist; branch staff may only act at their own branch.
+  SELECT COUNT(*), MAX(Role), MAX(Branch_ID) INTO v_staff_found, v_staff_role, v_staff_branch
+    FROM Admin_User WHERE Admin_ID = p_staff;
+  IF v_staff_found = 0 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'STAFF_NOT_FOUND';
+  END IF;
+  IF v_staff_role = 'BranchStaff' AND v_staff_branch <> v_pickup THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'WRONG_BRANCH';
+  END IF;
+
+  -- Hand-over may start at most 2 hours before the booked start.
+  IF UTC_TIMESTAMP() < v_start - INTERVAL 2 HOUR THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TOO_EARLY_TO_START';
+  END IF;
+
+  SELECT Status, Branch_ID, Mileage_KM INTO v_vehicle_status, v_vehicle_branch, v_mileage
+    FROM Vehicle WHERE Vehicle_ID = v_vehicle FOR UPDATE;
+  IF v_vehicle_status <> 'Available' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AVAILABLE';
+  END IF;
+  IF v_vehicle_branch <> v_pickup THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AT_PICKUP';
+  END IF;
+  -- The odometer reading must match our records (small tolerance for typos/rounding).
+  IF ABS(p_odometer - v_mileage) > 5 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ODOMETER_MISMATCH';
+  END IF;
+
+  UPDATE Trip SET Status = 'InProgress', Start_Time = UTC_TIMESTAMP(), Start_Odometer = p_odometer
+   WHERE Trip_ID = p_trip;
+  UPDATE Booking SET Status = 'Active' WHERE Booking_ID = v_booking;
+  IF v_driver IS NOT NULL THEN
+    UPDATE Driver SET Availability = 'OnTrip' WHERE Driver_ID = v_driver;
+  END IF;
+
+  COMMIT;
+END $$
+
+-- ---------------------------------------------------------------------
+-- sp_complete_trip: vehicle returned. Moves the vehicle and driver to the
+-- drop branch, updates mileage, loyalty flag and service status.
+-- ---------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_complete_trip $$
+CREATE PROCEDURE sp_complete_trip(IN p_trip INT, IN p_end_odometer INT, IN p_drop_branch INT,
+                                  IN p_final_price DECIMAL(10,2))
+BEGIN
+  DECLARE v_trip_status VARCHAR(20);
+  DECLARE v_booking, v_vehicle, v_driver, v_customer, v_start_odo, v_km_left, v_days_left INT;
+  DECLARE v_first_tier INT;
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+
+  START TRANSACTION;
+
+  SELECT t.Status, t.Booking_ID, t.Driver_ID, t.Start_Odometer, b.Vehicle_ID, b.Customer_ID
+    INTO v_trip_status, v_booking, v_driver, v_start_odo, v_vehicle, v_customer
+    FROM Trip t JOIN Booking b ON b.Booking_ID = t.Booking_ID
+   WHERE t.Trip_ID = p_trip FOR UPDATE;
+
+  IF v_trip_status IS NULL OR v_trip_status <> 'InProgress' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRIP_NOT_IN_PROGRESS';
+  END IF;
+  IF p_end_odometer < v_start_odo THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ODOMETER_INVALID';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM Branch WHERE Branch_ID = p_drop_branch) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'BRANCH_NOT_FOUND';
+  END IF;
+
+  UPDATE Trip
+     SET Status = 'Completed', End_Time = UTC_TIMESTAMP(), End_Odometer = p_end_odometer,
+         Distance_KM = p_end_odometer - v_start_odo, Final_Price = p_final_price
+   WHERE Trip_ID = p_trip;
+
+  -- Record where the car really ended up, and release the rest of the booked
+  -- window if it came back early (so fn_vehicle_branch_at stays correct).
+  UPDATE Booking
+     SET Status = 'Completed', Payment_Status = 'Paid', Drop_Branch_ID = p_drop_branch,
+         End_Date = GREATEST(Start_Date + INTERVAL 1 MINUTE, LEAST(End_Date, UTC_TIMESTAMP()))
+   WHERE Booking_ID = v_booking;
+
+  UPDATE Vehicle SET Mileage_KM = p_end_odometer, Branch_ID = p_drop_branch WHERE Vehicle_ID = v_vehicle;
+
+  IF v_driver IS NOT NULL THEN
+    UPDATE Driver SET Availability = 'Available', Branch_ID = p_drop_branch WHERE Driver_ID = v_driver;
+  END IF;
+
+  -- Loyalty flag = customer has reached the first loyalty tier.
+  SELECT MIN(t.thr) INTO v_first_tier
+    FROM Policy p,
+         JSON_TABLE(p.Policy_Value, '$[*]' COLUMNS (thr INT PATH '$[0]')) AS t
+   WHERE p.Policy_Key = 'LOYALTY_TIERS';
+  UPDATE Customer
+     SET Discount_Flag = ((SELECT COUNT(*) FROM Booking
+                            WHERE Customer_ID = v_customer AND Status = 'Completed') >= v_first_tier)
+   WHERE Customer_ID = v_customer;
+
+  -- Service due? Then take the vehicle out of service and raise a flag.
+  SELECT Next_Service_KM - Mileage_KM,
+         fn_policy_num('SERVICE_INTERVAL_DAYS') - DATEDIFF(UTC_DATE(), Last_Service_Date)
+    INTO v_km_left, v_days_left
+    FROM Vehicle WHERE Vehicle_ID = v_vehicle;
+  IF v_km_left <= 0 OR v_days_left <= 0 THEN
+    UPDATE Vehicle SET Status = 'Maintenance' WHERE Vehicle_ID = v_vehicle AND Status = 'Available';
+    IF NOT EXISTS (SELECT 1 FROM Entity_Flag WHERE Entity_Type = 'Vehicle' AND Entity_ID = v_vehicle
+                     AND Flag_Type = 'NeedsService' AND Status = 'Open') THEN
+      INSERT INTO Entity_Flag (Entity_Type, Entity_ID, Flag_Type, Reason)
+      VALUES ('Vehicle', v_vehicle, 'NeedsService', 'Service interval reached');
+    END IF;
+  END IF;
+
+  COMMIT;
+END $$
+
+-- ---------------------------------------------------------------------
+-- sp_cancel_booking: customer cancels. Free up to CANCEL_FREE_HOURS
+-- before start, otherwise a fee of CANCEL_FEE_PCT of the estimate.
+-- ---------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_cancel_booking $$
+CREATE PROCEDURE sp_cancel_booking(IN p_booking INT, IN p_customer INT, OUT p_fee DECIMAL(10,2))
+BEGIN
+  DECLARE v_owner INT;
+  DECLARE v_status VARCHAR(20);
+  DECLARE v_start DATETIME;
+  DECLARE v_price DECIMAL(10,2);
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+
+  START TRANSACTION;
+
+  SELECT Customer_ID, Status, Start_Date, Est_Price INTO v_owner, v_status, v_start, v_price
+    FROM Booking WHERE Booking_ID = p_booking FOR UPDATE;
+
+  IF v_owner IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'BOOKING_NOT_FOUND';
+  END IF;
+  IF v_owner <> p_customer THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'NOT_OWNER';
+  END IF;
+  IF v_status <> 'Reserved' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'NOT_CANCELLABLE';
+  END IF;
+
+  IF TIMESTAMPDIFF(MINUTE, UTC_TIMESTAMP(), v_start) >= fn_policy_num('CANCEL_FREE_HOURS') * 60 THEN
+    SET p_fee = 0;
+    UPDATE Booking SET Status = 'Cancelled', Payment_Status = 'Refunded' WHERE Booking_ID = p_booking;
+  ELSE
+    SET p_fee = ROUND(fn_policy_num('CANCEL_FEE_PCT') * v_price, 2);
+    UPDATE Booking SET Status = 'Cancelled', Payment_Status = 'PartiallyRefunded' WHERE Booking_ID = p_booking;
+  END IF;
+  UPDATE Trip SET Status = 'Cancelled' WHERE Booking_ID = p_booking;
+
+  COMMIT;
+END $$
+
+-- ---------------------------------------------------------------------
+-- sp_log_service: record a service and put the vehicle back in service.
+-- ---------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_log_service $$
+CREATE PROCEDURE sp_log_service(IN p_vehicle INT, IN p_type VARCHAR(30), IN p_cost DECIMAL(10,2),
+                                IN p_odometer INT, IN p_remarks VARCHAR(200))
+BEGIN
+  DECLARE v_status VARCHAR(20);
+  DECLARE v_mileage INT;
+  DECLARE v_odo INT;
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+
+  START TRANSACTION;
+
+  SELECT Status, Mileage_KM INTO v_status, v_mileage FROM Vehicle WHERE Vehicle_ID = p_vehicle FOR UPDATE;
+  IF v_status IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_FOUND';
+  END IF;
+  IF v_status = 'Retired' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_RETIRED';
+  END IF;
+  SET v_odo = COALESCE(p_odometer, v_mileage);
+  IF v_odo < v_mileage THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ODOMETER_INVALID';
+  END IF;
+
+  INSERT INTO Maintenance (Vehicle_ID, Service_Date, Service_Type, Cost, Odometer_At_Service, Remarks)
+  VALUES (p_vehicle, UTC_DATE(), p_type, p_cost, v_odo, p_remarks);
+
+  UPDATE Vehicle
+     SET Last_Service_Date = UTC_DATE(),
+         Mileage_KM = v_odo,
+         Next_Service_KM = v_odo + fn_policy_num('SERVICE_INTERVAL_KM'),
+         -- one step better, never above Excellent
+         Vehicle_Condition = CASE Vehicle_Condition
+                               WHEN 'Poor' THEN 'Fair' WHEN 'Fair' THEN 'Good' ELSE 'Excellent' END,
+         Status = 'Available'
+   WHERE Vehicle_ID = p_vehicle;
+
+  UPDATE Entity_Flag SET Status = 'Resolved', Resolved_At = UTC_TIMESTAMP()
+   WHERE Entity_Type = 'Vehicle' AND Entity_ID = p_vehicle AND Flag_Type = 'NeedsService' AND Status = 'Open';
+
+  COMMIT;
+END $$
+
+-- ---------------------------------------------------------------------
+-- sp_execute_relocation: carry out an approved move of a car or driver.
+-- ---------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_execute_relocation $$
+CREATE PROCEDURE sp_execute_relocation(IN p_plan INT, IN p_admin INT)
+BEGIN
+  DECLARE v_status, v_type, v_res_status, v_avail VARCHAR(20);
+  DECLARE v_vehicle, v_driver, v_from, v_to, v_res_branch INT;
+  DECLARE v_date DATE;
+  DECLARE v_km DECIMAL(8,1);
+  DECLARE v_mid DATETIME;
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+
+  START TRANSACTION;
+
+  SELECT Status, Resource_Type, Vehicle_ID, Driver_ID, From_Branch_ID, To_Branch_ID, Planned_Date, Distance_KM
+    INTO v_status, v_type, v_vehicle, v_driver, v_from, v_to, v_date, v_km
+    FROM Relocation_Plan WHERE Plan_ID = p_plan FOR UPDATE;
+
+  IF v_status IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'PLAN_NOT_FOUND';
+  END IF;
+  IF v_status <> 'Approved' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'PLAN_NOT_APPROVED';
+  END IF;
+
+  SET v_mid = TIMESTAMP(v_date, '12:00:00');
+
+  IF v_type = 'Vehicle' THEN
+    SELECT Status, Branch_ID INTO v_res_status, v_res_branch FROM Vehicle WHERE Vehicle_ID = v_vehicle FOR UPDATE;
+    IF v_res_branch <> v_from THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AT_SOURCE';
+    END IF;
+    IF v_res_status <> 'Available' THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AVAILABLE';
+    END IF;
+    -- No live booking from 6 hours before the planned midday onwards: moving the
+    -- car would break that booking (the spec's +/- 6 hour rule, plus later ones).
+    IF EXISTS (SELECT 1 FROM Booking WHERE Vehicle_ID = v_vehicle AND Status IN ('Reserved','Active')
+                 AND End_Date > v_mid - INTERVAL 6 HOUR) THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_HAS_BOOKINGS';
+    END IF;
+    UPDATE Vehicle SET Branch_ID = v_to, Mileage_KM = Mileage_KM + ROUND(v_km) WHERE Vehicle_ID = v_vehicle;
+  ELSE
+    SELECT Status, Availability, Branch_ID INTO v_res_status, v_avail, v_res_branch
+      FROM Driver WHERE Driver_ID = v_driver FOR UPDATE;
+    IF v_res_status <> 'Active' OR v_avail <> 'Available' OR v_res_branch <> v_from THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'DRIVER_NOT_AVAILABLE';
+    END IF;
+    IF EXISTS (SELECT 1 FROM Trip t JOIN Booking b ON b.Booking_ID = t.Booking_ID
+                WHERE t.Driver_ID = v_driver AND t.Status IN ('Scheduled','InProgress')
+                  AND b.End_Date > v_mid - INTERVAL 6 HOUR) THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'DRIVER_HAS_TRIPS';
+    END IF;
+    UPDATE Driver SET Branch_ID = v_to WHERE Driver_ID = v_driver;
+  END IF;
+
+  UPDATE Relocation_Plan
+     SET Status = 'Executed', Executed_At = UTC_TIMESTAMP(), Decided_By = COALESCE(Decided_By, p_admin)
+   WHERE Plan_ID = p_plan;
+
+  COMMIT;
+END $$
+
+DELIMITER ;
