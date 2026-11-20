@@ -55,9 +55,9 @@ def recompute_price_factors(days: int = 7) -> int:
         for cls in ("TwoWheeler", "FourWheeler"):
             units = relocation.vehicle_units(cls, day)
             free: dict[int, int] = {}
-            for u in units:
-                if u["Status"] == "Available" and u["free_day"]:
-                    free[int(u["branch"])] = free.get(int(u["branch"]), 0) + 1
+            for unit in units:
+                if unit["Status"] == "Available" and unit["free_day"]:
+                    free[int(unit["branch"])] = free.get(int(unit["branch"]), 0) + 1
             fc = relocation.forecasts_for(day)
             for (b, c), _ in stock.items():
                 if c != cls:

@@ -69,7 +69,7 @@ def use_database(database: str) -> None:
 def rule_code(exc: BaseException) -> str | None:
     """Return the SIGNAL message (e.g. 'VEHICLE_OVERLAP') or None for other errors."""
     orig = getattr(exc, "orig", exc)
-    args = getattr(orig, "args", ())
+    args: tuple[Any, ...] = tuple(getattr(orig, "args", ()))
     if len(args) >= 2 and args[0] == SIGNAL_ERRNO:
         return str(args[1])
     return None
@@ -137,7 +137,7 @@ def call_proc(name: str, args: Sequence[Any], out_params: int = 0) -> list[Any]:
             outs: list[Any] = []
             if out_params:
                 cur.execute("SELECT " + ", ".join(f"@out{i}" for i in range(out_params)))
-                outs = list(cur.fetchone())
+                outs = list(cur.fetchone() or [])
             raw.commit()
             return outs
         finally:

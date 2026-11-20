@@ -21,8 +21,7 @@ from app.db import mongo, mysql
 from app.db.mysql import DbRuleError
 from app.errors import ApiError, from_db_code
 from app.ml import registry
-from app.routers import (admin_bookings, admin_fleet, admin_ml, admin_relocation, auth, customers, reports,
-                         search)
+from app.routers import admin_bookings, admin_fleet, admin_ml, admin_relocation, auth, customers, reports, search
 
 logging.basicConfig(level=settings.log_level)
 log = logging.getLogger("app")

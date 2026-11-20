@@ -2,7 +2,9 @@
 # Shared helpers for the Unix scripts. Sourced, not run directly.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [ -x "$ROOT/backend/.venv/bin/python" ]; then
+if [ -n "${VR_PYTHON:-}" ]; then
+  PY="$VR_PYTHON"                            # override for unusual setups
+elif [ -x "$ROOT/backend/.venv/bin/python" ]; then
   PY="$ROOT/backend/.venv/bin/python"
 else
   PY="$ROOT/backend/.venv/Scripts/python"   # Git Bash on Windows

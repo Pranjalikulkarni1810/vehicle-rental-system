@@ -14,8 +14,15 @@ from app.db import mysql
 from app.db.mysql import DbRuleError, call_proc
 from app.errors import ApiError, from_db_code
 from app.ml import rating_models
-from app.schemas.api import (BranchPatchIn, DriverCreateIn, DriverPatchIn, FlagPatchIn, ServiceIn, VehicleCreateIn,
-                             VehiclePatchIn)
+from app.schemas.api import (
+    BranchPatchIn,
+    DriverCreateIn,
+    DriverPatchIn,
+    FlagPatchIn,
+    ServiceIn,
+    VehicleCreateIn,
+    VehiclePatchIn,
+)
 from app.security import CurrentUser, require_admin, require_staff_or_admin
 from app.services import audit, policy, rating_rules
 from app.util import page_args, ser

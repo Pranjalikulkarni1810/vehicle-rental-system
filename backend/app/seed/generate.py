@@ -449,12 +449,12 @@ class Simulator:
             self.w.quotes.append(extra)
 
         cancelled = rng.random() < self.cancel_rate
-        booking = {"Booking_ID": bid, "Customer_ID": cust["id"], "Vehicle_ID": veh.id, "Pickup_Branch_ID": pickup,
+        booking: dict[str, Any] = {"Booking_ID": bid, "Customer_ID": cust["id"], "Vehicle_ID": veh.id, "Pickup_Branch_ID": pickup,
                    "Drop_Branch_ID": drop, "Start_Date": start, "End_Date": end, "Est_KM": est_km,
                    "Driver_Requested": driver is not None, "Est_Price": res.price, "Quote_Ref": None,
                    "Created_At": quoted_at, "Status": "Cancelled" if cancelled else "Completed",
                    "Payment_Status": "Refunded" if cancelled else "Paid"}
-        trip = {"Trip_ID": tid, "Booking_ID": bid, "Driver_ID": driver.id if driver else None,
+        trip: dict[str, Any] = {"Trip_ID": tid, "Booking_ID": bid, "Driver_ID": driver.id if driver else None,
                 "Status": "Cancelled" if cancelled else "Completed", "Start_Time": None, "End_Time": None,
                 "Start_Odometer": None, "End_Odometer": None, "Distance_KM": None, "Final_Price": None}
         self.w.bookings.append(booking)

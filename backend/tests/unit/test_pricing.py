@@ -6,8 +6,17 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from app.services.pricing_core import (PriceInputs, PricePolicy, billing_days, compute, duration_factor,
-                                       multiplier_grid, oneway_factor, quote, round_up_10)
+from app.services.pricing_core import (
+    PriceInputs,
+    PricePolicy,
+    billing_days,
+    compute,
+    duration_factor,
+    multiplier_grid,
+    oneway_factor,
+    quote,
+    round_up_10,
+)
 
 # The default Policy values from db/seed_policy.sql
 POL = PricePolicy(min_km_per_day=80, margin_floor=0.12, avg_speed=30, driver_charge_per_day=1200,

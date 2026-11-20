@@ -1,0 +1,222 @@
+# ER diagram
+
+The first 8 entities are the BCNF result of our normalization work (see [NORMALIZATION.md](NORMALIZATION.md)).
+The rest are support tables. `PK` = primary key, `FK` = foreign key, `UK` = unique.
+MongoDB collections (not relational) are listed at the end.
+
+```mermaid
+erDiagram
+    Branch ||--o{ Vehicle : "parks (current branch)"
+    Branch ||--o{ Driver : "home branch"
+    Branch ||--o{ Booking : "pickup"
+    Branch ||--o{ Booking : "drop"
+    Customer ||--o{ Booking : makes
+    Vehicle ||--o{ Booking : "is booked in"
+    Booking ||--|| Trip : "has exactly one"
+    Driver |o--o{ Trip : drives
+    Trip ||--o| Rating : "rated once"
+    Customer ||--o{ Rating : gives
+    Vehicle ||--o{ Maintenance : "is serviced"
+    Vehicle_Type_Cost ||--o{ Vehicle : "rates & costs by Type"
+    Branch |o--o{ Admin_User : "staff work at"
+    Branch ||--o{ Relocation_Plan : "from"
+    Branch ||--o{ Relocation_Plan : "to"
+    Vehicle |o--o{ Relocation_Plan : "moves"
+    Driver |o--o{ Relocation_Plan : "moves"
+    ML_Model_Run |o--o{ Relocation_Plan : "proposed by"
+    ML_Model_Run |o--o{ Demand_Forecast : "produced by"
+    Admin_User |o--o{ Relocation_Plan : "decided by"
+    Branch ||--o{ Demand_Forecast : "for"
+    Branch ||--o{ Price_Factor : "for"
+
+    Branch {
+        int Branch_ID PK
+        varchar Branch_Name UK
+        varchar City
+        varchar Address
+        decimal Latitude
+        decimal Longitude
+        varchar Contact_No
+        int Capacity_TwoWheeler
+        int Capacity_FourWheeler
+        int Capacity_Driver
+    }
+    Customer {
+        int Customer_ID PK
+        varchar Name
+        varchar Phone UK
+        varchar Email UK
+        varchar Password_Hash
+        varchar Licence_No UK
+        date Licence_Expiry
+        bool Discount_Flag
+        datetime Created_At
+    }
+    Vehicle {
+        int Vehicle_ID PK
+        varchar Reg_No UK
+        enum Type
+        tinyint Seating_Cap
+        enum Fuel_Type
+        year Year_Mfg
+        int Mileage_KM
+        int Next_Service_KM
+        date Last_Service_Date
+        decimal Per_KM_Price_Basic
+        enum Vehicle_Condition
+        decimal Rating_Price_Multiplier
+        enum Status
+        int Branch_ID FK
+    }
+    Driver {
+        int Driver_ID PK
+        varchar Name
+        varchar Phone
+        varchar Licence_No UK
+        enum Availability
+        decimal Monthly_Salary
+        decimal Priority_Weight
+        enum Status
+        date Joined_On
+        int Branch_ID FK
+    }
+    Booking {
+        int Booking_ID PK
+        int Customer_ID FK
+        int Vehicle_ID FK "UK with Start_Date"
+        int Pickup_Branch_ID FK
+        int Drop_Branch_ID FK
+        datetime Start_Date
+        datetime End_Date
+        decimal Est_KM
+        bool Driver_Requested
+        decimal Est_Price
+        varchar Quote_Ref "Mongo id"
+        enum Status
+        enum Payment_Status
+        datetime Created_At
+    }
+    Trip {
+        int Trip_ID PK
+        int Booking_ID FK "UK"
+        int Driver_ID FK "nullable"
+        enum Status
+        datetime Start_Time
+        datetime End_Time
+        int Start_Odometer
+        int End_Odometer
+        decimal Distance_KM
+        decimal Final_Price
+    }
+    Rating {
+        int Rating_ID PK
+        int Trip_ID FK "UK"
+        int Customer_ID FK
+        tinyint Car_Score
+        tinyint Driver_Score "nullable"
+        tinyint Value_Score
+        varchar Comment_Ref "Mongo id"
+        datetime Created_At
+    }
+    Maintenance {
+        int Maint_ID PK
+        int Vehicle_ID FK
+        date Service_Date
+        varchar Service_Type
+        decimal Cost
+        int Odometer_At_Service
+        varchar Remarks
+    }
+    Vehicle_Type_Cost {
+        enum Type PK
+        tinyint Default_Seats
+        decimal Base_Rate
+        decimal Operating_Cost_Per_KM
+        decimal Service_Reserve_Per_KM
+    }
+    Admin_User {
+        int Admin_ID PK
+        varchar Username UK
+        varchar Password_Hash
+        enum Role
+        int Branch_ID FK "nullable"
+    }
+    Policy {
+        varchar Policy_Key PK
+        varchar Policy_Value
+        varchar Description
+    }
+    Relocation_Plan {
+        int Plan_ID PK
+        enum Resource_Type
+        int Vehicle_ID FK "one of"
+        int Driver_ID FK "one of"
+        int From_Branch_ID FK
+        int To_Branch_ID FK
+        date Planned_Date
+        decimal Distance_KM
+        decimal Cost
+        varchar Reason
+        int Model_Run_ID FK
+        enum Status
+        int Decided_By FK
+        datetime Executed_At
+    }
+    Demand_Forecast {
+        int Branch_ID PK,FK
+        enum Vehicle_Class PK
+        date Forecast_Date PK
+        decimal Predicted_Bookings
+        int Model_Run_ID FK
+    }
+    Price_Factor {
+        int Branch_ID PK,FK
+        enum Vehicle_Class PK
+        date Valid_Date PK
+        decimal Utilization_Forecast
+        decimal Demand_Multiplier
+    }
+    Entity_Flag {
+        int Flag_ID PK
+        enum Entity_Type
+        int Entity_ID
+        enum Flag_Type
+        varchar Reason
+        decimal Avg_Score
+        int Sample_Size
+        enum Status
+        varchar Open_Key UK "generated: one Open flag per entity+type"
+    }
+    ML_Model_Run {
+        int Run_ID PK
+        varchar Model_Name
+        varchar Version
+        datetime Trained_At
+        json Metrics
+        varchar Artifact_Path
+        int Rows_Used
+    }
+```
+
+`Entity_Flag.Entity_ID` points to a Vehicle **or** a Driver depending on `Entity_Type` (a polymorphic
+reference), so it cannot have a single foreign key; the rating-rule code is the only writer.
+
+## Derived values (views, not columns)
+
+| View | Derived columns |
+|---|---|
+| `v_vehicle_status` | `Age_Years`, `KMs_To_Service`, `Days_To_Service`, `Vehicle_Class` |
+| `v_customer_stats` | `Previous_Trips`, `Total_Spent`, `Loyalty_Discount` |
+| `v_driver_month_load` | `Trips_This_Month`, `Hours_Booked` |
+| `v_branch_stock` | `Total`, `Available_Now` per branch and class |
+| `v_profit_monthly` | revenue, costs, `Profit`, `Margin_Pct` per month and branch |
+
+## MongoDB collections (`vehicle_rental_logs`)
+
+| Collection | Linked to MySQL by | Why a document store |
+|---|---|---|
+| `rating_comments` | `Rating.Comment_Ref` = `_id`; `rating_id` (unique) | free text of any length + sentiment |
+| `quote_events` | `Booking.Quote_Ref` = `_id`; `booking_id` | every price shown; shape changes as pricing evolves; ML training data |
+| `lost_demand` | `branch_id` | unmet requests, so forecasts are not biased by stock-outs |
+| `audit_log` | `entity`, `entity_id` | before/after values of any shape |
+| `ml_run_logs` | `run_id` = `ML_Model_Run.Run_ID` | nested training metrics and parameters |

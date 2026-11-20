@@ -1,8 +1,8 @@
 """Every query in db/queries_for_viva.sql must at least run without a SQL error."""
 from __future__ import annotations
 
-from app.db.init import SQL_DIR, split_sql
 from app.db import mysql
+from app.db.init import SQL_DIR, split_sql
 from tests.helpers import Seeded
 
 

@@ -82,7 +82,7 @@ def vehicle_stats(vehicle_ids: list[int]) -> dict[int, dict[str, Any]]:
         out[int(r["Vehicle_ID"])].update(car=float(r["car"]), value=float(r["val"]), n=int(r["n"]))
     db = mongo.get_db()
     if db is not None:
-        pipeline = [{"$match": {"vehicle_id": {"$in": ids}}}, {"$sort": {"created_at": -1}},
+        pipeline: list[dict[str, Any]] = [{"$match": {"vehicle_id": {"$in": ids}}}, {"$sort": {"created_at": -1}},
                     {"$group": {"_id": "$vehicle_id", "s": {"$push": "$sentiment.compound"}}}]
         for d in db.rating_comments.aggregate(pipeline):
             vals = [x for x in d["s"][:window] if x is not None]

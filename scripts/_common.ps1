@@ -1,7 +1,7 @@
 # Shared helpers for the Windows PowerShell scripts. Dot-sourced, not run directly.
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
-$Py = Join-Path $Root "backend\.venv\Scripts\python.exe"
+$Py = if ($env:VR_PYTHON) { $env:VR_PYTHON } else { Join-Path $Root "backend\.venv\Scripts\python.exe" }
 
 function Wait-Healthy {
     # Wait until both containers report "healthy" (max ~3 minutes).

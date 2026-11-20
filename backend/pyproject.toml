@@ -18,7 +18,10 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-ignore = ["B008"]  # FastAPI uses function calls (Depends) as default arguments by design
+# B008: FastAPI uses function calls (Depends) as default arguments by design.
+# E501: long SQL strings are kept on one line so they read like the SQL in db/*.sql.
+# UP017: we write timezone.utc instead of the newer datetime.UTC alias; it is clearer for readers.
+ignore = ["B008", "E501", "UP017"]
 
 [tool.black]
 line-length = 120

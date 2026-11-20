@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 import re
 
-import pymysql
+import pymysql  # type: ignore[import-untyped]
 
 from app.config import REPO_ROOT, settings
 from app.db import mongo

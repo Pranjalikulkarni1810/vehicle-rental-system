@@ -14,8 +14,8 @@ import pytest
 
 from app.db import mongo, mysql
 from app.ml import conversion, forecast, rating_models, registry, relocation
-from app.services import policy, pricing, rating_rules
 from app.seed.generate import generate
+from app.services import policy, pricing, rating_rules
 
 pytestmark = pytest.mark.skipif(not mongo.is_up(), reason="ML tests need MongoDB (quotes, lost demand, comments)")
 

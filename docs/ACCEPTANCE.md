@@ -1,0 +1,20 @@
+# Acceptance checklist (Section 13 of the specification)
+
+Evidence was produced on 20 Nov 2026 on Windows 11 with Docker Desktop, Python 3.12.6 and Node 24.
+"verify_all" means `scripts/verify_all.sh --e2e` and `scripts\verify_all.ps1 -E2E`; both printed
+13/13 PASS (see [FINAL_REPORT.md](FINAL_REPORT.md)).
+
+| # | Requirement | Status | Evidence |
+|---|---|---|---|
+| 1 | One command chain gets a working system on a clean machine (Docker, Python 3.12, Node 20) | ✅ partly verified | Every piece was run here: `docker compose up -d` (healthy), `python -m app.db.init` twice, `scripts\seed.ps1` (full seed + training + nightly + demo + report), API + Vite dev servers, used in the browser. **Not verified:** a fresh clone on a different, clean machine. `setup.ps1` was not run end to end because this machine's project path is too long for Python's native libraries (see FINAL_REPORT, "How this was verified"). |
+| 2 | Customer can register, log in, search, see dynamic prices with explanation, book, cancel, view bookings, rate | ✅ | Playwright `frontend/e2e/customer-flow.spec.ts` (register → search → book → rate) passes; manual browser test of search, "Why this price?", booking, My bookings; cancel in `tests/api/test_api.py::test_cancel_with_fee_preview` |
+| 3 | Staff start and complete trips; completion updates mileage, vehicle branch, driver branch, loyalty, service flags | ✅ | `tests/db/test_procedures.py::test_complete_trip_moves_vehicle_and_driver`, `…sets_loyalty_flag_at_first_tier`, `…past_service_point_goes_to_maintenance`; E2E staff start/complete; demo step 3 |
+| 4 | No double booking possible | ✅ | `tests/db/test_concurrency.py`: 20 threads, exactly 1 success, 19 × `VEHICLE_OVERLAP`/`VEHICLE_NOT_AVAILABLE`, final overlap query = 0 |
+| 5 | Pricing never below the margin floor | ✅ | `tests/unit/test_pricing.py::test_price_never_below_floor` (20 combinations), `…margin_floor_applies…`, `tests/ml/test_ml.py::test_pricing_uses_model_and_keeps_floor`; `/admin/pricing` shows cost, margin and floor |
+| 6 | All four ML features work, have measured metrics and fallbacks | ✅ | `python -m app.ml.train --all` metrics table (docs/ML.md); `tests/ml/test_ml.py` (training < 60 s, ranges, `test_fallbacks_without_model_files`, MILP constraints) |
+| 7 | Relocation respects capacities, never strips a branch below its own demand, handles vehicles and drivers, shows cost and reason | ✅ | `tests/ml/test_ml.py::test_optimizer_respects_constraints` (MILP and greedy), `…generate_plans_on_seeded_data`; demo step 1 (7 executed moves, unmet 10 → 0) |
+| 8 | Rating rules do everything in 8.6 and every change is audited | ✅ | `tests/unit/test_rules_and_drivers.py` (min samples, NeedsService, retire review, price cut to the floor and recovery, driver reduce/restore, termination review, audit); planted cases flagged: `tests/ml/test_ml.py::test_planted_problems_are_flagged` |
+| 9 | The 8 normalized tables exist exactly; derived attributes are views | ✅ | `db/schema.sql`, `docs/NORMALIZATION.md`; views `v_vehicle_status`, `v_customer_stats`, `v_driver_month_load`, `v_branch_stock`, `v_profit_monthly`; `python -m app.db.init` lists 16 tables, 5 views, 12 routines, 6 triggers |
+| 10 | MongoDB used for comments, quotes, lost demand, audit, ML logs; app works (degraded) if Mongo is down | ✅ | collections + indexes in `app/db/mongo.py`; `tests/api/test_api.py::test_works_when_mongo_is_down` (search + booking with a signed quote token, health shows `mongo: false`) |
+| 11 | `make test` and `scripts/verify_all` pass | ✅ | 120 pytest + 16 vitest + 1 Playwright; verify_all 13/13 PASS on both shells. `make` itself is not installed on this Windows machine; the Makefile targets call the same commands. |
+| 12 | No secrets in git, complete `.env.example`, no hard-coded credentials except the documented demo accounts | ✅ | `.env` is in `.gitignore`; `.env.example` lists every setting; synthetic customers get a random throw-away password hash; only `admin`, `staff_indiranagar` and `demo@rental.test` have known passwords (README) |

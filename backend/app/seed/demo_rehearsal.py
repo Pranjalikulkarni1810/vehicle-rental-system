@@ -65,7 +65,8 @@ def main() -> int:
         client.post(f"/api/admin/relocation-plans/{p['plan_id']}/approve", headers=admin).raise_for_status()
         client.post(f"/api/admin/relocation-plans/{p['plan_id']}/execute", headers=admin).raise_for_status()
     after = airport_search(cust, s["demo_day"])["results"]
-    check("1 relocation", len(before) == 2 and len(plans) > 0 and len(after) == 2 + len(plans),
+    # "2 free" is for the whole day; a car busy only early in the morning can still show for 10:00-18:00
+    check("1 relocation", len(before) <= 3 and len(plans) > 0 and len(after) == len(before) + len(plans),
           f"Airport results {len(before)} -> {len(after)} after {len(plans)} executed moves "
           f"(unmet {gen['unmet_before']} -> {gen['unmet_after']}, cost Rs {gen['total_cost']})")
 

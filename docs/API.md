@@ -1,0 +1,87 @@
+# API reference
+
+Base URL `http://localhost:8000`. Interactive docs with request/response schemas: **`/docs`** (OpenAPI).
+
+Conventions:
+- JSON field names in `snake_case`; datetimes are ISO 8601 UTC ending in `Z` (the UI shows Bengaluru time).
+- Lists take `page` and `page_size` (max 100) and return `{items, total, page, page_size}`.
+- Auth: `Authorization: Bearer <token>` (JWT, 60 minutes; claims `sub`, `role`, `branch_id` for staff).
+- Every error has the same shape: `{"error": {"code": "SOME_CODE", "message": "plain English", ...}}`.
+
+Auth column: `-` public · `C` customer · `S` branch staff (own branch only) · `A` admin.
+
+## Endpoints
+
+| Method and path | Auth | Purpose |
+|---|---|---|
+| `POST /api/auth/register` | - | `{name, phone, email, password, licence_no, licence_expiry}` → `{token, user}` |
+| `POST /api/auth/login` | - | `{email, password}` → `{token, user}` |
+| `POST /api/auth/admin/login` | - | `{username, password}` → `{token, user}` |
+| `GET /api/auth/me` | C/S/A | current user |
+| `GET /api/branches` | - | the 8 branches |
+| `GET /api/vehicle-types` | - | types with seats and base rate |
+| `POST /api/search` | C optional | `{vehicle_class?, vehicle_type?, min_seats, pickup_branch_id, drop_branch_id, start, end, est_km, driver_requested, min_price?, max_price?, sort}` → `{results[], lost_reason, loyalty_rate}`; each result has `price`, `price_breakdown`, `explanation`, `expected_value_score`, `quote_ref` (valid 15 min) |
+| `GET /api/quotes/{quote_ref}` | C | stored quote with request and breakdown |
+| `POST /api/bookings` | C | `{quote_ref, vehicle_id, driver_requested, accepted_price?}` → booking (201) |
+| `GET /api/bookings` · `GET /api/bookings/{id}` | C | my bookings with trip, driver, rating status, cancel-fee preview |
+| `POST /api/bookings/{id}/cancel` | C | `sp_cancel_booking`; returns `cancellation_fee` |
+| `POST /api/ratings` | C | `{trip_id, car_score, driver_score?, value_score, comment?}`: comment → MongoDB, scores → MySQL, then rating rules |
+| `GET /api/me/stats` | C | previous trips, loyalty discount, next tier |
+| `GET /api/admin/bookings` | S/A | filters `branch_id, status, from, to` (staff: own branch) |
+| `POST /api/admin/trips/{id}/start` | S/A | `{odometer}` → `sp_start_trip` |
+| `GET /api/admin/trips/{id}/price-preview?end_odometer=` | S/A | final price before completing |
+| `POST /api/admin/trips/{id}/complete` | S/A | `{end_odometer, drop_branch_id}` → `sp_complete_trip` + rating rules |
+| `GET/POST /api/admin/vehicles` · `PATCH /api/admin/vehicles/{id}` | A | list (filters `branch_id, type, status, flagged, q`), create, update (`status='Retired'` is permanent; no DELETE) |
+| `GET/POST /api/admin/drivers` · `PATCH /api/admin/drivers/{id}` | A | list with trips/hours this month and scores, create, update or suspend |
+| `GET /api/admin/branches` · `PATCH /api/admin/branches/{id}` | A | capacities |
+| `GET/POST /api/admin/maintenance` | S/A | list, log a service (`sp_log_service`) |
+| `GET /api/admin/flags` · `PATCH /api/admin/flags/{id}` | A | open flags; `{status: Resolved|Dismissed}` |
+| `GET /api/admin/audit` | A | recent audit log (MongoDB) |
+| `GET /api/admin/relocation-plans` | A | plans + last optimizer summary |
+| `POST /api/admin/relocation-plans/generate` | A | run the optimizer (`{days?}`) |
+| `POST /api/admin/relocation-plans/{id}/approve` · `/reject` · `/execute` | A | workflow; execute calls `sp_execute_relocation` |
+| `GET /api/admin/ml/forecast` | A | 7-day forecast, last 28 days of actuals, metrics |
+| `GET /api/admin/ml/runs` | A | model runs, model status, scheduler status |
+| `POST /api/admin/ml/retrain` | A | train all models now |
+| `GET /api/admin/ml/price-explain` | A | `vehicle_id, start, end, est_km, drop_branch_id?, driver_requested?` → candidate multipliers with probability and expected profit |
+| `GET /api/admin/reports/kpi` · `/supply-demand` · `/ratings` | A | dashboards (`from`, `to`, `branch_id`) |
+| `POST /api/admin/jobs/nightly` | A | run the nightly job now (7 steps) |
+| `GET /api/health` | - | MySQL, MongoDB, model files, scheduler |
+
+## Error codes
+
+Database rules (raised by `SIGNAL SQLSTATE '45000'` in procedures and triggers) and their HTTP status:
+
+| Code | HTTP | Raised by |
+|---|---|---|
+| `VEHICLE_OVERLAP` | 409 | `trg_booking_no_overlap_*`, or the UNIQUE(Vehicle_ID, Start_Date) key in `sp_create_booking` |
+| `VEHICLE_NOT_AVAILABLE` | 409 | `sp_create_booking`, `sp_start_trip`, `sp_execute_relocation` |
+| `VEHICLE_NOT_AT_PICKUP` | 409 | `sp_create_booking` (`fn_vehicle_branch_at`), `sp_start_trip` |
+| `VEHICLE_RETIRED` | 409 | `trg_vehicle_status_guard`, `sp_log_service` |
+| `VEHICLE_HAS_BOOKINGS` / `VEHICLE_NOT_AT_SOURCE` | 409 | `sp_execute_relocation` |
+| `DRIVER_NOT_ACTIVE` / `DRIVER_OVERLAP` / `DRIVER_MONTH_LIMIT` / `DRIVER_HOURS_LIMIT` | 409 | `trg_trip_driver_checks_*` |
+| `DRIVER_NOT_AT_PICKUP` / `DRIVER_NOT_AVAILABLE` / `DRIVER_HAS_TRIPS` | 409 | `sp_create_booking`, `sp_execute_relocation` |
+| `LICENCE_EXPIRED` / `START_IN_PAST` / `SERVICE_DUE` | 422 | `sp_create_booking` |
+| `TRIP_NOT_SCHEDULED` / `TOO_EARLY_TO_START` / `TRIP_NOT_IN_PROGRESS` | 409 | `sp_start_trip`, `sp_complete_trip` |
+| `ODOMETER_MISMATCH` / `ODOMETER_INVALID` | 422 | `sp_start_trip` (±5 km), `sp_complete_trip`, `sp_log_service` |
+| `WRONG_BRANCH` | 403 | `sp_start_trip` and the API's staff checks |
+| `NOT_OWNER` / `NOT_CANCELLABLE` | 403 / 409 | `sp_cancel_booking` |
+| `RATING_NOT_ALLOWED` | 409 | `trg_rating_only_after_completion` |
+| `PLAN_NOT_APPROVED` | 409 | `sp_execute_relocation` |
+
+API-level codes: `VALIDATION_ERROR` (422, with `fields`), `NOT_AUTHENTICATED` / `INVALID_TOKEN` /
+`TOKEN_EXPIRED` / `BAD_CREDENTIALS` (401), `FORBIDDEN` (403), `START_TOO_SOON`, `END_BEFORE_START`,
+`TOO_LONG`, `BRANCH_NOT_FOUND` (422), `QUOTE_EXPIRED`, `QUOTE_USED`, `PRICE_CHANGED` (409, with
+`old_price`, `new_price`), `NO_DRIVER_AVAILABLE` (409), `QUOTE_NOT_FOUND` (404), `QUOTE_MISMATCH` (422),
+`QUOTE_NOT_YOURS` (403), `ALREADY_RATED` (409), `DRIVER_SCORE_REQUIRED` (422), `EMAIL_TAKEN` /
+`PHONE_TAKEN` / `LICENCE_TAKEN` (409), `NOT_FOUND` (404), `INTERNAL_ERROR` (500).
+
+## Example: search → book
+
+```bash
+curl -s -X POST localhost:8000/api/search -H "Content-Type: application/json" -d '{"vehicle_class":"FourWheeler","pickup_branch_id":7,"drop_branch_id":7,"start":"2026-12-05T04:30:00Z","end":"2026-12-06T04:30:00Z","est_km":150}'
+```
+
+Then `POST /api/bookings` with the `quote_ref` and `vehicle_id` of a result, using a customer token. If the
+answer is `409 PRICE_CHANGED`, show `new_price` to the customer and repeat the call with
+`"accepted_price": <new_price>`.
