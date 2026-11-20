@@ -40,3 +40,17 @@ One line per decision that the specification left open, or where we chose a spec
 - Trips still running "today" are stored as Active bookings with an InProgress trip, so staff can complete them in the admin UI.
 - Determinism: the same `--seed` and `--end-date` give the same rows (checked by checksum on two runs). Which trips count as "still Active" depends on the current clock time.
 - `--small` = 120 days and 300 customers (used by tests and `verify_all`).
+
+## Phase 4 – backend
+- The ML modules (`app/ml/*`) were written together with Phase 4 because pricing, search and driver assignment call them. Every call has a fallback (rule multiplier m0, rolling averages, 3.5), so Phase 4 works and is tested with an EMPTY models folder.
+- `POST /api/bookings` accepts an optional `accepted_price`. After a `409 PRICE_CHANGED` (which returns `new_price`), the UI sends the new price back to confirm; without it the booking is refused.
+- A quote can be used for one booking only (`409 QUOTE_USED`).
+- If MongoDB is down, search returns a signed, 15-minute JWT (`quote_ref` starting with `jwt:`) instead of a Mongo id, so customers can still book (degraded mode). `Booking.Quote_Ref` stays NULL in that case.
+- Extra validation codes beyond the spec: `START_TOO_SOON`, `END_BEFORE_START`, `TOO_LONG`, `BAD_KM`, `NO_DRIVER_FOR_TWO_WHEELER`, `QUOTE_NOT_FOUND`, `QUOTE_MISMATCH`, `QUOTE_NOT_YOURS`, `ALREADY_RATED`, `DRIVER_SCORE_REQUIRED`.
+- Search masks the middle of the registration number (`KA03****21`); staff screens show it in full.
+- Staff of the pickup OR the drop branch may complete a trip (the car is returned at the drop counter); only pickup-branch staff may start it.
+- Extra endpoints: `GET /api/admin/trips/{id}/price-preview` (completion price before confirming) and `GET /api/admin/audit` (recent audit log).
+- Rating rules use a "fresh start" window: a rule only counts ratings given after the company last acted on the same problem (resolved flag, last price change, service date). Otherwise one bad streak would fire again right after a service.
+- A price RESTORE (value score back ≥ 3.8) is recorded as an already-Resolved `PriceReduction` flag, so the rule knows when the price last changed.
+- Rating comments go to MongoDB first with a placeholder `rating_id` ("pending-trip-N", unique per trip), because the real `Rating_ID` only exists after the MySQL insert; the document is updated right after. If the MySQL insert fails, the comment document is deleted again.
+- `LOKY_MAX_CPU_COUNT` is set in `app/__init__.py` to silence a harmless joblib warning on Windows 11 (no `wmic` tool).

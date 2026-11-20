@@ -172,28 +172,31 @@ def compute(inp: PriceInputs, pol: PricePolicy, m: float) -> PriceResult:
 
 
 def quote(inp: PriceInputs, pol: PricePolicy,
-          book_probability: Callable[[float], float] | None = None) -> tuple[PriceResult, list[dict[str, Any]]]:
+          book_probability: Callable[[list[float]], list[float]] | None = None,
+          ) -> tuple[PriceResult, list[dict[str, Any]]]:
     """Choose the demand multiplier and return (result, table of candidates).
 
     Without a conversion model we use the rule multiplier m0. With one, we try
     every m on the grid and keep the one with the highest expected profit
     P(book | price ratio) * (price - cost). ``book_probability`` receives the
-    candidate's price ratio (price / list price); the caller fixes the other
-    features. The floor in ``compute`` guarantees every candidate keeps the
-    minimum margin, so the chosen one does too.
+    candidates' price ratios (price / list price) in one list and returns one
+    probability each; the caller fixes the other features. The floor in
+    ``compute`` guarantees every candidate keeps the minimum margin, so the
+    chosen one does too.
     """
     m0 = inp.demand_multiplier_rule
     if book_probability is None:
         res = compute(inp, pol, m0)
         return res, [{"multiplier": m0, "price": res.price, "probability": None,
                       "expected_profit": None, "chosen": True}]
+    candidates = [compute(inp, pol, m) for m in multiplier_grid(m0, pol)]
+    probs = book_probability([c.price_ratio for c in candidates])
     table: list[dict[str, Any]] = []
     best: PriceResult | None = None
     best_value = -math.inf
-    for m in multiplier_grid(m0, pol):
-        res = compute(inp, pol, m)
-        p = float(book_probability(res.price_ratio))
-        value = p * (res.price - res.cost)
+    for res, p in zip(candidates, probs, strict=True):
+        m = res.demand_multiplier
+        value = float(p) * (res.price - res.cost)
         table.append({"multiplier": m, "price": res.price, "probability": round(p, 4),
                       "expected_profit": round(value, 2), "chosen": False})
         if value > best_value + 1e-9:  # ties keep the lower multiplier (cheaper for the customer)

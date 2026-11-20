@@ -24,8 +24,11 @@ TEST_MONGO = settings.mongo_test_database
 
 
 @pytest.fixture(scope="session", autouse=True)
-def _test_databases() -> Iterator[None]:
+def _test_databases(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
     """Rebuild the test schema once and point the whole app at it."""
+    from app.ml import registry
+
+    registry.set_models_dir(tmp_path_factory.mktemp("models"))  # empty: tests start without models
     db_init.init_all(TEST_DB, drop=True, with_mongo=False)
     mysql.use_database(TEST_DB)
     mongo.use_database(TEST_MONGO)
