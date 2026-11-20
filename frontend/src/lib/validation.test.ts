@@ -31,6 +31,11 @@ describe("search form rules", () => {
   const base = { min_seats: 1, pickup_branch_id: 1, drop_branch_id: 1, start: "2030-01-01T10:00",
     end: "2030-01-02T10:00", est_km: 100, driver_requested: false, max_price: 50000 };
 
+  it("accepts 'Any' vehicle type (null from an unchecked radio group)", () => {
+    expect(searchSchema.safeParse({ ...base, vehicle_type: null }).success).toBe(true);
+    expect(searchSchema.safeParse({ ...base, vehicle_type: undefined }).success).toBe(true);
+  });
+
   it("needs end after start", () => {
     expect(searchSchema.safeParse(base).success).toBe(true);
     expect(searchSchema.safeParse({ ...base, end: "2030-01-01T09:00" }).success).toBe(false);

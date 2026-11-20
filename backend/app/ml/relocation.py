@@ -142,7 +142,8 @@ def vehicle_units(cls: str, day: date) -> list[dict[str, Any]]:
     t6 = six_am_utc(day)
     s, e = day_window_utc(day)
     return mysql.fetch_all(
-        "SELECT v.Vehicle_ID AS id, fn_vehicle_branch_at(v.Vehicle_ID, :t) AS branch, v.Status, v.KMs_To_Service, "
+        "SELECT v.Vehicle_ID AS id, fn_vehicle_branch_at(v.Vehicle_ID, :t) AS branch, v.Branch_ID AS now_branch, "
+        "  v.Status, v.KMs_To_Service, "
         "  NOT EXISTS (SELECT 1 FROM Booking b WHERE b.Vehicle_ID = v.Vehicle_ID AND b.Status IN ('Reserved','Active') "
         "              AND b.Start_Date < :e AND b.End_Date > :s) AS free_day, "
         "  NOT EXISTS (SELECT 1 FROM Booking b WHERE b.Vehicle_ID = v.Vehicle_ID AND b.Status IN ('Reserved','Active') "
@@ -157,7 +158,8 @@ def driver_units(day: date) -> list[dict[str, Any]]:
     t6 = six_am_utc(day)
     s, e = day_window_utc(day)
     return mysql.fetch_all(
-        "SELECT d.Driver_ID AS id, fn_driver_branch_at(d.Driver_ID, :t) AS branch, d.Status, d.Availability, "
+        "SELECT d.Driver_ID AS id, fn_driver_branch_at(d.Driver_ID, :t) AS branch, d.Branch_ID AS now_branch, "
+        "  d.Status, d.Availability, "
         "  COALESCE(l.Hours_Booked, 0) AS hours, COALESCE(l.Trips_This_Month, 0) AS trips, "
         "  NOT EXISTS (SELECT 1 FROM Trip t JOIN Booking b ON b.Booking_ID = t.Booking_ID WHERE t.Driver_ID = d.Driver_ID "
         "              AND t.Status IN ('Scheduled','InProgress') AND b.Start_Date < :e AND b.End_Date > :s) AS free_day, "
@@ -232,9 +234,10 @@ def build_problem(cls: str, day: date, shift: dict[int, int], fc: dict[tuple[int
 
 # ------------------------------------------------------------------ concrete plans
 def pick_units(units: list[dict[str, Any]], src: int, count: int, km: float, cls: str, taken: set[int]) -> list[int]:
-    """Choose which cars/drivers to move: free all day, no later bookings, not already planned."""
-    pool = [u for u in units if u["branch"] == src and u["free_day"] and u["no_future"] and not u["planned"]
-            and int(u["id"]) not in taken]
+    """Choose which cars/drivers to move: physically at the source now (so the plan can be
+    executed straight away), free all day, no later bookings, not already planned."""
+    pool = [u for u in units if u["branch"] == src and int(u["now_branch"]) == src and u["free_day"]
+            and u["no_future"] and not u["planned"] and int(u["id"]) not in taken]
     if cls == "Driver":
         pool = [u for u in pool if u["Availability"] == "Available"]
         pool.sort(key=lambda u: (float(u["hours"]), int(u["id"])))  # fewest booked hours first
@@ -245,10 +248,10 @@ def pick_units(units: list[dict[str, Any]], src: int, count: int, km: float, cls
 
 
 def reason_text(cls: str, day: date, p: Problem, i: int, j: int, names: dict[int, str]) -> str:
-    label = {"TwoWheeler": "two-wheeler", "FourWheeler": "four-wheeler", "Driver": "driver"}[cls]
-    what = "bookings" if cls != "Driver" else "driver requests"
+    label = {"TwoWheeler": "two-wheeler bookings", "FourWheeler": "four-wheeler bookings",
+             "Driver": "driver requests"}[cls]
     spare = int(max(0, p.supply[i] - p.demand[i]))
-    return (f"{names[p.branches[j]]} expects {int(p.demand[j])} {label} {what} on {day.strftime('%d %b')} "
+    return (f"{names[p.branches[j]]} expects {int(p.demand[j])} {label} on {day.strftime('%d %b')} "
             f"but has {int(p.supply[j])} free; {names[p.branches[i]]} has {spare} spare")[:255]
 
 

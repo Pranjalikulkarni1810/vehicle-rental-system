@@ -42,7 +42,8 @@ export type LoginForm = z.infer<typeof loginSchema>;
 
 export const searchSchema = z
   .object({
-    vehicle_type: z.enum(["Scooter", "Bike", "Hatchback", "Sedan", "SUV", "Jeep"]).optional(),
+    // "Any" = no radio checked; react-hook-form then gives null, so allow null as well as undefined.
+    vehicle_type: z.enum(["Scooter", "Bike", "Hatchback", "Sedan", "SUV", "Jeep"]).nullish(),
     min_seats: z.coerce.number().int().min(1).max(12),
     pickup_branch_id: z.coerce.number().int().positive("Choose a pickup branch"),
     drop_branch_id: z.coerce.number().int().positive("Choose a drop branch"),

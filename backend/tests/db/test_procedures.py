@@ -244,6 +244,19 @@ def test_execute_relocation(db: Seeded) -> None:
     assert mysql.scalar("SELECT Branch_ID FROM Driver WHERE Driver_ID = :d", {"d": db.driver2}) == db.branch_b
 
 
+def test_branch_at_follows_executed_relocation(db: Seeded) -> None:
+    """Regression: a completed trip that ended at A must not hide a later relocation to B."""
+    insert_booking(db.customer, db.sedan2, db.branch_a, db.branch_a, datetime(2025, 6, 1, 9), datetime(2025, 6, 1, 18),
+                   status="Completed")
+    plan = _plan(db, vehicle=db.sedan2)
+    mysql.execute("UPDATE Relocation_Plan SET Status = 'Approved' WHERE Plan_ID = :p", {"p": plan})
+    call_proc("sp_execute_relocation", [plan, db.admin])
+    tomorrow = db_now() + timedelta(days=1)
+    assert mysql.scalar("SELECT fn_vehicle_branch_at(:v, :t)", {"v": db.sedan2, "t": tomorrow}) == db.branch_b
+    # ...so it can now be booked from B, and not from A
+    book(db, db.sedan2, tomorrow, tomorrow + timedelta(hours=5), pickup=db.branch_b)
+
+
 def test_relocation_refused_when_vehicle_is_booked(db: Seeded) -> None:
     now = db_now()
     book(db, db.sedan1, now + timedelta(days=1, hours=2), now + timedelta(days=2))

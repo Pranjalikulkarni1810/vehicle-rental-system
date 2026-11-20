@@ -46,12 +46,15 @@ END $$
 
 -- ---------------------------------------------------------------------
 -- fn_vehicle_branch_at: where will the vehicle be at time p_ts?
--- = drop branch of its latest non-cancelled booking that ends by p_ts,
+-- = drop branch of its latest LIVE (Reserved/Active) booking that ends by p_ts,
 --   otherwise its current Vehicle.Branch_ID.
--- Why this is still right for the past: when a booking is completed,
--- sp_complete_trip has already moved Vehicle.Branch_ID to that same drop
--- branch, so both sources agree. For FUTURE bookings (Reserved/Active)
--- the vehicle has not moved yet, so the booking row is the only source.
+-- Why only live bookings (a deliberate change from the spec's version, which
+-- also looked at Completed ones): a completed trip has already moved
+-- Vehicle.Branch_ID to its drop branch (sp_complete_trip), and LATER moves -
+-- an executed relocation or an admin edit - also change Vehicle.Branch_ID.
+-- Reading the old completed booking would ignore those later moves and report
+-- a relocated car at its previous branch. Future (Reserved/Active) bookings
+-- have not moved the car yet, so for them the booking row is the only source.
 -- ---------------------------------------------------------------------
 DROP FUNCTION IF EXISTS fn_vehicle_branch_at $$
 CREATE FUNCTION fn_vehicle_branch_at(p_vehicle INT, p_ts DATETIME) RETURNS INT
@@ -59,7 +62,7 @@ READS SQL DATA
 BEGIN
   RETURN COALESCE(
     (SELECT b.Drop_Branch_ID FROM Booking b
-      WHERE b.Vehicle_ID = p_vehicle AND b.Status IN ('Reserved','Active','Completed')
+      WHERE b.Vehicle_ID = p_vehicle AND b.Status IN ('Reserved','Active')
         AND b.End_Date <= p_ts
       ORDER BY b.End_Date DESC LIMIT 1),
     (SELECT v.Branch_ID FROM Vehicle v WHERE v.Vehicle_ID = p_vehicle));
@@ -67,7 +70,8 @@ END $$
 
 -- ---------------------------------------------------------------------
 -- fn_driver_branch_at: same idea for drivers. A driver travels with the
--- car, so after a trip the driver is at that booking's drop branch.
+-- car, so after a live trip the driver will be at that booking's drop
+-- branch; completed trips and relocations already updated Driver.Branch_ID.
 -- ---------------------------------------------------------------------
 DROP FUNCTION IF EXISTS fn_driver_branch_at $$
 CREATE FUNCTION fn_driver_branch_at(p_driver INT, p_ts DATETIME) RETURNS INT
@@ -75,7 +79,7 @@ READS SQL DATA
 BEGIN
   RETURN COALESCE(
     (SELECT b.Drop_Branch_ID FROM Trip t JOIN Booking b ON b.Booking_ID = t.Booking_ID
-      WHERE t.Driver_ID = p_driver AND t.Status <> 'Cancelled'
+      WHERE t.Driver_ID = p_driver AND t.Status IN ('Scheduled','InProgress')
         AND b.End_Date <= p_ts
       ORDER BY b.End_Date DESC LIMIT 1),
     (SELECT d.Branch_ID FROM Driver d WHERE d.Driver_ID = p_driver));
