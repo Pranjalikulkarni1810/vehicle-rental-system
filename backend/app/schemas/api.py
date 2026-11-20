@@ -4,18 +4,31 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import AfterValidator, BaseModel, Field, field_validator
 
 PHONE_RE = re.compile(r"^[6-9]\d{9}$")       # Indian mobile number
 LICENCE_RE = re.compile(r"^[A-Z]{2}[0-9A-Z-]{6,16}$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _email(v: str) -> str:
+    # A simple pattern instead of pydantic's EmailStr: EmailStr refuses reserved
+    # domains such as ".test", which our documented demo account uses.
+    v = v.strip().lower()
+    if len(v) > 120 or not EMAIL_RE.match(v):
+        raise ValueError("Enter a valid email address")
+    return v
+
+
+Email = Annotated[str, AfterValidator(_email)]
 
 
 class RegisterIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     phone: str
-    email: EmailStr
+    email: Email
     password: str = Field(min_length=8, max_length=72)
     licence_no: str
     licence_expiry: date
@@ -52,7 +65,7 @@ class RegisterIn(BaseModel):
 
 
 class LoginIn(BaseModel):
-    email: EmailStr
+    email: Email
     password: str
 
 

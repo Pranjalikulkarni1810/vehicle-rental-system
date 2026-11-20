@@ -64,3 +64,16 @@ One line per decision that the specification left open, or where we chose a spec
 - Relocation runs are recorded in `ML_Model_Run` (model name `relocation`, no artifact) so every plan row can point to the run that created it.
 - Driver demand per branch = four-wheeler forecast × that branch's historical driver-request share × 1.2, as specified.
 - The nightly job's step 7 records whether the summary could be written to MongoDB (it reports "not stored" in degraded mode).
+
+## Phases 7–8 – frontend
+- Phases 7 and 8 are one commit: `App.tsx` lazily imports the admin pages, so the customer half alone would not build.
+- No toast library: a 40-line `components/Toast.tsx` is enough and avoids a dependency.
+- The login token is kept in `localStorage` (one token at a time; logging in as staff replaces a customer login). Every storage access is wrapped in try/catch.
+- Dates are typed in `<input type="datetime-local">` and treated as Bengaluru time (`date-fns-tz` converts them to UTC for the API); all times are shown in IST.
+- Search parameters live in the URL (`/results?pickup=…`), so a results page can be reloaded or shared.
+- Price range: one "maximum price" slider (the API also accepts `min_price`; a minimum is rarely useful to a renter).
+- Demo payment: the card fields are validated in the browser only and are never sent to the API.
+- Branch staff see only "Bookings & trips" (the fleet and ML endpoints are admin-only in the API too).
+- The relocation table hides Expired/Rejected plans unless "Show expired and rejected plans" is ticked.
+- Email validation uses a simple pattern on both sides. Pydantic's `EmailStr` was replaced because it refuses reserved domains like `.test`, which would have blocked the documented demo login `demo@rental.test` (found while testing the UI; covered by a regression test).
+- Development note: on this machine the project folder path is very long, so `node_modules` was installed in a short-path mirror for building and testing. Nothing in the project depends on that; `npm install` inside `frontend/` is the normal path.

@@ -71,6 +71,16 @@ def test_register_validation(db: Seeded, field: str, value: str) -> None:
     assert_error(client.post("/api/auth/register", json=body), 422, "VALIDATION_ERROR")
 
 
+def test_reserved_test_domain_email_is_accepted(db: Seeded) -> None:
+    """The documented demo account uses demo@rental.test; '.test' must be allowed."""
+    body = {"name": "Demo Person", "phone": "9876500000", "email": "Someone@Rental.Test", "password": "Secret123",
+            "licence_no": "KA0120230005555", "licence_expiry": str(date.today() + timedelta(days=900))}
+    r = client.post("/api/auth/register", json=body)
+    assert r.status_code == 201, r.text
+    assert r.json()["user"]["email"] == "someone@rental.test"
+    assert client.post("/api/auth/login", json={"email": "someone@rental.test", "password": "Secret123"}).status_code == 200
+
+
 def test_roles(db: Seeded) -> None:
     assert_error(client.get("/api/admin/vehicles"), 401, "NOT_AUTHENTICATED")
     assert_error(client.get("/api/admin/vehicles", headers=customer(db)), 403, "FORBIDDEN")

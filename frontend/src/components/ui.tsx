@@ -1,0 +1,133 @@
+// Small building blocks used by every page: loading, empty and error states, badges, modal, stat card.
+import { type ReactNode, useEffect, useRef } from "react";
+
+export function Spinner({ label = "Loading" }: { label?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-3 py-10 text-slate-500" role="status">
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" aria-hidden />
+      <span>{label}…</span>
+    </div>
+  );
+}
+
+export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
+  return (
+    <div className="card text-center">
+      <p className="font-medium text-slate-700">{title}</p>
+      {hint && <p className="mt-1 text-sm text-slate-500">{hint}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const message = error instanceof Error ? error.message : "Something went wrong.";
+  return (
+    <div className="card border-l-4 border-rose-500" role="alert">
+      <p className="font-medium text-rose-700">Could not load this page</p>
+      <p className="mt-1 text-sm text-slate-600">{message}</p>
+      {onRetry && (
+        <button className="btn-secondary mt-3" onClick={onRetry}>
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}
+
+const BADGE: Record<string, string> = {
+  green: "bg-emerald-100 text-emerald-800",
+  amber: "bg-amber-100 text-amber-800",
+  red: "bg-rose-100 text-rose-800",
+  blue: "bg-indigo-100 text-indigo-800",
+  grey: "bg-slate-100 text-slate-700",
+};
+
+export function Badge({ children, color = "grey" }: { children: ReactNode; color?: keyof typeof BADGE }) {
+  return <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${BADGE[color]}`}>{children}</span>;
+}
+
+/** Colour + text, so the status never depends on colour alone. */
+export function StatusBadge({ status }: { status: string }) {
+  const color =
+    {
+      Available: "green", Completed: "green", Executed: "green", Active: "blue", Reserved: "blue", InProgress: "blue",
+      Approved: "blue", Maintenance: "amber", Proposed: "amber", Open: "amber", Suspended: "amber",
+      Retired: "red", Cancelled: "grey", Rejected: "grey", Expired: "grey", Terminated: "red", Resolved: "green",
+      Dismissed: "grey", Excellent: "green", Good: "blue", Fair: "amber", Poor: "red",
+    }[status] ?? "grey";
+  return <Badge color={color as keyof typeof BADGE}>{status}</Badge>;
+}
+
+export function Modal({ title, open, onClose, children }: {
+  title: string; open: boolean; onClose: () => void; children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    ref.current?.querySelector<HTMLElement>("input, select, button")?.focus();
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="card w-full max-w-md"
+        onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 flex items-start justify-between">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <button className="text-slate-400 hover:text-slate-700" onClick={onClose} aria-label="Close">✕</button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function StatCard({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+  return (
+    <div className="card">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
+      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    </div>
+  );
+}
+
+export function PageTitle({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+      </div>
+      {actions}
+    </div>
+  );
+}
+
+export function Pager({ page, total, pageSize, onPage }: {
+  page: number; total: number; pageSize: number; onPage: (p: number) => void;
+}) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  return (
+    <div className="mt-4 flex items-center justify-between text-sm text-slate-600">
+      <span>{total} total</span>
+      <div className="flex items-center gap-2">
+        <button className="btn-secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
+        <span>Page {page} of {pages}</span>
+        <button className="btn-secondary" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button>
+      </div>
+    </div>
+  );
+}
+
+export function SyntheticNotice() {
+  return (
+    <p className="mt-10 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
+      All machine-learning results on these pages come from models trained on <strong>synthetic data</strong> generated
+      by our own simulator. They show how the methods work; they are not real-world accuracy figures.
+    </p>
+  );
+}
