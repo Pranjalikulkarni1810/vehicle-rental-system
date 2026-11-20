@@ -1,0 +1,16 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+models/*
+!models/.gitkeep
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.log
