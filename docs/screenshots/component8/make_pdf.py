@@ -10,7 +10,7 @@ from reportlab.platypus import Image as RLImage
 from reportlab.platypus import KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer
 
 HERE = Path(__file__).parent
-GREEN, GREY = HexColor("#173F35"), HexColor("#414845")
+GREEN, GREY = HexColor("#000000"), HexColor("#000000")
 H = ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=13, textColor=GREEN, spaceAfter=4)
 T = ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=10.5, textColor=GREEN, spaceBefore=6, spaceAfter=3)
 C = ParagraphStyle("c", fontName="Helvetica", fontSize=8.8, leading=11.5, textColor=GREY, spaceBefore=3)
@@ -58,7 +58,7 @@ story = [Paragraph("Component 8: Design of forms, Security and Validation", H),
          Paragraph("Intelligent Vehicle Rental System (ROVE): validation screenshots. Every input is checked in "
                    "three layers: the browser (instant feedback), the API (cannot be bypassed) and MySQL "
                    "(constraints, triggers, procedures).", C), Spacer(1, 4)]
-per_page = [[0, 1], [2, 3], [4, 5], [6]]
+per_page = [[0, 1], [2, 3], [4]]
 for i, group in enumerate(per_page):
     for k in group:
         f, title, cap = SHOTS[k]
