@@ -49,7 +49,7 @@ export default function MLPage() {
   const d = q.data!;
   return (
     <div className="space-y-6">
-      <PageTitle title="Machine-learning models" subtitle="All models are trained on synthetic data from our own simulator."
+      <PageTitle title="Machine-learning models" subtitle="All models are trained on the team dataset, which is synthetic (randomly generated)."
         actions={<div className="flex gap-2">
           <button className="btn-secondary" disabled={retrain.isPending} onClick={() => retrain.mutate()}>{retrain.isPending ? "Training…" : "Retrain now"}</button>
           <button className="btn-primary" disabled={job.isPending} onClick={() => job.mutate()}>{job.isPending ? "Running…" : "Run nightly job"}</button>

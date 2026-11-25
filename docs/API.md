@@ -18,8 +18,8 @@ Auth column: `-` public · `C` customer · `S` branch staff (own branch only) ·
 | `POST /api/auth/login` | - | `{email, password}` → `{token, user}` |
 | `POST /api/auth/admin/login` | - | `{username, password}` → `{token, user}` |
 | `GET /api/auth/me` | C/S/A | current user |
-| `GET /api/branches` | - | the 8 branches |
-| `GET /api/vehicle-types` | - | types with seats and base rate |
+| `GET /api/branches` | - | the 20 branches |
+| `GET /api/vehicle-types` | - | rows of `Vehicle_Type`: type, class, seats, base rate |
 | `POST /api/search` | C optional | `{vehicle_class?, vehicle_type?, min_seats, pickup_branch_id, drop_branch_id, start, end, est_km, driver_requested, min_price?, max_price?, sort}` → `{results[], lost_reason, loyalty_rate}`; each result has `price`, `price_breakdown`, `explanation`, `expected_value_score`, `quote_ref` (valid 15 min) |
 | `GET /api/quotes/{quote_ref}` | C | stored quote with request and breakdown |
 | `POST /api/bookings` | C | `{quote_ref, vehicle_id, driver_requested, accepted_price?}` → booking (201) |
@@ -79,7 +79,7 @@ API-level codes: `VALIDATION_ERROR` (422, with `fields`), `NOT_AUTHENTICATED` / 
 ## Example: search → book
 
 ```bash
-curl -s -X POST localhost:8000/api/search -H "Content-Type: application/json" -d '{"vehicle_class":"FourWheeler","pickup_branch_id":7,"drop_branch_id":7,"start":"2026-12-05T04:30:00Z","end":"2026-12-06T04:30:00Z","est_km":150}'
+curl -s -X POST localhost:8000/api/search -H "Content-Type: application/json" -d '{"vehicle_class":"FourWheeler","pickup_branch_id":1001,"drop_branch_id":1001,"start":"2026-12-05T04:30:00Z","end":"2026-12-06T04:30:00Z","est_km":150}'
 ```
 
 Then `POST /api/bookings` with the `quote_ref` and `vehicle_id` of a result, using a customer token. If the

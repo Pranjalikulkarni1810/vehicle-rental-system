@@ -66,7 +66,7 @@ export default function BookPage() {
         <h1 className="text-2xl font-semibold">Confirm your booking</h1>
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
           <dt className="text-slate-500">Vehicle</dt>
-          <dd>{quote.vehicle.Type} · {quote.vehicle.Seating_Cap} seats · {quote.vehicle.Fuel_Type}</dd>
+          <dd>{quote.vehicle.Type} · {quote.vehicle.Seating_Cap} seats{quote.vehicle.Fuel_Type ? ` · ${quote.vehicle.Fuel_Type}` : ""}</dd>
           <dt className="text-slate-500">Pickup</dt>
           <dd>{quote.request.pickup_branch_name}, {istDateTime(quote.request.start)}</dd>
           <dt className="text-slate-500">Drop</dt>

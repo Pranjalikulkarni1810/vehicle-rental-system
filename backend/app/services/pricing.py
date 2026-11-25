@@ -2,7 +2,7 @@
 
 The arithmetic is in ``pricing_core.py`` (Section 8.3, steps 1-14). This file
 answers the questions the formula needs:
-  * what does this vehicle type cost us per km?   -> Vehicle_Type_Cost table
+  * what does this vehicle type cost us per km?   -> Vehicle_Type table
   * what is the demand multiplier m0?             -> Price_Factor table (default 1.00)
   * does this one-way trip help rebalance stock?  -> Demand_Forecast + current stock
   * how likely is a booking at each price?        -> conversion model (optional)
@@ -36,15 +36,19 @@ def price_policy() -> PricePolicy:
     return PricePolicy.from_values(policy.num)
 
 
-def type_costs() -> dict[str, dict[str, float]]:
-    rows = mysql.fetch_all("SELECT * FROM Vehicle_Type_Cost")
+def type_costs() -> dict[str, dict[str, Any]]:
+    """Per-type facts from the Vehicle_Type table (rates, costs, seats, class)."""
+    rows = mysql.fetch_all("SELECT * FROM Vehicle_Type")
     return {r["Type"]: {"base_rate": float(r["Base_Rate"]), "op": float(r["Operating_Cost_Per_KM"]),
-                        "reserve": float(r["Service_Reserve_Per_KM"]), "seats": int(r["Default_Seats"])}
+                        "reserve": float(r["Service_Reserve_Per_KM"]), "seats": int(r["Seating_Cap"]),
+                        "class": r["Vehicle_Class"]}
             for r in rows}
 
 
 def vehicle_class(vtype: str) -> str:
-    return "TwoWheeler" if vtype in ("Scooter", "Bike") else "FourWheeler"
+    """TwoWheeler / FourWheeler, read from the Vehicle_Type table (no hard-coded type names)."""
+    cls = mysql.scalar("SELECT Vehicle_Class FROM Vehicle_Type WHERE Type = :t", {"t": vtype})
+    return str(cls) if cls else "FourWheeler"
 
 
 def rule_multiplier(branch: int, cls: str, start: datetime) -> float:
@@ -84,13 +88,15 @@ def branch_name(branch: int) -> str:
 
 
 def build_inputs(vehicle: dict[str, Any], req: TripRequest, loyalty_rate: float, driver_salary: float | None,
-                 costs: dict[str, dict[str, float]] | None = None) -> PriceInputs:
+                 costs: dict[str, dict[str, Any]] | None = None) -> PriceInputs:
     costs = costs or type_costs()
     c = costs[vehicle["Type"]]
-    cls = vehicle_class(vehicle["Type"])
+    cls = c["class"]
     return PriceInputs(
         per_km_price=float(vehicle["Per_KM_Price_Basic"]), condition=vehicle["Vehicle_Condition"],
-        age_years=int(vehicle["Age_Years"]), rating_multiplier=float(vehicle["Rating_Price_Multiplier"]),
+        # unknown year of manufacture -> treated as not old (no age discount)
+        age_years=int(vehicle["Age_Years"]) if vehicle.get("Age_Years") is not None else 0,
+        rating_multiplier=float(vehicle["Rating_Price_Multiplier"]),
         operating_cost_per_km=c["op"], service_reserve_per_km=c["reserve"], pickup=req.pickup, drop=req.drop,
         road_km=geo.road_km(req.pickup, req.drop), start=req.start, end=req.end, est_km=req.est_km,
         driver_requested=req.driver_requested,
@@ -103,10 +109,10 @@ def build_inputs(vehicle: dict[str, Any], req: TripRequest, loyalty_rate: float,
 
 def quote(vehicle: dict[str, Any], req: TripRequest, loyalty_rate: float, expected_value_score: float,
           driver_salary: float | None = None, use_model: bool = True, quoted_at: datetime | None = None,
-          costs: dict[str, dict[str, float]] | None = None) -> tuple[PriceResult, list[dict[str, Any]]]:
+          costs: dict[str, dict[str, Any]] | None = None) -> tuple[PriceResult, list[dict[str, Any]]]:
     """Price one vehicle for one request. Returns (result, multiplier table)."""
     inp = build_inputs(vehicle, req, loyalty_rate, driver_salary, costs)
-    cls = vehicle_class(vehicle["Type"])
+    cls = vehicle.get("Vehicle_Class") or vehicle_class(vehicle["Type"])
     created = quoted_at or now_utc()
 
     def probabilities(ratios: list[float]) -> list[float]:

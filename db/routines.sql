@@ -142,11 +142,12 @@ BEGIN
     FROM Vehicle WHERE Vehicle_ID = p_vehicle FOR UPDATE;
 
   -- 2) Customer exists and licence valid until the end of the trip.
-  SELECT Licence_Expiry INTO v_expiry FROM Customer WHERE Customer_ID = p_customer;
-  IF v_expiry IS NULL THEN
+  --    (Customers imported from the dataset have no recorded expiry: NULL is not checked.)
+  IF NOT EXISTS (SELECT 1 FROM Customer WHERE Customer_ID = p_customer) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'CUSTOMER_NOT_FOUND';
   END IF;
-  IF v_expiry < DATE(p_end) THEN
+  SELECT Licence_Expiry INTO v_expiry FROM Customer WHERE Customer_ID = p_customer;
+  IF v_expiry IS NOT NULL AND v_expiry < DATE(p_end) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'LICENCE_EXPIRED';
   END IF;
 
@@ -170,13 +171,16 @@ BEGIN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'START_IN_PAST';
   END IF;
 
-  -- 7) A later booking of this car must start where this one ends,
-  --    otherwise this trip would leave the car at the wrong branch.
+  -- 7) A later booking of this car must start where this one ends, otherwise this trip
+  --    would leave the car at the wrong branch - unless the car is lent and an approved
+  --    return move takes it back from the drop branch after this trip.
   SELECT b.Pickup_Branch_ID INTO v_next_pickup FROM Booking b
    WHERE b.Vehicle_ID = p_vehicle AND b.Status IN ('Reserved','Active')
      AND b.Start_Date >= p_end
    ORDER BY b.Start_Date LIMIT 1;
-  IF v_next_pickup IS NOT NULL AND v_next_pickup <> p_drop THEN
+  IF v_next_pickup IS NOT NULL AND v_next_pickup <> p_drop
+     AND NOT EXISTS (SELECT 1 FROM Relocation_Plan rp WHERE rp.Vehicle_ID = p_vehicle AND rp.Status = 'Approved'
+                       AND rp.From_Branch_ID = p_drop AND rp.Planned_Date > DATE(p_end)) THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AVAILABLE';
   END IF;
 
@@ -458,7 +462,9 @@ BEGIN
   DECLARE v_vehicle, v_driver, v_from, v_to, v_res_branch INT;
   DECLARE v_date DATE;
   DECLARE v_km DECIMAL(8,1);
-  DECLARE v_mid DATETIME;
+  DECLARE v_mid, v_next_start DATETIME;
+  DECLARE v_next_pickup, v_run INT;
+  DECLARE v_cost DECIMAL(10,2);
 
   DECLARE EXIT HANDLER FOR SQLEXCEPTION
   BEGIN
@@ -468,8 +474,9 @@ BEGIN
 
   START TRANSACTION;
 
-  SELECT Status, Resource_Type, Vehicle_ID, Driver_ID, From_Branch_ID, To_Branch_ID, Planned_Date, Distance_KM
-    INTO v_status, v_type, v_vehicle, v_driver, v_from, v_to, v_date, v_km
+  SELECT Status, Resource_Type, Vehicle_ID, Driver_ID, From_Branch_ID, To_Branch_ID, Planned_Date, Distance_KM,
+         Cost, Model_Run_ID
+    INTO v_status, v_type, v_vehicle, v_driver, v_from, v_to, v_date, v_km, v_cost, v_run
     FROM Relocation_Plan WHERE Plan_ID = p_plan FOR UPDATE;
 
   IF v_status IS NULL THEN
@@ -489,13 +496,28 @@ BEGIN
     IF v_res_status <> 'Available' THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AVAILABLE';
     END IF;
-    -- No live booking from 6 hours before the planned midday onwards: moving the
-    -- car would break that booking (the spec's +/- 6 hour rule, plus later ones).
+    -- The car must not be booked within 6 hours of the planned midday (the spec's rule) ...
     IF EXISTS (SELECT 1 FROM Booking WHERE Vehicle_ID = v_vehicle AND Status IN ('Reserved','Active')
-                 AND End_Date > v_mid - INTERVAL 6 HOUR) THEN
+                 AND Start_Date < v_mid + INTERVAL 6 HOUR AND End_Date > v_mid - INTERVAL 6 HOUR) THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_HAS_BOOKINGS';
+    END IF;
+    -- ... and its next booking must be either far enough away (RELOCATION_MIN_FREE_DAYS, so the car can be
+    -- brought back in time) or start at the destination (then this move is what makes it possible).
+    SELECT Start_Date, Pickup_Branch_ID INTO v_next_start, v_next_pickup FROM Booking
+     WHERE Vehicle_ID = v_vehicle AND Status IN ('Reserved','Active') AND End_Date > v_mid - INTERVAL 6 HOUR
+     ORDER BY Start_Date LIMIT 1;
+    IF v_next_start IS NOT NULL AND v_next_pickup <> v_to
+       AND v_next_start < TIMESTAMP(v_date) + INTERVAL fn_policy_num('RELOCATION_MIN_FREE_DAYS') DAY THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_HAS_BOOKINGS';
     END IF;
     UPDATE Vehicle SET Branch_ID = v_to, Mileage_KM = Mileage_KM + ROUND(v_km) WHERE Vehicle_ID = v_vehicle;
+    -- The car is only lent: plan (already approved) its return for the day before its next booking.
+    IF v_next_start IS NOT NULL AND v_next_pickup <> v_to THEN
+      INSERT INTO Relocation_Plan (Resource_Type, Vehicle_ID, From_Branch_ID, To_Branch_ID, Planned_Date,
+                                   Distance_KM, Cost, Reason, Model_Run_ID, Status, Decided_By)
+      VALUES ('Vehicle', v_vehicle, v_to, v_next_pickup, DATE(v_next_start - INTERVAL 1 DAY), v_km, v_cost,
+              CONCAT('Return before its booking on ', DATE_FORMAT(v_next_start, '%d %b %Y')), v_run, 'Approved', p_admin);
+    END IF;
   ELSE
     SELECT Status, Availability, Branch_ID INTO v_res_status, v_avail, v_res_branch
       FROM Driver WHERE Driver_ID = v_driver FOR UPDATE;

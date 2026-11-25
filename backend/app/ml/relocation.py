@@ -146,12 +146,15 @@ def vehicle_units(cls: str, day: date) -> list[dict[str, Any]]:
         "  v.Status, v.KMs_To_Service, "
         "  NOT EXISTS (SELECT 1 FROM Booking b WHERE b.Vehicle_ID = v.Vehicle_ID AND b.Status IN ('Reserved','Active') "
         "              AND b.Start_Date < :e AND b.End_Date > :s) AS free_day, "
+        # a car may be LENT to another branch only if its next booking is far enough away
+        # (RELOCATION_MIN_FREE_DAYS); sp_execute_relocation then plans its return automatically
         "  NOT EXISTS (SELECT 1 FROM Booking b WHERE b.Vehicle_ID = v.Vehicle_ID AND b.Status IN ('Reserved','Active') "
-        "              AND b.End_Date > :t) AS no_future, "
+        "              AND b.End_Date > :t AND b.Start_Date < :free_until) AS no_future, "
         "  EXISTS (SELECT 1 FROM Relocation_Plan rp WHERE rp.Vehicle_ID = v.Vehicle_ID "
         "          AND rp.Status IN ('Proposed','Approved')) AS planned "
         "FROM v_vehicle_status v WHERE v.Status <> 'Retired' AND v.Vehicle_Class = :k",
-        {"t": t6, "s": s, "e": e, "k": cls})
+        {"t": t6, "s": s, "e": e, "k": cls,
+         "free_until": e + timedelta(days=policy.integer("RELOCATION_MIN_FREE_DAYS"))})
 
 
 def driver_units(day: date) -> list[dict[str, Any]]:
@@ -180,7 +183,8 @@ def forecasts_for(day: date) -> dict[tuple[int, str], float]:
 def driver_request_rates() -> dict[int, float]:
     rows = mysql.fetch_all(
         "SELECT b.Pickup_Branch_ID AS br, AVG(b.Driver_Requested) AS rate FROM Booking b JOIN Vehicle v "
-        "ON v.Vehicle_ID = b.Vehicle_ID WHERE v.Type NOT IN ('Scooter','Bike') GROUP BY b.Pickup_Branch_ID")
+        "ON v.Vehicle_ID = b.Vehicle_ID JOIN Vehicle_Type vt ON vt.Type = v.Type "
+        "WHERE vt.Vehicle_Class = 'FourWheeler' GROUP BY b.Pickup_Branch_ID")
     return {int(r["br"]): float(r["rate"] or 0) for r in rows}
 
 
@@ -195,8 +199,8 @@ def cost_matrix(branches: list[int], cls: str) -> np.ndarray:
     if cls == "Driver":
         per_km = policy.num("DRIVER_TRAVEL_COST_PER_KM")
     else:
-        types = ("'Scooter','Bike'" if cls == "TwoWheeler" else "'Hatchback','Sedan','SUV','Jeep'")
-        per_km = float(mysql.scalar(f"SELECT AVG(Operating_Cost_Per_KM) FROM Vehicle_Type_Cost WHERE Type IN ({types})"))
+        per_km = float(mysql.scalar("SELECT AVG(Operating_Cost_Per_KM) FROM Vehicle_Type WHERE Vehicle_Class = :c",
+                                    {"c": cls}))
     n = len(branches)
     m = np.zeros((n, n))
     for a, i in enumerate(branches):
@@ -278,7 +282,8 @@ def generate_plans(days: int | None = None, write: bool = True, actor_id: int | 
             fc = forecasts_for(day)
             p, units = build_problem(cls, day, shift, fc, rates)
             sol = solve(p, penalty)
-            before, after = unmet_of(p), unmet_of(p, sol.moves)
+            before = unmet_of(p)
+            actual = np.zeros_like(sol.moves)  # moves that found a concrete car/driver (may be fewer)
             day_cost = 0.0
             for a, i in enumerate(p.branches):
                 for b, j in enumerate(p.branches):
@@ -298,14 +303,17 @@ def generate_plans(days: int | None = None, write: bool = True, actor_id: int | 
                                       "class": cls})
                     shift[i] = shift.get(i, 0) - len(ids)
                     shift[j] = shift.get(j, 0) + len(ids)
-            moved = p.supply + sol.moves.sum(axis=0) - sol.moves.sum(axis=1)
+                    actual[a, b] = len(ids)
+            after = unmet_of(p, actual)
+            moved = p.supply + actual.sum(axis=0) - actual.sum(axis=1)
             for a, b_id in enumerate(p.branches):
                 chart.append({"class": cls, "date": day.isoformat(), "branch_id": b_id, "branch_name": names[b_id],
                               "supply_before": int(p.supply[a]), "supply_after": int(moved[a]),
                               "demand": int(p.demand[a]), "capacity": int(p.capacity[a])})
             summary["days"].append({"class": cls, "date": day.isoformat(), "unmet_before": before,
                                     "unmet_after": after, "cost": round(day_cost, 2), "method": sol.method,
-                                    "moves": int(sol.moves.sum()), "notes": sol.notes})
+                                    "moves": int(actual.sum()), "optimal_moves": int(sol.moves.sum()),
+                                    "notes": sol.notes})
             summary["unmet_before"] += before
             summary["unmet_after"] += after
             summary["total_cost"] += day_cost

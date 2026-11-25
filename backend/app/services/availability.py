@@ -18,7 +18,6 @@ from app.util import iso, local_dt, now_utc
 QUOTE_VALID_MINUTES = 15
 MAX_RESULTS = 20
 SORTS = ("best_value", "price_asc", "price_desc", "rating_desc")
-TYPES = ("Scooter", "Bike", "Hatchback", "Sedan", "SUV", "Jeep")
 
 
 @dataclass
@@ -55,11 +54,11 @@ def validate(req: SearchRequest) -> None:
         raise ApiError(422, "BAD_KM", "Estimated kilometres must be between 1 and 10,000.")
     if req.sort not in SORTS:
         raise ApiError(422, "BAD_SORT", f"Sort must be one of {', '.join(SORTS)}.")
-    if req.vehicle_type and req.vehicle_type not in TYPES:
+    if req.vehicle_type and not mysql.scalar("SELECT COUNT(*) FROM Vehicle_Type WHERE Type = :t", {"t": req.vehicle_type}):
         raise ApiError(422, "BAD_TYPE", "Unknown vehicle type.")
     if req.vehicle_class and req.vehicle_class not in ("TwoWheeler", "FourWheeler"):
         raise ApiError(422, "BAD_CLASS", "Vehicle class must be TwoWheeler or FourWheeler.")
-    if req.vehicle_class == "TwoWheeler" and req.driver_requested:
+    if req.driver_requested and class_of_request(req) == "TwoWheeler":
         raise ApiError(422, "NO_DRIVER_FOR_TWO_WHEELER", "Drivers are only offered with four-wheelers.")
     found = mysql.scalar("SELECT COUNT(*) FROM Branch WHERE Branch_ID IN (:p, :d)", {"p": req.pickup, "d": req.drop})
     if int(found) != (1 if req.pickup == req.drop else 2):
@@ -85,10 +84,13 @@ SELECT vs.*
                     WHERE b.Vehicle_ID = vs.Vehicle_ID AND b.Status = 'Active' AND b.End_Date <= UTC_TIMESTAMP())
    -- UNIQUE(Vehicle_ID, Start_Date) also covers cancelled rows, so skip an exact clash
    AND NOT EXISTS (SELECT 1 FROM Booking b WHERE b.Vehicle_ID = vs.Vehicle_ID AND b.Start_Date = :start)
-   -- a later booking of this car must start where this trip ends
-   AND COALESCE((SELECT b.Pickup_Branch_ID FROM Booking b
-                  WHERE b.Vehicle_ID = vs.Vehicle_ID AND b.Status IN ('Reserved','Active') AND b.Start_Date >= :end
-                  ORDER BY b.Start_Date LIMIT 1), :drop) = :drop
+   -- a later booking of this car must start where this trip ends, unless the car is lent and an
+   -- approved return move takes it back from the drop branch after this trip
+   AND (COALESCE((SELECT b.Pickup_Branch_ID FROM Booking b
+                   WHERE b.Vehicle_ID = vs.Vehicle_ID AND b.Status IN ('Reserved','Active') AND b.Start_Date >= :end
+                   ORDER BY b.Start_Date LIMIT 1), :drop) = :drop
+        OR EXISTS (SELECT 1 FROM Relocation_Plan rp WHERE rp.Vehicle_ID = vs.Vehicle_ID AND rp.Status = 'Approved'
+                     AND rp.From_Branch_ID = :drop AND rp.Planned_Date > DATE(:end)))
    AND vs.KMs_To_Service >= :km + :buffer
    AND vs.Days_To_Service >= 0
  ORDER BY vs.Vehicle_ID
@@ -195,7 +197,8 @@ def search(req: SearchRequest, customer_id: int | None) -> dict[str, Any]:
         st = vstats[int(c["Vehicle_ID"])]
         results.append({
             "vehicle": {"id": int(c["Vehicle_ID"]), "reg_no": mask_reg(c["Reg_No"]), "type": c["Type"],
-                        "seats": int(c["Seating_Cap"]), "fuel": c["Fuel_Type"], "age_years": int(c["Age_Years"]),
+                        "seats": int(c["Seating_Cap"]), "fuel": c["Fuel_Type"],
+                        "age_years": int(c["Age_Years"]) if c["Age_Years"] is not None else None,
                         "condition": c["Vehicle_Condition"], "km_to_service": int(c["KMs_To_Service"]),
                         "vehicle_class": c["Vehicle_Class"]},
             "expected_value_score": p["evs"], "avg_car_score": round(st["car"], 2) if st["car"] else None,

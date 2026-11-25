@@ -40,10 +40,11 @@ export const loginSchema = z.object({
 });
 export type LoginForm = z.infer<typeof loginSchema>;
 
-export const searchSchema = z
+/** Search rules. Vehicle types come from the API, so the two-wheeler types are passed in. */
+export const searchSchemaFor = (twoWheelerTypes: ReadonlySet<string>) => z
   .object({
     // "Any" = no radio checked; react-hook-form then gives null, so allow null as well as undefined.
-    vehicle_type: z.enum(["Scooter", "Bike", "Hatchback", "Sedan", "SUV", "Jeep"]).nullish(),
+    vehicle_type: z.string().nullish(),
     min_seats: z.coerce.number().int().min(1).max(12),
     pickup_branch_id: z.coerce.number().int().positive("Choose a pickup branch"),
     drop_branch_id: z.coerce.number().int().positive("Choose a drop branch"),
@@ -54,10 +55,11 @@ export const searchSchema = z
     max_price: z.coerce.number().min(0),
   })
   .refine((v) => new Date(v.end) > new Date(v.start), { message: "End must be after start", path: ["end"] })
-  .refine((v) => !(v.driver_requested && (v.vehicle_type === "Scooter" || v.vehicle_type === "Bike")), {
+  .refine((v) => !(v.driver_requested && v.vehicle_type && twoWheelerTypes.has(v.vehicle_type)), {
     message: "Drivers are only offered with four-wheelers",
     path: ["driver_requested"],
   });
+export const searchSchema = searchSchemaFor(new Set(["Two-Wheeler"]));
 export type SearchForm = z.infer<typeof searchSchema>;
 
 /** Rough km suggestion: 100 km per day for cars, 70 for two-wheelers. */

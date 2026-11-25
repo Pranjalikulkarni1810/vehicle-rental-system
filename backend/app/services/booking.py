@@ -133,7 +133,7 @@ def create_booking(customer_id: int, quote_ref: str, vehicle_id: int, driver_req
 
 # ------------------------------------------------------------------ read
 BOOKING_SELECT = """
-SELECT b.Booking_ID, b.Customer_ID, c.Name AS Customer_Name, b.Vehicle_ID, v.Reg_No, v.Type, v.Seating_Cap,
+SELECT b.Booking_ID, b.Customer_ID, c.Name AS Customer_Name, b.Vehicle_ID, v.Reg_No, v.Type, vt.Seating_Cap,
        v.Fuel_Type, v.Mileage_KM, b.Pickup_Branch_ID, pb.Branch_Name AS Pickup_Branch_Name, b.Drop_Branch_ID,
        db.Branch_Name AS Drop_Branch_Name, b.Start_Date, b.End_Date, b.Est_KM, b.Driver_Requested, b.Est_Price,
        b.Status, b.Payment_Status, b.Created_At, t.Trip_ID, t.Status AS Trip_Status, t.Driver_ID,
@@ -142,6 +142,7 @@ SELECT b.Booking_ID, b.Customer_ID, c.Name AS Customer_Name, b.Vehicle_ID, v.Reg
   FROM Booking b
   JOIN Customer c ON c.Customer_ID = b.Customer_ID
   JOIN Vehicle v ON v.Vehicle_ID = b.Vehicle_ID
+  JOIN Vehicle_Type vt ON vt.Type = v.Type
   JOIN Branch pb ON pb.Branch_ID = b.Pickup_Branch_ID
   JOIN Branch db ON db.Branch_ID = b.Drop_Branch_ID
   JOIN Trip t ON t.Booking_ID = b.Booking_ID
@@ -187,7 +188,9 @@ def list_admin_bookings(branch_id: int | None, status: str | None, date_from: da
              " AND (:st IS NULL OR b.Status = :st) AND (:df IS NULL OR b.Start_Date >= :df)"
              " AND (:dt IS NULL OR b.Start_Date < :dt)")
     params = {"br": branch_id, "st": status, "df": date_from, "dt": date_to}
-    rows = mysql.fetch_all(BOOKING_SELECT + where + " ORDER BY b.Start_Date DESC LIMIT :l OFFSET :o",
+    # Counter view: bookings starting closest to now first (today's pickups and returns at the top).
+    rows = mysql.fetch_all(BOOKING_SELECT + where + " ORDER BY ABS(TIMESTAMPDIFF(MINUTE, b.Start_Date, UTC_TIMESTAMP())), "
+                           "b.Booking_ID LIMIT :l OFFSET :o",
                            {**params, "l": limit, "o": offset})
     total = mysql.scalar("SELECT COUNT(*) FROM Booking b" + where, params)
     return [booking_view(r) for r in rows], int(total)

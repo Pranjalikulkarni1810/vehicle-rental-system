@@ -1,6 +1,8 @@
-"""ML tests on a small generated data set (120 days, 300 customers).
+"""ML tests on the team dataset (subset: last 120 days + future bookings).
 
-The data set is generated once for this module into the TEST databases.
+The subset is imported once for this module into the TEST databases. The dataset has
+no quote history, so the conversion model is tested on quotes built here from a known
+logistic curve (the test checks the model recovers it).
 """
 from __future__ import annotations
 
@@ -14,7 +16,7 @@ import pytest
 
 from app.db import mongo, mysql
 from app.ml import conversion, forecast, rating_models, registry, relocation
-from app.seed.generate import generate
+from app.seed.import_dataset import run as import_dataset
 from app.services import policy, pricing, rating_rules
 
 pytestmark = pytest.mark.skipif(not mongo.is_up(), reason="ML tests need MongoDB (quotes, lost demand, comments)")
@@ -24,8 +26,7 @@ pytestmark = pytest.mark.skipif(not mongo.is_up(), reason="ML tests need MongoDB
 def world(tmp_path_factory: pytest.TempPathFactory) -> Iterator[object]:
     registry.set_models_dir(tmp_path_factory.mktemp("ml_models"))
     policy.clear_cache()
-    w = generate(seed=7, small=True)
-    yield w
+    yield import_dataset(small=True)
     registry.set_models_dir(tmp_path_factory.mktemp("empty_models"))
 
 
@@ -43,12 +44,36 @@ def test_forecast_trains_fast_and_compares_with_baseline(world: object) -> None:
         m = metrics[cls]
         assert m["mae"] >= 0 and 0 <= m["wape"] < 2 and "baseline_wape" in m
         assert m["use_baseline"] == (m["wape"] >= m["baseline_wape"])
+    branches = int(mysql.scalar("SELECT COUNT(*) FROM Branch"))
     out = forecast.forecast_next(7)
-    assert len(out) == 7 * 2 * 8 and (out["Predicted_Bookings"] >= 0).all()
-    assert mysql.scalar("SELECT COUNT(*) FROM Demand_Forecast") == 112
+    assert len(out) == 7 * 2 * branches and (out["Predicted_Bookings"] >= 0).all()
+    assert mysql.scalar("SELECT COUNT(*) FROM Demand_Forecast") == 7 * 2 * branches
+
+
+def add_quote_events(n: int = 3000) -> None:
+    """Quotes whose booking chance follows a known curve: P = sigmoid(2.2 - 3 (ratio - 1))."""
+    rng = np.random.default_rng(42)
+    base = datetime(2026, 6, 1, tzinfo=timezone.utc)
+    docs = []
+    for i in range(n):
+        ratio = float(rng.uniform(0.8, 1.6))
+        start = base + timedelta(days=int(rng.integers(0, 120)), hours=4)
+        p = 1 / (1 + np.exp(-(2.2 - 3.0 * (ratio - 1.0))))
+        docs.append({"request": {"start": start, "end": start + timedelta(days=int(rng.integers(1, 5))),
+                                 "pickup_branch_id": 1001, "drop_branch_id": 1001, "vehicle_class": "FourWheeler"},
+                     "price_ratio": ratio, "expected_value_score": 4.0, "loyalty_rate": 0.0,
+                     "converted": bool(rng.random() < p), "created_at": start - timedelta(days=2, minutes=i)})
+    mongo.get_db().quote_events.insert_many(docs)
+
+
+def test_conversion_skips_without_quotes(world: object) -> None:
+    mongo.get_db().quote_events.delete_many({})
+    with pytest.raises(registry.NotEnoughData):
+        conversion.train()
 
 
 def test_conversion_trains_and_is_price_sensitive(world: object) -> None:
+    add_quote_events()
     metrics, secs = timed(conversion.train)
     assert secs < 60 and metrics["roc_auc"] > 0.6
     base = {"lead_days": 2, "duration_days": 2, "is_weekend_trip": 0, "is_one_way": 0,
@@ -69,6 +94,8 @@ def test_rating_models_train_and_clip(world: object) -> None:
 
 
 def test_pricing_uses_model_and_keeps_floor(world: object) -> None:
+    if not mongo.get_db().quote_events.count_documents({}):
+        add_quote_events()
     conversion.train()
     v = mysql.fetch_one("SELECT * FROM v_vehicle_status WHERE Status = 'Available' AND Type = 'Sedan' LIMIT 1")
     start = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0) + timedelta(days=2)
@@ -132,7 +159,7 @@ def test_optimizer_does_not_move_when_penalty_is_small() -> None:
     assert sol.moves.sum() == 0
 
 
-def test_generate_plans_on_seeded_data(world: object) -> None:
+def test_generate_plans_on_imported_data(world: object) -> None:
     forecast.train()
     forecast.forecast_next(7)
     summary = relocation.generate_plans(days=2)
@@ -154,18 +181,23 @@ def test_generate_plans_on_seeded_data(world: object) -> None:
     assert len(vehicles) == len(set(vehicles)) and len(drivers) == len(set(drivers))
 
 
-# ------------------------------------------------------------------ rule engine on seeded data
-def test_planted_problems_are_flagged(world: object) -> None:
+# ------------------------------------------------------------------ rule engine on the imported data
+def test_rules_flag_exactly_the_low_rated_vehicles(world: object) -> None:
+    """Every vehicle whose last 10 car scores average below the threshold gets a NeedsService
+    flag, and no other vehicle does (checked independently in SQL)."""
     rating_rules.run_all()
-    planted = world.planted  # type: ignore[attr-defined]
-    open_flags = {(r["Entity_Type"], int(r["Entity_ID"]), r["Flag_Type"])
-                  for r in mysql.fetch_all("SELECT Entity_Type, Entity_ID, Flag_Type FROM Entity_Flag")}
-    for vid in planted["poor_car_vehicles"]:
-        assert ("Vehicle", vid, "NeedsService") in open_flags, vid
-    for vid in planted["overpriced_vehicles"]:
-        assert ("Vehicle", vid, "PriceReduction") in open_flags, vid
-    for did in planted["poor_drivers"]:
-        assert ("Driver", did, "ReducedTrips") in open_flags, did
+    threshold, window = policy.num("VEHICLE_SERVICE_THRESHOLD"), policy.integer("RATING_WINDOW")
+    low = {int(r["Vehicle_ID"]) for r in mysql.fetch_all(
+        "SELECT Vehicle_ID FROM (SELECT b.Vehicle_ID, r.Car_Score, ROW_NUMBER() OVER (PARTITION BY b.Vehicle_ID "
+        "ORDER BY r.Created_At DESC, r.Rating_ID DESC) rn FROM Rating r JOIN Trip t ON t.Trip_ID = r.Trip_ID "
+        "JOIN Booking b ON b.Booking_ID = t.Booking_ID) x WHERE rn <= :w GROUP BY Vehicle_ID "
+        "HAVING COUNT(*) >= :n AND AVG(Car_Score) < :th",
+        {"w": window, "n": policy.integer("RATING_MIN_SAMPLES"), "th": threshold})}
+    flagged = {int(r["Entity_ID"]) for r in mysql.fetch_all(
+        "SELECT Entity_ID FROM Entity_Flag WHERE Entity_Type = 'Vehicle' AND Flag_Type = 'NeedsService'")}
+    assert flagged == low
+    for f in mysql.fetch_all("SELECT Avg_Score, Sample_Size FROM Entity_Flag WHERE Flag_Type = 'NeedsService'"):
+        assert float(f["Avg_Score"]) < threshold and int(f["Sample_Size"]) >= policy.integer("RATING_MIN_SAMPLES")
 
 
 def test_nightly_job_runs_all_seven_steps(world: object) -> None:
@@ -181,4 +213,4 @@ def test_nightly_job_runs_all_seven_steps(world: object) -> None:
     assert list(steps) == ["1_rating_rules", "2_retrain", "3_forecast", "4_price_factors", "5_relocation",
                            "6_expire_stale_plans", "7_summary_logged"]
     assert all(s["ok"] for s in steps.values()), steps
-    assert mysql.scalar("SELECT COUNT(*) FROM Price_Factor") == 112
+    assert mysql.scalar("SELECT COUNT(*) FROM Price_Factor") == 7 * 2 * int(mysql.scalar("SELECT COUNT(*) FROM Branch"))

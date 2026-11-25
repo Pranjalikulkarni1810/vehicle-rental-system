@@ -10,7 +10,7 @@ from typing import Any
 from app.db import mongo, mysql
 
 TABLES = ["Branch", "Customer", "Vehicle", "Driver", "Booking", "Trip", "Rating", "Maintenance", "Admin_User",
-          "Policy", "Vehicle_Type_Cost", "Relocation_Plan", "Demand_Forecast", "Price_Factor", "Entity_Flag",
+          "Policy", "Vehicle_Type", "Relocation_Plan", "Demand_Forecast", "Price_Factor", "Entity_Flag",
           "ML_Model_Run"]
 
 # name -> (SQL returning a count of BAD rows, explanation)
@@ -19,7 +19,7 @@ CHECKS: dict[str, tuple[str, str]] = {
         "SELECT COUNT(*) FROM Booking a JOIN Booking b ON a.Vehicle_ID = b.Vehicle_ID AND a.Booking_ID < b.Booking_ID "
         "WHERE a.Status IN ('Reserved','Active') AND b.Status IN ('Reserved','Active') "
         "AND a.Start_Date < b.End_Date AND a.End_Date > b.Start_Date", "pairs of overlapping bookings"),
-    "no vehicle used by two completed trips at once": (
+    "no vehicle used by two completed trips at once (as recorded in the dataset)": (
         "SELECT COUNT(*) FROM Booking a JOIN Booking b ON a.Vehicle_ID = b.Vehicle_ID AND a.Booking_ID < b.Booking_ID "
         "WHERE a.Status IN ('Completed','Active') AND b.Status IN ('Completed','Active') "
         "AND a.Start_Date < b.End_Date AND a.End_Date > b.Start_Date", "overlapping historical trips"),
@@ -62,31 +62,15 @@ def mongo_counts() -> list[tuple[str, int]] | None:
     return [(name, db[name].count_documents({})) for name in mongo.INDEXES]
 
 
-def planted_cases() -> list[dict[str, Any]]:
+def import_summary() -> dict[str, Any]:
     db = mongo.get_db()
-    info = db.seed_info.find_one() if db is not None else None
-    if not info:
-        return []
-    out: list[dict[str, Any]] = []
-    for vid in info["planted"]["poor_car_vehicles"] + info["planted"]["overpriced_vehicles"]:
-        row = mysql.fetch_one(
-            "SELECT v.Vehicle_ID, v.Reg_No, v.Type, v.Status, v.Rating_Price_Multiplier, "
-            "ROUND(AVG(r.Car_Score), 2) AS Avg_Car, ROUND(AVG(r.Value_Score), 2) AS Avg_Value, COUNT(r.Rating_ID) AS N "
-            "FROM Vehicle v LEFT JOIN Booking b ON b.Vehicle_ID = v.Vehicle_ID "
-            "LEFT JOIN Trip t ON t.Booking_ID = b.Booking_ID LEFT JOIN Rating r ON r.Trip_ID = t.Trip_ID "
-            "WHERE v.Vehicle_ID = :v GROUP BY v.Vehicle_ID", {"v": vid})
-        if row:
-            row["Case"] = "poor car score" if vid in info["planted"]["poor_car_vehicles"] else "over-priced"
-            out.append(row)
-    for did in info["planted"]["poor_drivers"]:
-        row = mysql.fetch_one(
-            "SELECT d.Driver_ID, d.Name, d.Priority_Weight, ROUND(AVG(r.Driver_Score), 2) AS Avg_Driver, "
-            "COUNT(r.Rating_ID) AS N FROM Driver d LEFT JOIN Trip t ON t.Driver_ID = d.Driver_ID "
-            "LEFT JOIN Rating r ON r.Trip_ID = t.Trip_ID WHERE d.Driver_ID = :d GROUP BY d.Driver_ID", {"d": did})
-        if row:
-            row["Case"] = "poor driver score"
-            out.append(row)
-    return out
+    info = db.seed_info.find_one({"import": {"$exists": True}}) if db is not None else None
+    return info["import"] if info else {}
+
+
+# Known problems of the team dataset's history (loaded with @legacy_import, see triggers.sql):
+# reported as warnings, because every NEW trip is still checked by the triggers.
+SOURCE_DATA_WARNINGS = {"no driver on two trips at once", "drivers within monthly caps"}
 
 
 def run_checks() -> list[tuple[str, int, str]]:
@@ -104,15 +88,22 @@ def main() -> int:
     else:
         for name, n in mc:
             print(f"  {name:20s} {n:>8,}")
-    print("== Planted problem cases (the rating rules should flag these) ==")
-    for row in planted_cases():
-        print("  " + ", ".join(f"{k}={v}" for k, v in row.items()))
+    print("== Import from the team dataset ==")
+    summary = import_summary()
+    if not summary:
+        print("  no import summary found (run python -m app.seed.import_dataset)")
+    for key, value in summary.items():
+        print(f"  {key}: {value}")
     print("== Sanity checks ==")
     failed = 0
     for name, bad, what in run_checks():
-        ok = bad == 0
-        failed += not ok
-        print(f"  [{'OK' if ok else 'FAIL'}] {name}" + ("" if ok else f" ({bad} {what})"))
+        if bad == 0:
+            print(f"  [OK] {name}")
+        elif name in SOURCE_DATA_WARNINGS:
+            print(f"  [WARN] {name}: {bad} {what} in the dataset's history (rules apply to new trips)")
+        else:
+            failed += 1
+            print(f"  [FAIL] {name} ({bad} {what})")
     print("All checks OK." if not failed else f"{failed} check(s) FAILED.")
     return 1 if failed else 0
 

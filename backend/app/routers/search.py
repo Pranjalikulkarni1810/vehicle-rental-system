@@ -26,9 +26,8 @@ def branches() -> list[dict[str, Any]]:
 @router.get("/vehicle-types")
 def vehicle_types() -> list[dict[str, Any]]:
     rows = mysql.fetch_all(
-        "SELECT Type AS type, Default_Seats AS seats, Base_Rate AS base_rate_per_km, "
-        "CASE WHEN Type IN ('Scooter','Bike') THEN 'TwoWheeler' ELSE 'FourWheeler' END AS vehicle_class "
-        "FROM Vehicle_Type_Cost ORDER BY Base_Rate")
+        "SELECT Type AS type, Seating_Cap AS seats, Base_Rate AS base_rate_per_km, Vehicle_Class AS vehicle_class "
+        "FROM Vehicle_Type ORDER BY Base_Rate")
     return ser(rows)
 
 

@@ -46,7 +46,8 @@ def train(df: pd.DataFrame | None = None) -> dict[str, Any]:
     started = datetime.now(timezone.utc)
     df = quote_frame() if df is None else df
     if df.empty or df["converted"].nunique() < 2:
-        raise ValueError("Not enough quote events with both outcomes to train the conversion model")
+        raise registry.NotEnoughData("no quote events with both outcomes (the dataset has no shown-price history); "
+                                     "pricing uses the rule multiplier until customers search in the app")
     tr, te = time_split(df, "created_at")
     pipe = make_pipeline()
     feats = QUOTE_FEATURES_NUM + QUOTE_FEATURES_CAT

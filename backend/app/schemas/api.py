@@ -76,7 +76,7 @@ class AdminLoginIn(BaseModel):
 
 class SearchIn(BaseModel):
     vehicle_class: Literal["TwoWheeler", "FourWheeler"] | None = None
-    vehicle_type: Literal["Scooter", "Bike", "Hatchback", "Sedan", "SUV", "Jeep"] | None = None
+    vehicle_type: str | None = Field(default=None, max_length=30)  # checked against the Vehicle_Type table
     min_seats: int = Field(default=1, ge=1, le=12)
     pickup_branch_id: int
     drop_branch_id: int
@@ -115,8 +115,7 @@ class CompleteTripIn(BaseModel):
 
 class VehicleCreateIn(BaseModel):
     reg_no: str = Field(min_length=6, max_length=12)
-    type: Literal["Scooter", "Bike", "Hatchback", "Sedan", "SUV", "Jeep"]
-    seating_cap: int = Field(ge=1, le=12)
+    type: str = Field(min_length=1, max_length=30)  # must exist in Vehicle_Type (seats come from there)
     fuel_type: Literal["Petrol", "Diesel", "CNG", "Electric"]
     year_mfg: int = Field(ge=2000, le=2100)
     mileage_km: int = Field(ge=0)

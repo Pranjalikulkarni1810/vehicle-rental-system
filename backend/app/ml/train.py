@@ -4,7 +4,7 @@
 
 The relocation optimizer (model 2) has nothing to train; it is solved fresh
 each time a plan is generated (see app/ml/relocation.py).
-All metrics come from SYNTHETIC data produced by our own simulator.
+All metrics come from the team dataset, which is SYNTHETIC (randomly generated).
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from app.ml import conversion, forecast, rating_models
+from app.ml import conversion, forecast, rating_models, registry
 
 TRAINERS: dict[str, Callable[[], dict[str, Any]]] = {
     "forecast": forecast.train,
@@ -28,6 +28,8 @@ def train_all(names: list[str] | None = None) -> dict[str, Any]:
         t0 = time.perf_counter()
         try:
             results[name] = {"ok": True, "metrics": TRAINERS[name](), "seconds": round(time.perf_counter() - t0, 1)}
+        except registry.NotEnoughData as exc:  # no data for this model: not an error, the fallback is used
+            results[name] = {"ok": True, "skipped": str(exc), "metrics": {}, "seconds": round(time.perf_counter() - t0, 1)}
         except Exception as exc:  # one failing model must not stop the others
             results[name] = {"ok": False, "error": str(exc), "seconds": round(time.perf_counter() - t0, 1)}
     return results
@@ -42,6 +44,9 @@ def metrics_table(results: dict[str, Any]) -> str:
     for name, res in results.items():
         if not res["ok"]:
             row(name, "FAILED", "-", res["error"][:60])
+            continue
+        if res.get("skipped"):
+            row(name, "SKIPPED (fallback in use)", "-", res["skipped"][:70])
             continue
         m = res["metrics"]
         if name == "forecast":
@@ -59,7 +64,7 @@ def metrics_table(results: dict[str, Any]) -> str:
                 if key in m:
                     row(name, f"{key}_score MAE", m[key]["mae"], m[key]["baseline_global_mean_mae"])
         row(name, "training seconds", res["seconds"])
-    lines.append("NOTE: metrics are measured on SYNTHETIC data from our own simulator, not real-world data.")
+    lines.append("NOTE: the team dataset is SYNTHETIC (randomly generated), so these metrics are not real-world accuracy.")
     return "\n".join(lines)
 
 

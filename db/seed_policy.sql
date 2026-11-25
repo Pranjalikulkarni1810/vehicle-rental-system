@@ -1,6 +1,6 @@
 -- =====================================================================
 -- seed_policy.sql : business constants (Policy) and per-type rates
--- (Vehicle_Type_Cost). Safe to re-run: an existing Policy value is KEPT
+-- (Vehicle_Type). Safe to re-run: an existing Policy value is KEPT
 -- (an admin may have changed it); only the description is refreshed.
 -- All numbers are our own assumptions for a student project.
 -- =====================================================================
@@ -21,7 +21,8 @@ INSERT INTO Policy (Policy_Key, Policy_Value, Description) VALUES
  ('MAX_DRIVER_HOURS_PER_DAY',       '10',    'Driver working hours per booked day'),
  ('DEMAND_SAFETY_FACTOR',           '1.15',  'Plan stock for this much above forecast'),
  ('RELOCATION_LOOKAHEAD_DAYS',      '2',     'Relocation planning window in days'),
- ('RELOCATION_UNMET_PENALTY',       '1500',  'Rupees lost per unmet booking (optimizer penalty)'),
+ ('RELOCATION_MIN_FREE_DAYS',       '3',     'A car is only lent to another branch if its next booking is at least this many days after the move'),
+ ('RELOCATION_UNMET_PENALTY',       '5000',  'Rupees lost per unmet booking (optimizer penalty; about the profit of one booking)'),
  ('DRIVER_TRAVEL_COST_PER_KM',      '6',     'Rupees per km to move a driver between branches'),
  ('ONE_WAY_BASE_PREMIUM',           '0.10',  'One-way trips cost this much more ...'),
  ('ONE_WAY_DISTANCE_PREMIUM_PER_KM','0.002', '... plus this per road km (total factor capped at 1.25)'),
@@ -44,16 +45,18 @@ INSERT INTO Policy (Policy_Key, Policy_Value, Description) VALUES
 AS new_row
 ON DUPLICATE KEY UPDATE Description = new_row.Description;
 
--- Per-type reference rates (Section 4.1). Operating cost and service reserve
--- per km are ASSUMPTIONS. Pricing (Python) and the profit view (SQL) both read
--- this table, so the numbers live in exactly one place.
-INSERT INTO Vehicle_Type_Cost (Type, Default_Seats, Base_Rate, Operating_Cost_Per_KM, Service_Reserve_Per_KM) VALUES
- ('Scooter',   2,  4.00, 1.50, 0.40),
- ('Bike',      2,  5.00, 2.00, 0.50),
- ('Hatchback', 5,  9.00, 4.00, 0.80),
- ('Sedan',     5, 11.00, 4.80, 0.90),
- ('SUV',       7, 15.00, 7.00, 1.30),
- ('Jeep',      5, 16.00, 7.50, 1.40)
+-- Vehicle types of the dataset. Seats and class are facts about the type
+-- (Type -> Seating_Cap, Type -> Vehicle_Class). Base_Rate is the market price
+-- per km: the median daily rate of the type in the dataset divided by
+-- MIN_KM_PER_DAY_BILLED (80), so a day of up to 80 km costs one day's rate.
+-- Operating cost (40 % of the rate) and service reserve (8 %) are ASSUMPTIONS.
+INSERT INTO Vehicle_Type (Type, Vehicle_Class, Seating_Cap, Base_Rate, Operating_Cost_Per_KM, Service_Reserve_Per_KM) VALUES
+ ('Two-Wheeler', 'TwoWheeler',  2,  8.75,  3.50, 0.70),
+ ('Hatchback',   'FourWheeler', 5, 23.15,  9.26, 1.85),
+ ('Sedan',       'FourWheeler', 5, 30.00, 12.00, 2.40),
+ ('MUV',         'FourWheeler', 7, 40.55, 16.22, 3.24),
+ ('SUV',         'FourWheeler', 7, 44.30, 17.72, 3.54)
 AS new_row
-ON DUPLICATE KEY UPDATE Default_Seats = new_row.Default_Seats, Base_Rate = new_row.Base_Rate,
-  Operating_Cost_Per_KM = new_row.Operating_Cost_Per_KM, Service_Reserve_Per_KM = new_row.Service_Reserve_Per_KM;
+ON DUPLICATE KEY UPDATE Vehicle_Class = new_row.Vehicle_Class, Seating_Cap = new_row.Seating_Cap,
+  Base_Rate = new_row.Base_Rate, Operating_Cost_Per_KM = new_row.Operating_Cost_Per_KM,
+  Service_Reserve_Per_KM = new_row.Service_Reserve_Per_KM;

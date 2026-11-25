@@ -62,13 +62,15 @@ def list_vehicles(branch_id: int | None = None, type: str | None = None, status:
 
 @router.post("/vehicles", status_code=201)
 def create_vehicle(body: VehicleCreateIn, user: CurrentUser = Depends(require_admin)) -> dict[str, Any]:
-    base = mysql.scalar("SELECT Base_Rate FROM Vehicle_Type_Cost WHERE Type = :t", {"t": body.type})
+    base = mysql.scalar("SELECT Base_Rate FROM Vehicle_Type WHERE Type = :t", {"t": body.type})
+    if base is None:
+        raise ApiError(422, "BAD_TYPE", "Unknown vehicle type.")
     try:
         vid = mysql.execute(
-            "INSERT INTO Vehicle (Reg_No, Type, Seating_Cap, Fuel_Type, Year_Mfg, Mileage_KM, Next_Service_KM, "
-            "Last_Service_Date, Per_KM_Price_Basic, Vehicle_Condition, Branch_ID) VALUES (:r, :t, :s, :f, :y, :m, "
+            "INSERT INTO Vehicle (Reg_No, Type, Fuel_Type, Year_Mfg, Mileage_KM, Next_Service_KM, "
+            "Last_Service_Date, Per_KM_Price_Basic, Vehicle_Condition, Branch_ID) VALUES (:r, :t, :f, :y, :m, "
             ":ns, UTC_DATE(), :p, :c, :b)",
-            {"r": body.reg_no.upper().replace(" ", ""), "t": body.type, "s": body.seating_cap, "f": body.fuel_type,
+            {"r": body.reg_no.upper().replace(" ", ""), "t": body.type, "f": body.fuel_type,
              "y": body.year_mfg, "m": body.mileage_km, "ns": body.mileage_km + policy.integer("SERVICE_INTERVAL_KM"),
              "p": body.per_km_price_basic or float(base), "c": body.vehicle_condition, "b": body.branch_id})
     except IntegrityError as exc:

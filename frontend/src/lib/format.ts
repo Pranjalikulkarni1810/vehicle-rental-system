@@ -1,4 +1,4 @@
-// Formatting helpers. The API speaks UTC; people in Bengaluru read Asia/Kolkata time.
+// Formatting helpers. The API speaks UTC; people read Indian Standard Time (Asia/Kolkata).
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
 export const TZ = "Asia/Kolkata";
@@ -17,7 +17,7 @@ export function compactRupees(value: number): string {
   return rupees(value);
 }
 
-/** "2026-11-21T04:30:00Z" -> "21 Nov 2026, 10:00" (Bengaluru time). */
+/** "2026-11-21T04:30:00Z" -> "21 Nov 2026, 10:00" (IST). */
 export function istDateTime(iso: string | null | undefined): string {
   if (!iso) return "-";
   return formatInTimeZone(new Date(iso), TZ, "d MMM yyyy, HH:mm");
@@ -28,12 +28,12 @@ export function istDate(iso: string | null | undefined): string {
   return formatInTimeZone(new Date(iso.length === 10 ? iso + "T00:00:00Z" : iso), TZ, "d MMM yyyy");
 }
 
-/** Value of an <input type="datetime-local"> (Bengaluru time) -> ISO UTC string for the API. */
+/** Value of an <input type="datetime-local"> (IST) -> ISO UTC string for the API. */
 export function localInputToUtc(value: string): string {
   return fromZonedTime(value, TZ).toISOString();
 }
 
-/** Date -> "yyyy-MM-ddTHH:mm" in Bengaluru time, for <input type="datetime-local">. */
+/** Date -> "yyyy-MM-ddTHH:mm" in IST, for <input type="datetime-local">. */
 export function toLocalInput(date: Date): string {
   return formatInTimeZone(date, TZ, "yyyy-MM-dd'T'HH:mm");
 }

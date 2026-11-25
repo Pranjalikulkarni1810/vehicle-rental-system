@@ -88,7 +88,7 @@ def train(df: pd.DataFrame | None = None) -> dict[str, Any]:
     started = datetime.now(timezone.utc)
     df = daily_demand(until=yesterday_local()) if df is None else df
     if df.empty:
-        raise ValueError("No demand history to train the forecast")
+        raise registry.NotEnoughData("no demand history to train the forecast")
     origin = min(df["date"])
     frame = build_frame(df, origin).dropna(subset=["lag14"])
     cutoff = max(frame["date"]) - timedelta(days=TEST_DAYS)

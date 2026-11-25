@@ -8,7 +8,7 @@ import { WhyThisPrice } from "../../components/PriceBreakdown";
 import { EmptyState, ErrorState, Spinner, StatusBadge } from "../../components/ui";
 import { istDateTime, rupees } from "../../lib/format";
 
-const ICONS: Record<string, string> = { Scooter: "🛵", Bike: "🏍️", Hatchback: "🚗", Sedan: "🚘", SUV: "🚙", Jeep: "🛻" };
+const ICONS: Record<string, string> = { "Two-Wheeler": "🛵", Hatchback: "🚗", Sedan: "🚘", SUV: "🚙", MUV: "🚐" };
 const LOST: Record<string, string> = {
   NO_VEHICLE: "No vehicles match. Try another branch or date.",
   NO_DRIVER: "No driver is free for that time. Try without a driver or another time.",
@@ -107,7 +107,9 @@ function ResultCard({ r, onBook }: { r: SearchResult; onBook: () => void }) {
           <span className="text-4xl" aria-hidden>{ICONS[v.type]}</span>
           <div>
             <h2 className="font-semibold text-slate-900">{v.type} <span className="font-mono text-sm text-slate-500">{v.reg_no}</span></h2>
-            <p className="text-sm text-slate-600">{v.seats} seats · {v.fuel} · {v.age_years} yr old</p>
+            <p className="text-sm text-slate-600">
+              {v.seats} seats{v.fuel ? ` · ${v.fuel}` : ""}{v.age_years !== null ? ` · ${v.age_years} yr old` : ""}
+            </p>
           </div>
         </div>
         <StatusBadge status={v.condition} />

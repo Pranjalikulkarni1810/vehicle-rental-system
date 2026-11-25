@@ -36,9 +36,14 @@ smoke() {
   local start end
   start=$("$PY" -c "from datetime import datetime,timedelta,timezone as t; print((datetime.now(t.utc)+timedelta(days=2)).strftime('%Y-%m-%dT05:00:00Z'))")
   end=$("$PY" -c "from datetime import datetime,timedelta,timezone as t; print((datetime.now(t.utc)+timedelta(days=3)).strftime('%Y-%m-%dT05:00:00Z'))")
-  if [ $ok -eq 1 ] && curl -sf -X POST "http://127.0.0.1:$API_PORT/api/search" -H 'Content-Type: application/json' \
-    -d "{\"vehicle_class\":\"FourWheeler\",\"pickup_branch_id\":7,\"drop_branch_id\":7,\"start\":\"$start\",\"end\":\"$end\",\"est_km\":120}" \
-    | grep -q '"quote_ref"'; then ok=2; fi
+  # try the branches in turn until one has a free car on that date (busy branches may have none)
+  local ids b
+  ids=$(curl -sf "http://127.0.0.1:$API_PORT/api/branches" | "$PY" -c "import json,sys; print(' '.join(str(x['id']) for x in json.load(sys.stdin)))")
+  for b in $ids; do
+    if [ $ok -eq 1 ] && curl -sf -X POST "http://127.0.0.1:$API_PORT/api/search" -H 'Content-Type: application/json' \
+      -d "{\"vehicle_class\":\"FourWheeler\",\"pickup_branch_id\":$b,\"drop_branch_id\":$b,\"start\":\"$start\",\"end\":\"$end\",\"est_km\":120}" \
+      | grep -q '"quote_ref"'; then ok=2; break; fi
+  done
   kill $pid 2>/dev/null; wait $pid 2>/dev/null
   [ $ok -eq 2 ]
 }
@@ -55,7 +60,7 @@ e2e() {
 step "docker containers up"            docker compose up -d
 step "databases healthy"               wait_healthy
 step "create schema (verify DB)"       bash -c "cd backend && '$PY' -m app.db.init --drop"
-step "seed small data set"             bash -c "cd backend && '$PY' -m app.seed.generate --seed 42 --small"
+step "import team dataset (subset)"    bash -c "cd backend && '$PY' -m app.seed.import_dataset --small"
 step "train ML models"                 bash -c "cd backend && '$PY' -m app.ml.train --all"
 step "nightly job (7 steps)"           bash -c "cd backend && '$PY' -m app.jobs.nightly"
 step "seed report sanity checks"       bash -c "cd backend && '$PY' -m app.seed.report"

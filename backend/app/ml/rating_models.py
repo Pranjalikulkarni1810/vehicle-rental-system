@@ -31,7 +31,7 @@ def train(df: pd.DataFrame | None = None) -> dict[str, Any]:
     started = datetime.now(timezone.utc)
     df = rating_frame() if df is None else df
     if len(df) < 50:
-        raise ValueError("Not enough ratings to train the rating models")
+        raise registry.NotEnoughData("not enough ratings to train the rating models")
     tr, te = time_split(df, "Created_At")
     models: dict[str, HistGradientBoostingRegressor] = {}
     metrics: dict[str, Any] = {"split": "time-based: oldest 80% train, newest 20% test"}
@@ -116,7 +116,8 @@ def trip_feature_row(vehicle: dict[str, Any], vstats: dict[str, Any], price_rati
 
     interval = policy.num("SERVICE_INTERVAL_KM")
     return {
-        "age_years": int(vehicle["Age_Years"]), "condition_ord": CONDITION_ORDINAL[vehicle["Vehicle_Condition"]],
+        # NaN when the year of manufacture is unknown; the boosting model handles missing values
+        "age_years": float(vehicle["Age_Years"]) if vehicle.get("Age_Years") is not None else float("nan"), "condition_ord": CONDITION_ORDINAL[vehicle["Vehicle_Condition"]],
         "km_since_service": float(vehicle["Mileage_KM"]) - (float(vehicle["Next_Service_KM"]) - interval),
         "veh_prev_car_mean": vstats.get("car"), "veh_prev_value_mean": vstats.get("value"),
         "drv_prev_mean": driver_mean, "price_ratio": float(price_ratio), "distance_km": float(est_km),

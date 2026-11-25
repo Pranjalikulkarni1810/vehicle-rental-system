@@ -20,7 +20,7 @@ setup:         ## install everything and create the database objects
 db:            ## (re)apply db/*.sql (safe to re-run)
 	cd backend && $(PY) -m app.db.init
 
-seed:          ## generate the full synthetic dataset and print the report
+seed:          ## load the team dataset (data/dataset), train, nightly job, demo scenario, report
 	bash scripts/seed.sh
 
 seed-small:

@@ -15,7 +15,7 @@ function istInput(d: Date): string {
 
 async function staffLogin(page: Page) {
   await page.goto("/admin/login");
-  await page.getByLabel("Username").fill("staff_indiranagar");
+  await page.getByLabel("Username").fill("staff_bengaluru");
   await page.getByLabel("Password").fill("Staff@1234");
   await page.getByRole("button", { name: "Log in" }).click();
   // staff land on their bookings page once the login has finished
@@ -38,9 +38,9 @@ test("register, search, book, start, complete, rate", async ({ page }) => {
   await page.getByRole("button", { name: "Register" }).click();
   await expect(page.getByRole("link", { name: "My bookings" })).toBeVisible();
 
-  // 2. search: Indiranagar, starting in 70 minutes (staff may start a trip up to 2 hours early)
+  // 2. search: Bengaluru, starting in 70 minutes (staff may start a trip up to 2 hours early)
   const start = new Date(Date.now() + 70 * 60_000);
-  await page.getByLabel("Pickup branch").selectOption({ label: "Indiranagar" });
+  await page.getByLabel("Pickup branch").selectOption({ label: "Bengaluru Central Branch" });
   await page.getByLabel("Start (IST)").fill(istInput(start));
   await page.getByLabel("End (IST)").fill(istInput(new Date(start.getTime() + 3 * 3600_000)));
   await page.getByLabel("Estimated km").fill("60");

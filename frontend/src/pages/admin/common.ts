@@ -14,9 +14,9 @@ export interface Vehicle {
   reg_no: string;
   type: string;
   seating_cap: number;
-  fuel_type: string;
-  year_mfg: number;
-  age_years: number;
+  fuel_type: string | null;
+  year_mfg: number | null;
+  age_years: number | null;
   mileage_km: number;
   next_service_km: number;
   kms_to_service: number;
@@ -94,5 +94,5 @@ export interface RelocationSummary {
 }
 
 export function shortBranch(name: string): string {
-  return name.replace(" (City Railway Station)", "").replace("Kempegowda ", "").replace("Electronic City", "E-City");
+  return name.replace(" Central Branch", "");
 }

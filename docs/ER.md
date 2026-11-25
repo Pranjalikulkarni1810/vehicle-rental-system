@@ -1,6 +1,7 @@
 # ER diagram
 
-The first 8 entities are the BCNF result of our normalization work (see [NORMALIZATION.md](NORMALIZATION.md)).
+The 8 dataset tables plus `Vehicle_Type` (split off by the normalization: Type → Seating_Cap) are the BCNF
+result (see [NORMALIZATION.md](NORMALIZATION.md)).
 The rest are support tables. `PK` = primary key, `FK` = foreign key, `UK` = unique.
 MongoDB collections (not relational) are listed at the end.
 
@@ -17,7 +18,7 @@ erDiagram
     Trip ||--o| Rating : "rated once"
     Customer ||--o{ Rating : gives
     Vehicle ||--o{ Maintenance : "is serviced"
-    Vehicle_Type_Cost ||--o{ Vehicle : "rates & costs by Type"
+    Vehicle_Type ||--o{ Vehicle : "seats, class, rates by Type"
     Branch |o--o{ Admin_User : "staff work at"
     Branch ||--o{ Relocation_Plan : "from"
     Branch ||--o{ Relocation_Plan : "to"
@@ -48,17 +49,16 @@ erDiagram
         varchar Email UK
         varchar Password_Hash
         varchar Licence_No UK
-        date Licence_Expiry
+        date Licence_Expiry "nullable"
         bool Discount_Flag
         datetime Created_At
     }
     Vehicle {
         int Vehicle_ID PK
         varchar Reg_No UK
-        enum Type
-        tinyint Seating_Cap
-        enum Fuel_Type
-        year Year_Mfg
+        varchar Type FK
+        enum Fuel_Type "nullable"
+        year Year_Mfg "nullable"
         int Mileage_KM
         int Next_Service_KM
         date Last_Service_Date
@@ -71,7 +71,7 @@ erDiagram
     Driver {
         int Driver_ID PK
         varchar Name
-        varchar Phone
+        varchar Phone "nullable"
         varchar Licence_No UK
         enum Availability
         decimal Monthly_Salary
@@ -127,9 +127,10 @@ erDiagram
         int Odometer_At_Service
         varchar Remarks
     }
-    Vehicle_Type_Cost {
-        enum Type PK
-        tinyint Default_Seats
+    Vehicle_Type {
+        varchar Type PK
+        enum Vehicle_Class
+        tinyint Seating_Cap
         decimal Base_Rate
         decimal Operating_Cost_Per_KM
         decimal Service_Reserve_Per_KM
@@ -205,7 +206,7 @@ reference), so it cannot have a single foreign key; the rating-rule code is the 
 
 | View | Derived columns |
 |---|---|
-| `v_vehicle_status` | `Age_Years`, `KMs_To_Service`, `Days_To_Service`, `Vehicle_Class` |
+| `v_vehicle_status` | `Age_Years` (NULL if the year is unknown), `KMs_To_Service`, `Days_To_Service`, `Seating_Cap` and `Vehicle_Class` (from `Vehicle_Type`) |
 | `v_customer_stats` | `Previous_Trips`, `Total_Spent`, `Loyalty_Discount` |
 | `v_driver_month_load` | `Trips_This_Month`, `Hours_Booked` |
 | `v_branch_stock` | `Total`, `Available_Now` per branch and class |

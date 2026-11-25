@@ -31,8 +31,8 @@ def daily_demand(until: date | None = None) -> pd.DataFrame:
     learning "nobody wanted cars" on days when we simply had none."""
     rows = mysql.fetch_all(
         "SELECT b.Start_Date, b.Pickup_Branch_ID AS branch_id, "
-        "CASE WHEN v.Type IN ('Scooter','Bike') THEN 'TwoWheeler' ELSE 'FourWheeler' END AS vehicle_class "
-        "FROM Booking b JOIN Vehicle v ON v.Vehicle_ID = b.Vehicle_ID "
+        "vt.Vehicle_Class AS vehicle_class "
+        "FROM Booking b JOIN Vehicle v ON v.Vehicle_ID = b.Vehicle_ID JOIN Vehicle_Type vt ON vt.Type = v.Type "
         "WHERE b.Status IN ('Completed','Cancelled','Active')")
     book = pd.DataFrame(rows, columns=["Start_Date", "branch_id", "vehicle_class"])
     book["date"] = _local_dates(book["Start_Date"]) if len(book) else []
@@ -132,7 +132,7 @@ def rating_frame() -> pd.DataFrame:
         "t.Driver_ID, t.Distance_KM, t.Final_Price, t.Start_Odometer, b.Start_Date, b.End_Date, b.Est_KM, "
         "b.Pickup_Branch_ID, b.Drop_Branch_ID, b.Driver_Requested, v.Vehicle_ID, v.Year_Mfg, v.Vehicle_Condition, "
         "vtc.Base_Rate FROM Rating r JOIN Trip t ON t.Trip_ID = r.Trip_ID JOIN Booking b ON b.Booking_ID = t.Booking_ID "
-        "JOIN Vehicle v ON v.Vehicle_ID = b.Vehicle_ID JOIN Vehicle_Type_Cost vtc ON vtc.Type = v.Type "
+        "JOIN Vehicle v ON v.Vehicle_ID = b.Vehicle_ID JOIN Vehicle_Type vtc ON vtc.Type = v.Type "
         "ORDER BY r.Created_At, r.Rating_ID")
     if not rows:
         return pd.DataFrame()
@@ -145,7 +145,7 @@ def rating_frame() -> pd.DataFrame:
     df["price_ratio"] = [p / market_reference(br, km, d, bool(dr)) for p, br, km, d, dr in
                          zip(df["Final_Price"], df["Base_Rate"], df["billed_km"], df["days"], df["Driver_Requested"],
                              strict=True)]
-    df["age_years"] = df["Start_Date"].dt.year - df["Year_Mfg"].astype(int)
+    df["age_years"] = df["Start_Date"].dt.year - pd.to_numeric(df["Year_Mfg"], errors="coerce")  # NaN if unknown
     df["condition_ord"] = df["Vehicle_Condition"].map(CONDITION_ORDINAL)
     df["distance_km"] = df["Distance_KM"]
     df["duration_days"] = df["days"]

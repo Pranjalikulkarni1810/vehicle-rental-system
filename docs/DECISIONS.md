@@ -15,7 +15,7 @@ One line per decision that the specification left open, or where we chose a spec
 ## Phase 1–2 – database
 - Apply order is schema → seed_policy → routines → views → triggers, because the views call stored functions (e.g. `fn_loyalty_discount`) and MySQL checks them when a view is created.
 - SQL files are applied by a small Python runner (`app/db/init.py`) that understands `DELIMITER $$`, so no MySQL command-line client is needed on Windows.
-- `Vehicle_Type_Cost` got an extra `Default_Seats` column so `GET /api/vehicle-types` can list seats from one table.
+- (Superseded by the dataset switch below: `Vehicle_Type_Cost` became `Vehicle_Type`, which also holds `Seating_Cap` and `Vehicle_Class`.)
 - `Entity_Flag` has a generated column `Open_Key` with a UNIQUE index: it is filled only while a flag is Open, so the database itself allows one Open flag per entity and type.
 - `fn_booking_driver_hours`: a booking uses at most `MAX_DRIVER_HOURS_PER_DAY` driver hours per booked day (a 3-day trip is 30 hours, not 72). The trigger, the view and Python all use this rule.
 - `sp_create_booking` also refuses a booking whose drop branch differs from where the vehicle's NEXT booking starts (otherwise a one-way trip would strand a later customer). Same idea for drivers in the assignment service.
@@ -29,7 +29,7 @@ One line per decision that the specification left open, or where we chose a spec
 - `JSON_TABLE` cannot take a subquery as input, so the loyalty function first reads the JSON into a variable.
 - Development note: this project was built in a folder with a very long Windows path; Windows cannot load native Python libraries (numpy, cryptography) from paths over 260 characters. If you see "The filename or extension is too long", move the project to a short folder such as `C:\code\vehicle-rental`.
 
-## Phase 3 – synthetic data
+## Phase 3 – synthetic data (replaced by the team dataset, see the last section)
 - The pricing formula lives in `services/pricing_core.py` as pure functions (no database access); `services/pricing.py` (Phase 4) only gathers inputs from MySQL. So the generator used the REAL pricing formula from the start instead of a temporary per-km stub, and no re-seed was needed after Phase 4.
 - Within each simulated day, requests are handled in time order, and a (vehicle, start) slot used by a cancelled booking is not reused, because UNIQUE(Vehicle_ID, Start_Date) covers cancelled rows too.
 - Without any rebalancing the deliberate one-way imbalance would empty Electronic City within weeks, so the simulation includes a historical "weekly manual rebalancing" every Monday (stored as Executed `Relocation_Plan` rows with no model run). This also gives the profit view real relocation costs.
@@ -78,7 +78,7 @@ One line per decision that the specification left open, or where we chose a spec
 - Email validation uses a simple pattern on both sides. Pydantic's `EmailStr` was replaced because it refuses reserved domains like `.test`, which would have blocked the documented demo login `demo@rental.test` (found while testing the UI; covered by a regression test).
 - Development note: on this machine the project folder path is very long, so `node_modules` was installed in a short-path mirror for building and testing. Nothing in the project depends on that; `npm install` inside `frontend/` is the normal path.
 
-## Phase 9 – demo, E2E, fixes found while testing
+## Phase 9 – demo, E2E, fixes found while testing (demo numbers below are from the old generator; see the last section)
 - **Deviation from the spec's exact SQL:** `fn_vehicle_branch_at` and `fn_driver_branch_at` now look only at LIVE bookings/trips (Reserved/Active, Scheduled/InProgress) and otherwise return the current `Branch_ID`. The spec's version also read Completed bookings, so it ignored any move after the last trip (an executed relocation, an admin branch edit): a car relocated Majestic → Airport was still reported at Majestic and never appeared in Airport searches. Completed trips already update `Branch_ID` in `sp_complete_trip`, so nothing is lost. Regression test: `test_branch_at_follows_executed_relocation`.
 - Relocation only picks cars/drivers that are physically at the source branch now (the optimizer may count returning cars as supply, but the plan must be executable).
 - The demo "Saturday" is the **demo day = tomorrow** (Bengaluru date), because the relocation planning window is 2 days (`RELOCATION_LOOKAHEAD_DAYS`). The quiet comparison day is 3 days later. The weekday therefore depends on when `make demo-reset` is run; DEMO.md explains this.
@@ -88,3 +88,36 @@ One line per decision that the specification left open, or where we chose a spec
 - `make demo-reset` also undoes a rehearsal: it removes all of the demo customer's bookings (so loyalty is back to 2 trips), and the flags raised on the demo sedan, and expires open relocation plans.
 - `python -m app.seed.demo_rehearsal` runs all 7 demo steps through the API, checks the expected outcome of each and resets the scenario. Used by `verify_all`.
 - UI bug found by the Playwright test: with vehicle type "Any", react-hook-form submits `null` for the unchecked radio group and the zod rule only allowed `undefined`, so the search silently did nothing. Fixed (`.nullish()`) with a unit test.
+
+## Switch to the team dataset
+The synthetic generator was replaced by the team's dataset (`data/dataset/`, 8 CSV files). The importer is
+`backend/app/seed/import_dataset.py`; README §5 lists how every missing column is filled. Decisions:
+- **Normalization applied to the schema:** `Type → Seating_Cap` moved seats into the new table `Vehicle_Type`
+  (which replaces `Vehicle_Type_Cost` and also holds `Vehicle_Class`, base rate and cost assumptions);
+  `Branch.Address` keeps only the street. `Vehicle.Type` is now a foreign key instead of an ENUM, so a new
+  type is one row in `Vehicle_Type`, not a schema change. `Rating.Customer_ID` stays as a controlled
+  redundancy guarded by `trg_rating_only_after_completion` (docs/NORMALIZATION.md §4).
+- **Nullable columns** for facts the dataset does not record: `Vehicle.Fuel_Type`, `Vehicle.Year_Mfg`,
+  `Customer.Licence_Expiry` (not checked when NULL), `Driver.Phone`. Age-based pricing treats an unknown age
+  as 0.
+- **Prices:** `VEHICLE.Base_Rate` is a day rate; `Per_KM_Price_Basic = Base_Rate ÷ 80`. Type base rate =
+  median of the type ÷ 80; operating cost 40 % and service reserve 8 % of it (assumptions).
+- **Overlapping future bookings** (4,067) are imported as Cancelled so the overlap rule holds for live data.
+  **Historical driver overlaps** (25,704 pairs) and monthly-cap excesses are kept as recorded: the trip
+  trigger skips its checks only while the session variable `@legacy_import = 1` is set by the importer, and
+  `app.seed.report` lists them as warnings (not failures).
+- **Relocation in a 20-city network:** `RELOCATION_UNMET_PENALTY` raised from 1,500 to 5,000 (moves between
+  cities cost thousands of rupees). Every dataset car has later bookings, so the "no later booking" rule
+  would forbid every move; it became the **lending rule**: a car may move if its next booking is at least
+  `RELOCATION_MIN_FREE_DAYS` (3) days away or starts at the destination, and `sp_execute_relocation` then
+  adds an approved return plan for the day before that booking. Search and `sp_create_booking` accept a lent
+  car only when that return plan exists and lands before the requested booking.
+- **ML without signal:** training raises `NotEnoughData` when there is nothing to learn (no quote events for
+  the conversion model) and the run is recorded as *skipped*; the app then uses the rule fallback. All
+  trained models are deleted on import, so a model from earlier data is never used.
+- **Demo scenario** (`app.seed.scenario_demo`): Mumbai = stock-out, Pune = spare cars, Bengaluru = customer,
+  staff and ratings. The dataset's ratings are random, so the demo adds a few ratings tagged
+  `DEMO-SCENARIO` (removed on every reset) to create the bad car, over-priced hatchback and poor driver.
+  `demo-reset` also undoes relocations executed since the last reset.
+- **Admin bookings list** is ordered by distance from now (`ABS(TIMESTAMPDIFF(...))`), because the dataset
+  has thousands of future reservations and today's bookings were otherwise on a late page.

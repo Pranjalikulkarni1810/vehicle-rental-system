@@ -36,7 +36,7 @@ export default function AdminBookingsPage() {
 
   return (
     <div>
-      <PageTitle title="Bookings & trips" subtitle={isStaff ? `Showing ${user?.branch_name} only` : "Start trips at pickup, complete them at drop-off."} />
+      <PageTitle title="Bookings & trips" subtitle={`${isStaff ? `Showing ${user?.branch_name} only. ` : ""}Bookings starting closest to now are listed first.`} />
       <div className="card mb-4 grid gap-3 sm:grid-cols-4">
         {!isStaff && (
           <select aria-label="Branch" className="input" value={f.branch_id} onChange={(e) => set("branch_id", e.target.value)}>

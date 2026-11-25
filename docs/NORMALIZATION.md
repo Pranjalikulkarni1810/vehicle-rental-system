@@ -1,108 +1,88 @@
-# Normalization: from one rental sheet (UNF) to 8 BCNF tables
+# Normalization of the team dataset (and how the app implements it)
 
-> **Note for the team:** the specification gave us the final 8 tables (our normalization result) but not
-> the worksheet. This file reconstructs the steps so that they end at exactly those 8 tables and explains
-> every decision. If your own worksheet used different intermediate names, keep your version for the
-> viva; the final tables, keys and functional dependencies below are what the database implements.
+The team dataset (`data/dataset/`, 8 tables: BRANCH 20, CUSTOMER 5,000, VEHICLE 400, DRIVER 200,
+BOOKING 50,000, TRIP 35,000, MAINTENANCE 2,000, RATING 25,000) was normalized in the separate folder
+`vehicle-rental-normalization/` (SQL scripts plus the 2-page submission `Normalization_Component6.pdf`).
+Every number below was produced by those scripts on the original data. This file summarises the result
+and shows where each decision appears in this application's schema (`db/schema.sql`).
 
-## Step 0 – Unnormalized form (UNF)
+## 1. Method
 
-The company's original paper/spreadsheet "rental record" kept everything about one rental in one row,
-with repeating groups for ratings and services:
+1. Load the data as given.
+2. Test each candidate functional dependency on the data: `X → Y` holds when
+   `GROUP BY X HAVING COUNT(DISTINCT Y) > 1` returns nothing.
+3. Keep only dependencies that are **business rules**; a pattern that happens to be true in today's rows is
+   not an FD.
+4. Check 1NF, 2NF, 3NF and BCNF, decompose where needed, and prove the decomposition lossless with `EXCEPT`
+   in both directions.
 
-```
-RENTAL(Booking_No, Customer_Name, Customer_Phone, Customer_Email, Licence_No, Licence_Expiry,
-       Vehicle_Reg_No, Vehicle_Type, Seats, Fuel, Year, Mileage, Next_Service_KM, Last_Service_Date,
-       Rate_Per_KM, Condition, Vehicle_Age, KMs_To_Service,
-       Pickup_Branch_Name, Pickup_Address, Pickup_Phone, Drop_Branch_Name, Drop_Address, Drop_Phone,
-       Start, End, Est_KM, Driver_Name, Driver_Phone, Driver_Licence, Driver_Salary,
-       Actual_Start, Actual_End, Odometer_Out, Odometer_In, Distance, Final_Price, Status,
-       { Car_Stars, Driver_Stars, Value_Stars, Comment },                 -- repeating group
-       { Service_Date, Service_Type, Service_Cost, Service_Remarks } )    -- repeating group
-```
+## 2. Functional dependencies found
 
-Problems: the same customer, vehicle, branch and driver details are copied into every rental (update
-anomalies), a vehicle that was never rented cannot be stored (insertion anomaly), and deleting a rental can
-delete the only copy of a driver's phone number (deletion anomaly).
-
-## Step 1 – First normal form (1NF): atomic values, no repeating groups
-
-- Split composite/repeating groups into their own relations: **Rating** (one per trip) and **Maintenance**
-  (many per vehicle).
-- Give every relation a key: surrogate keys `Booking_ID`, `Rating_ID`, `Maint_ID`.
-- Remove **derived** attributes that depend on "today" or on other rows: `Vehicle_Age`, `KMs_To_Service`,
-  `Days_To_Service`, previous-trip counts, driver trips this month. They become **views** (Step 5).
-
-## Step 2 – Second normal form (2NF): no partial dependencies
-
-In the 1NF rental relation the natural key was the composite (`Vehicle_Reg_No`, `Start`), the business
-rule "one car cannot start two rentals at the same moment". Many attributes depended on only part of it:
-
-| Partial dependency | Moved to |
-|---|---|
-| `Vehicle_Reg_No → Type, Seats, Fuel, Year, Mileage, Next_Service_KM, Last_Service_Date, Rate_Per_KM, Condition` | **Vehicle** (surrogate key `Vehicle_ID`, `Reg_No` stays UNIQUE) |
-
-The pair (`Vehicle_ID`, `Start_Date`) is kept as a **candidate key** of Booking: `UNIQUE(Vehicle_ID, Start_Date)`.
-
-## Step 3 – Third normal form (3NF): no transitive dependencies
-
-| Transitive dependency (via a non-key attribute) | Fix |
-|---|---|
-| `Booking → Customer_Email → Name, Phone, Licence…` | **Customer** table; Booking keeps only `Customer_ID` |
-| `Booking → Pickup_Branch_Name → Address, Phone, Capacities…` (and the same for the drop branch) | **Branch** table; Booking keeps `Pickup_Branch_ID`, `Drop_Branch_ID` |
-| `Booking → Driver_Licence → Driver_Name, Phone, Salary…` | **Driver** table |
-| `Booking → actual times, odometers, distance, final price, driver` (facts about the *execution*, not the reservation) | **Trip** table, 1:1 with Booking (`Trip.Booking_ID` UNIQUE) |
-
-Splitting Booking (the plan) from Trip (what really happened) also removes NULL-heavy columns from Booking
-and lets a cancelled booking exist without trip facts.
-
-## Step 4 – Boyce–Codd normal form (BCNF): every determinant is a candidate key
-
-| Table | Functional dependencies (determinant → …) | Candidate keys | BCNF? |
+| Table | Dependency | Evidence | Business rule? |
 |---|---|---|---|
-| Branch | `Branch_ID → all`; `Branch_Name → Branch_ID` | `Branch_ID`, `Branch_Name` | ✓ |
-| Customer | `Customer_ID → all`; `Email → Customer_ID`; `Phone → Customer_ID`; `Licence_No → Customer_ID` | `Customer_ID`, `Email`, `Phone`, `Licence_No` | ✓ |
-| Vehicle | `Vehicle_ID → all`; `Reg_No → Vehicle_ID` | `Vehicle_ID`, `Reg_No` | ✓ |
-| Driver | `Driver_ID → all`; `Licence_No → Driver_ID` | `Driver_ID`, `Licence_No` | ✓ |
-| Booking | `Booking_ID → all`; `(Vehicle_ID, Start_Date) → Booking_ID` | `Booking_ID`, `(Vehicle_ID, Start_Date)` | ✓ |
-| Trip | `Trip_ID → all`; `Booking_ID → Trip_ID` | `Trip_ID`, `Booking_ID` | ✓ |
-| Rating | `Rating_ID → all`; `Trip_ID → Rating_ID` | `Rating_ID`, `Trip_ID` | ✓ |
-| Maintenance | `Maint_ID → all` | `Maint_ID` | ✓ |
+| BRANCH | `Branch_ID → all`; `Branch_Name → Branch_ID` | 20 distinct names | yes (candidate key) |
+| BRANCH | `Address` contains `City` | all 20 addresses end with the city | non-atomic value |
+| CUSTOMER | `Customer_ID → all`; `Email`, `Phone`, `Licence_No → Customer_ID` | 5,000 distinct each | yes |
+| VEHICLE | `Vehicle_ID → all`; `Reg_No → Vehicle_ID` | 400 distinct | yes |
+| VEHICLE | **`Type → Seating_Cap`** | each of the 5 types has one seat count | **yes**: seats belong to the type |
+| VEHICLE | `Type → Base_Rate`? | no (85 different rates for Hatchback alone) | — |
+| DRIVER | `Driver_ID → all`; `Licence_No → Driver_ID` | 200 distinct | yes |
+| BOOKING | `Vehicle_ID → Pickup_Branch_ID` | true on all 50,000 rows | **no** (see §4) |
+| TRIP | `Booking_ID → Trip_ID` | 35,000 distinct | yes (1:1) |
+| RATING | `Trip_ID → Rating_ID`; `Trip_ID → Customer_ID` via BOOKING | 25,000 / 25,000 match | yes |
 
-**One BCNF trap we avoided:** the vehicle's *type* determines its operating cost and service reserve per km
-(`Type → Operating_Cost_Per_KM, Service_Reserve_Per_KM, Base_Rate`). Storing those costs in Vehicle would
-create `Vehicle_ID → Type → Operating_Cost` (a transitive dependency, and `Type` is not a key of Vehicle).
-So they live in the support table **Vehicle_Type_Cost(Type PK, …)**. `Vehicle.Per_KM_Price_Basic` stays
-in Vehicle because each car may be priced differently (it is *not* determined by Type).
+## 3. Normal-form check
 
-**One attribute to be ready to defend:** `Customer.Discount_Flag` can be computed from the number of
-completed trips, so strictly it is derived. It is in the specification's BCNF table, so we kept it as a
-cached flag maintained only by `sp_complete_trip` (a single writer). The authoritative value is the view
-`v_customer_stats.Loyalty_Discount`.
+- **1NF.** No repeating groups, but `BRANCH.Address` ("12 Main Road, Bengaluru") repeats the city that is
+  already in `City`. **Fix:** keep only the street part. In the app, `Branch.Address` holds the street and
+  `City` the city.
+- **2NF.** Every table has a single-column primary key, so there can be no partial dependency.
+- **3NF.** `Vehicle_ID → Type → Seating_Cap` is transitive: "a Sedan has 5 seats" was stored 102 times
+  (update, insertion and deletion anomalies). **Fix:** new table **`Vehicle_Type(Type PK, Seating_Cap)`**;
+  `Vehicle.Type` is a foreign key to it and `Vehicle` no longer stores seats.
+- **BCNF.** After these fixes every determinant is a candidate key.
 
-## Step 5 – Derived values as views
+In the app, `Vehicle_Type` also holds the other facts that belong to a type (`Vehicle_Class`, `Base_Rate`,
+`Operating_Cost_Per_KM`, `Service_Reserve_Per_KM`; the costs are our assumptions). All are determined by
+`Type`, the key, so the table stays in BCNF. Each vehicle's own price (`Per_KM_Price_Basic`) stays in
+`Vehicle`, because it is **not** determined by the type.
 
-| Was in UNF | Now |
+## 4. Decisions to be ready to defend
+
+1. **`Vehicle_ID → Pickup_Branch_ID` is not decomposed.** It holds on every row only because the dataset
+   happens to start every booking at the car's home branch. 21 % of bookings are one-way, so a car's next
+   booking can start elsewhere. An FD must hold for every valid state, not just today's rows.
+2. **`RATING.Customer_ID` is a controlled redundancy.** It is derivable (Trip → Booking → Customer). The
+   normalization worksheet removes it and derives it with a view. The application keeps the column so the
+   ratings pages and rules need no extra join, and protects it with the trigger
+   `trg_rating_only_after_completion` (`db/triggers.sql`), which refuses a rating unless the trip is
+   completed **and** the customer is the one who booked. So the two copies cannot disagree.
+3. **`Customer.Discount_Flag` is kept.** In the dataset it is not derived from completed bookings (both
+   groups average about 7), so it is an independent fact. In the app it is maintained only by
+   `sp_complete_trip`; the authoritative loyalty rate is the view `v_customer_stats`.
+
+## 5. Derived values are views, not columns
+
+| Value | View |
 |---|---|
-| `Vehicle_Age`, `KMs_To_Service`, `Days_To_Service` | `v_vehicle_status` |
-| previous trips, total spent, loyalty discount | `v_customer_stats` (uses `fn_loyalty_discount`) |
+| vehicle age, km / days to service, seats, class | `v_vehicle_status` (joins `Vehicle_Type`) |
+| previous trips, total spent, loyalty discount | `v_customer_stats` |
 | driver trips / hours this month | `v_driver_month_load` |
 | stock per branch | `v_branch_stock` |
 | monthly profit | `v_profit_monthly` |
 
-Storing these would make them go stale every day (age, days to service) or after every trip.
-
-## The 8 BCNF tables (final)
+## 6. Final tables in the application
 
 ```
-Branch(Branch_ID PK, Branch_Name UK, City, Address, Latitude, Longitude, Contact_No,
+Branch(Branch_ID PK, Branch_Name UK, City, Address /*street*/, Latitude, Longitude, Contact_No,
        Capacity_TwoWheeler, Capacity_FourWheeler, Capacity_Driver)
-Customer(Customer_ID PK, Name, Phone UK, Email UK, Password_Hash, Licence_No UK, Licence_Expiry,
+Customer(Customer_ID PK, Name, Phone UK, Email UK, Password_Hash, Licence_No UK, Licence_Expiry NULL,
          Discount_Flag, Created_At)
-Vehicle(Vehicle_ID PK, Reg_No UK, Type, Seating_Cap, Fuel_Type, Year_Mfg, Mileage_KM, Next_Service_KM,
-        Last_Service_Date, Per_KM_Price_Basic, Vehicle_Condition, Rating_Price_Multiplier, Status,
-        Branch_ID FK→Branch)
-Driver(Driver_ID PK, Name, Phone, Licence_No UK, Availability, Monthly_Salary, Priority_Weight, Status,
+Vehicle_Type(Type PK, Vehicle_Class, Seating_Cap, Base_Rate, Operating_Cost_Per_KM, Service_Reserve_Per_KM)
+Vehicle(Vehicle_ID PK, Reg_No UK, Type FK→Vehicle_Type, Fuel_Type NULL, Year_Mfg NULL, Mileage_KM,
+        Next_Service_KM, Last_Service_Date, Per_KM_Price_Basic, Vehicle_Condition, Rating_Price_Multiplier,
+        Status, Branch_ID FK→Branch)
+Driver(Driver_ID PK, Name, Phone NULL, Licence_No UK, Availability, Monthly_Salary, Priority_Weight, Status,
        Joined_On, Branch_ID FK→Branch)
 Booking(Booking_ID PK, Customer_ID FK, Vehicle_ID FK, Pickup_Branch_ID FK, Drop_Branch_ID FK, Start_Date,
         End_Date, Est_KM, Driver_Requested, Est_Price, Quote_Ref, Status, Payment_Status, Created_At,
@@ -114,6 +94,14 @@ Rating(Rating_ID PK, Trip_ID FK UK, Customer_ID FK, Car_Score, Driver_Score NULL
 Maintenance(Maint_ID PK, Vehicle_ID FK, Service_Date, Service_Type, Cost, Odometer_At_Service, Remarks)
 ```
 
-Support tables (not part of the normalization exercise, also in BCNF): Admin_User, Policy,
-Vehicle_Type_Cost, Relocation_Plan, Demand_Forecast, Price_Factor, Entity_Flag, ML_Model_Run.
-The exact SQL is in [`db/schema.sql`](../db/schema.sql).
+Columns the application needs beyond the dataset (coordinates, capacities, odometers, salary, …) are
+filled by the importer in one documented way each (README §5). Support tables (also BCNF): Admin_User,
+Policy, Relocation_Plan, Demand_Forecast, Price_Factor, Entity_Flag, ML_Model_Run.
+
+## 7. What normalization cannot fix
+
+Rules that compare **different rows** need triggers or procedures. In the dataset: 9,569 pairs of live
+bookings of the same car overlap and 25,704 pairs of trips share a driver at the same time. The importer
+cancels 4,067 overlapping **future** bookings; past driver overlaps are kept as recorded history (loaded
+with `@legacy_import`) and reported as warnings. For every **new** booking and trip, `sp_create_booking`
+(`SELECT … FOR UPDATE`) and the trip triggers refuse overlaps.

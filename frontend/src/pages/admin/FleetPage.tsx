@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../../api/client";
-import type { Page } from "../../api/types";
+import type { Page, VehicleType } from "../../api/types";
 import { showToast } from "../../components/Toast";
 import { Badge, EmptyState, ErrorState, Modal, PageTitle, Pager, Spinner, StatusBadge } from "../../components/ui";
 import { rupees } from "../../lib/format";
@@ -12,6 +12,7 @@ type Action = { kind: "service" | "edit" | "retire"; v: Vehicle } | null;
 
 export default function FleetPage() {
   const branches = useBranches();
+  const types = useQuery({ queryKey: ["vehicle-types"], queryFn: () => api.get<VehicleType[]>("/api/vehicle-types") });
   const qc = useQueryClient();
   const [filters, setFilters] = useState({ branch_id: "", type: "", status: "", flagged: false, q: "" });
   const [page, setPage] = useState(1);
@@ -36,7 +37,7 @@ export default function FleetPage() {
         </select>
         <select aria-label="Type" className="input" value={filters.type} onChange={(e) => set("type", e.target.value)}>
           <option value="">All types</option>
-          {["Scooter", "Bike", "Hatchback", "Sedan", "SUV", "Jeep"].map((t) => <option key={t}>{t}</option>)}
+          {types.data?.map((t) => <option key={t.type}>{t.type}</option>)}
         </select>
         <select aria-label="Status" className="input" value={filters.status} onChange={(e) => set("status", e.target.value)}>
           <option value="">All statuses</option>
@@ -56,7 +57,7 @@ export default function FleetPage() {
             <tbody className="divide-y divide-slate-100">
               {q.data.items.map((v) => (
                 <tr key={v.vehicle_id}>
-                  <td className="td"><span className="font-mono">{v.reg_no}</span><br /><span className="text-xs text-slate-500">{v.type} · {v.year_mfg} · {v.fuel_type}</span></td>
+                  <td className="td"><span className="font-mono">{v.reg_no}</span><br /><span className="text-xs text-slate-500">{[v.type, v.year_mfg, v.fuel_type].filter(Boolean).join(" · ")}</span></td>
                   <td className="td">{v.branch_name}</td>
                   <td className="td"><StatusBadge status={v.vehicle_condition} /></td>
                   <td className="td">{v.mileage_km.toLocaleString("en-IN")} km<br />

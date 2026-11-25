@@ -1,0 +1,2001 @@
+Maint_ID,Service_Date,Service_Type,Cost,Remarks,Vehicle_ID
+70001,2025-07-16,Routine Service,16926.71,Repair completed,30213
+70002,2025-01-08,Oil Change,6942.37,Repair completed,30197
+70003,2026-02-09,Routine Service,6705.64,Repair completed,30387
+70004,2024-07-07,Brake Inspection,17011.19,Scheduled service,30330
+70005,2025-10-23,Tyre Replacement,15161.54,Wear and tear inspection,30317
+70006,2023-12-08,Oil Change,10232.17,Preventive maintenance,30257
+70007,2024-05-09,General Inspection,11872.94,Wear and tear inspection,30308
+70008,2024-01-27,Routine Service,6532.35,Repair completed,30372
+70009,2024-08-11,Oil Change,3560.91,Part replacement,30095
+70010,2026-01-30,Oil Change,13213.39,Repair completed,30319
+70011,2024-02-11,General Inspection,16120.65,Repair completed,30172
+70012,2025-01-23,Routine Service,21698.0,Wear and tear inspection,30218
+70013,2023-12-20,Brake Inspection,20902.38,Scheduled service,30208
+70014,2025-05-06,General Inspection,15615.42,Wear and tear inspection,30287
+70015,2026-04-23,Tyre Replacement,15917.45,Preventive maintenance,30361
+70016,2025-06-04,Routine Service,21981.11,Wear and tear inspection,30009
+70017,2025-10-05,Oil Change,19672.02,Scheduled service,30194
+70018,2024-09-27,Engine Repair,2063.98,Scheduled service,30107
+70019,2024-05-20,Engine Repair,18682.28,Scheduled service,30094
+70020,2025-04-30,Engine Repair,3347.37,Wear and tear inspection,30327
+70021,2026-05-17,General Inspection,21201.39,Scheduled service,30004
+70022,2025-05-01,Engine Repair,2396.59,Repair completed,30382
+70023,2025-03-25,Engine Repair,7897.91,Preventive maintenance,30372
+70024,2024-01-04,Brake Inspection,7780.08,Repair completed,30006
+70025,2026-06-02,Routine Service,21384.55,Repair completed,30238
+70026,2026-03-31,Oil Change,9915.59,Repair completed,30364
+70027,2024-07-17,Routine Service,7593.75,Repair completed,30372
+70028,2024-10-14,Brake Inspection,2205.44,Wear and tear inspection,30116
+70029,2025-02-21,Oil Change,6601.49,Preventive maintenance,30050
+70030,2025-02-06,Routine Service,6435.18,Repair completed,30205
+70031,2026-03-04,General Inspection,5647.94,Scheduled service,30386
+70032,2025-10-04,Routine Service,9932.17,Repair completed,30194
+70033,2026-07-21,Engine Repair,18323.39,Wear and tear inspection,30078
+70034,2023-12-29,Engine Repair,6576.05,Wear and tear inspection,30185
+70035,2025-05-24,Oil Change,5727.03,Repair completed,30059
+70036,2025-09-22,Brake Inspection,14960.05,Part replacement,30363
+70037,2026-01-15,Engine Repair,6264.25,Wear and tear inspection,30051
+70038,2026-05-08,Brake Inspection,23854.11,Part replacement,30237
+70039,2024-04-04,Routine Service,6846.63,Wear and tear inspection,30081
+70040,2024-07-29,Oil Change,24312.6,Wear and tear inspection,30400
+70041,2024-09-12,Tyre Replacement,19356.41,Wear and tear inspection,30187
+70042,2024-05-08,Tyre Replacement,13849.01,Repair completed,30372
+70043,2024-01-20,General Inspection,12919.06,Wear and tear inspection,30282
+70044,2024-04-11,Routine Service,4169.85,Wear and tear inspection,30150
+70045,2025-06-28,Tyre Replacement,10731.14,Scheduled service,30162
+70046,2026-11-13,Tyre Replacement,21584.02,Wear and tear inspection,30125
+70047,2025-06-05,Engine Repair,10368.41,Preventive maintenance,30306
+70048,2024-09-19,Brake Inspection,14711.03,Repair completed,30287
+70049,2025-12-25,Engine Repair,12692.64,Part replacement,30138
+70050,2025-02-01,Tyre Replacement,21654.65,Part replacement,30153
+70051,2024-09-27,Brake Inspection,19124.37,Preventive maintenance,30398
+70052,2026-11-11,Tyre Replacement,6323.42,Scheduled service,30225
+70053,2025-01-13,Routine Service,13259.08,Repair completed,30392
+70054,2025-02-25,Brake Inspection,12890.66,Wear and tear inspection,30052
+70055,2024-07-06,Tyre Replacement,8121.0,Part replacement,30068
+70056,2024-06-15,Brake Inspection,22057.26,Wear and tear inspection,30204
+70057,2025-10-22,Routine Service,16912.37,Part replacement,30385
+70058,2025-12-31,General Inspection,19207.79,Scheduled service,30378
+70059,2025-01-05,Engine Repair,13787.26,Repair completed,30297
+70060,2025-05-13,Engine Repair,18944.95,Preventive maintenance,30189
+70061,2025-02-13,General Inspection,21617.61,Preventive maintenance,30206
+70062,2023-11-26,Engine Repair,6074.84,Scheduled service,30297
+70063,2024-03-09,Engine Repair,15266.59,Repair completed,30370
+70064,2026-02-19,Tyre Replacement,4346.01,Preventive maintenance,30103
+70065,2025-07-08,Tyre Replacement,22247.17,Preventive maintenance,30144
+70066,2023-11-25,Brake Inspection,21817.35,Repair completed,30004
+70067,2026-02-18,Brake Inspection,762.28,Scheduled service,30349
+70068,2026-02-14,Oil Change,22270.44,Part replacement,30151
+70069,2024-05-13,Routine Service,4652.27,Repair completed,30043
+70070,2025-03-26,Brake Inspection,10067.6,Scheduled service,30060
+70071,2026-11-12,Engine Repair,7168.3,Preventive maintenance,30073
+70072,2026-06-07,Tyre Replacement,16840.51,Preventive maintenance,30130
+70073,2026-10-10,Tyre Replacement,10035.68,Wear and tear inspection,30190
+70074,2024-07-20,Routine Service,23817.71,Wear and tear inspection,30126
+70075,2024-07-11,Oil Change,12363.81,Part replacement,30209
+70076,2025-08-28,Oil Change,14446.36,Wear and tear inspection,30373
+70077,2026-05-16,General Inspection,13675.1,Part replacement,30145
+70078,2025-02-21,Routine Service,9968.47,Scheduled service,30376
+70079,2024-05-02,General Inspection,23279.7,Scheduled service,30261
+70080,2026-05-04,Tyre Replacement,1480.35,Preventive maintenance,30288
+70081,2024-06-26,Oil Change,1584.17,Preventive maintenance,30315
+70082,2024-03-05,Tyre Replacement,8177.39,Wear and tear inspection,30040
+70083,2024-08-28,Oil Change,19885.27,Wear and tear inspection,30309
+70084,2024-04-11,Oil Change,12413.25,Part replacement,30039
+70085,2024-07-22,Oil Change,2173.3,Scheduled service,30241
+70086,2023-11-27,Oil Change,17252.64,Scheduled service,30355
+70087,2024-02-04,Brake Inspection,17619.79,Repair completed,30113
+70088,2026-06-06,Engine Repair,1621.21,Part replacement,30287
+70089,2025-08-07,Engine Repair,13574.95,Wear and tear inspection,30053
+70090,2025-11-09,Engine Repair,7762.59,Part replacement,30400
+70091,2025-12-12,Brake Inspection,20697.63,Scheduled service,30157
+70092,2024-05-02,Tyre Replacement,3936.22,Wear and tear inspection,30394
+70093,2026-08-24,Engine Repair,20729.23,Wear and tear inspection,30395
+70094,2026-07-12,Tyre Replacement,13251.75,Preventive maintenance,30276
+70095,2026-03-18,Brake Inspection,7732.14,Repair completed,30101
+70096,2026-10-16,Oil Change,10251.36,Wear and tear inspection,30154
+70097,2026-05-29,Oil Change,5204.52,Scheduled service,30249
+70098,2025-11-03,Routine Service,17151.75,Part replacement,30329
+70099,2025-01-24,Brake Inspection,22320.83,Wear and tear inspection,30251
+70100,2026-05-01,Engine Repair,3172.99,Repair completed,30382
+70101,2026-11-11,Oil Change,1619.34,Preventive maintenance,30359
+70102,2026-06-29,General Inspection,10618.04,Repair completed,30383
+70103,2025-09-20,Routine Service,13209.37,Preventive maintenance,30108
+70104,2024-01-24,General Inspection,19523.58,Repair completed,30116
+70105,2026-05-26,Routine Service,20362.65,Wear and tear inspection,30018
+70106,2026-03-04,Brake Inspection,17248.1,Preventive maintenance,30288
+70107,2025-04-22,Engine Repair,15881.38,Scheduled service,30053
+70108,2025-01-16,Brake Inspection,22280.74,Wear and tear inspection,30339
+70109,2024-02-29,Routine Service,4464.79,Preventive maintenance,30326
+70110,2025-09-13,Oil Change,18512.99,Scheduled service,30268
+70111,2026-01-27,Brake Inspection,18796.05,Wear and tear inspection,30301
+70112,2026-08-27,Oil Change,20785.52,Wear and tear inspection,30098
+70113,2026-09-10,Oil Change,2386.66,Part replacement,30206
+70114,2025-03-30,Oil Change,24240.2,Repair completed,30250
+70115,2025-08-28,Oil Change,17492.32,Preventive maintenance,30146
+70116,2024-12-20,Routine Service,5045.82,Part replacement,30376
+70117,2025-06-28,Engine Repair,17363.68,Part replacement,30088
+70118,2024-07-15,Routine Service,5877.79,Part replacement,30097
+70119,2025-10-27,Tyre Replacement,23742.32,Repair completed,30208
+70120,2024-11-01,Oil Change,3107.32,Repair completed,30321
+70121,2025-07-06,Brake Inspection,23355.97,Preventive maintenance,30375
+70122,2026-04-11,Tyre Replacement,23629.53,Wear and tear inspection,30056
+70123,2026-11-13,Oil Change,7367.0,Repair completed,30337
+70124,2025-02-11,Routine Service,10607.84,Part replacement,30023
+70125,2025-02-22,Oil Change,10005.25,Repair completed,30122
+70126,2024-02-16,Engine Repair,13847.53,Wear and tear inspection,30061
+70127,2025-01-21,Brake Inspection,6950.22,Preventive maintenance,30352
+70128,2024-03-14,Tyre Replacement,15220.59,Wear and tear inspection,30396
+70129,2024-08-11,General Inspection,12082.54,Scheduled service,30010
+70130,2025-12-15,Tyre Replacement,21357.89,Wear and tear inspection,30031
+70131,2024-01-12,General Inspection,23669.7,Scheduled service,30100
+70132,2026-09-30,Oil Change,20282.08,Preventive maintenance,30282
+70133,2025-07-06,Brake Inspection,17589.03,Part replacement,30335
+70134,2024-10-14,Brake Inspection,17901.0,Scheduled service,30284
+70135,2023-12-20,General Inspection,16092.16,Wear and tear inspection,30261
+70136,2025-01-08,Engine Repair,5372.61,Repair completed,30080
+70137,2025-09-26,Oil Change,13918.82,Wear and tear inspection,30142
+70138,2024-01-02,Oil Change,9058.71,Repair completed,30189
+70139,2026-09-17,Brake Inspection,4515.23,Wear and tear inspection,30036
+70140,2026-05-23,Tyre Replacement,24300.58,Part replacement,30116
+70141,2025-01-18,Engine Repair,17163.67,Repair completed,30180
+70142,2026-03-02,General Inspection,20852.13,Wear and tear inspection,30071
+70143,2026-01-30,Engine Repair,15581.61,Part replacement,30029
+70144,2026-07-09,Routine Service,14705.27,Preventive maintenance,30030
+70145,2025-04-30,Brake Inspection,8618.28,Repair completed,30063
+70146,2025-05-07,Oil Change,4664.27,Preventive maintenance,30301
+70147,2025-10-08,Tyre Replacement,18483.6,Preventive maintenance,30191
+70148,2026-08-21,Brake Inspection,15783.79,Repair completed,30127
+70149,2023-11-25,Brake Inspection,2236.02,Wear and tear inspection,30217
+70150,2024-01-25,Tyre Replacement,9030.69,Repair completed,30361
+70151,2024-12-28,Brake Inspection,24837.27,Part replacement,30195
+70152,2025-05-06,Engine Repair,11778.63,Preventive maintenance,30176
+70153,2026-03-11,Engine Repair,22059.17,Scheduled service,30265
+70154,2026-03-28,General Inspection,16023.9,Wear and tear inspection,30217
+70155,2025-07-02,Routine Service,988.65,Wear and tear inspection,30190
+70156,2026-10-03,Brake Inspection,19163.41,Preventive maintenance,30394
+70157,2024-01-13,Tyre Replacement,7505.25,Repair completed,30243
+70158,2024-12-28,Oil Change,18896.91,Part replacement,30190
+70159,2025-06-27,Brake Inspection,3235.18,Preventive maintenance,30015
+70160,2024-09-13,General Inspection,24223.42,Wear and tear inspection,30218
+70161,2025-12-01,Tyre Replacement,5303.0,Repair completed,30371
+70162,2026-03-05,Brake Inspection,4581.56,Scheduled service,30384
+70163,2024-10-02,General Inspection,10541.71,Repair completed,30295
+70164,2025-11-23,General Inspection,4398.63,Preventive maintenance,30227
+70165,2025-05-10,Routine Service,19976.23,Wear and tear inspection,30165
+70166,2026-07-25,Oil Change,7837.49,Preventive maintenance,30090
+70167,2025-03-15,Engine Repair,23787.1,Scheduled service,30058
+70168,2026-10-11,Brake Inspection,12937.68,Scheduled service,30121
+70169,2024-01-09,Engine Repair,9237.66,Repair completed,30278
+70170,2026-07-23,Oil Change,4748.62,Preventive maintenance,30138
+70171,2026-09-05,Engine Repair,3898.17,Scheduled service,30040
+70172,2026-05-28,Engine Repair,8847.29,Repair completed,30266
+70173,2025-06-12,Oil Change,15870.52,Preventive maintenance,30010
+70174,2026-01-23,Routine Service,13590.88,Wear and tear inspection,30207
+70175,2025-03-19,Tyre Replacement,13714.05,Wear and tear inspection,30238
+70176,2026-08-14,Brake Inspection,3346.64,Scheduled service,30066
+70177,2024-07-14,Oil Change,14599.26,Wear and tear inspection,30248
+70178,2024-09-21,Tyre Replacement,8016.8,Repair completed,30356
+70179,2025-10-06,Oil Change,23995.11,Scheduled service,30143
+70180,2025-07-15,Engine Repair,4103.28,Scheduled service,30035
+70181,2025-06-29,Routine Service,7463.73,Part replacement,30347
+70182,2023-11-30,Tyre Replacement,15611.89,Part replacement,30298
+70183,2026-06-14,Brake Inspection,9598.96,Scheduled service,30049
+70184,2024-10-31,Oil Change,19799.17,Preventive maintenance,30320
+70185,2025-09-06,Routine Service,12014.83,Wear and tear inspection,30030
+70186,2026-10-01,Tyre Replacement,13854.25,Repair completed,30327
+70187,2026-04-19,Oil Change,15624.05,Preventive maintenance,30272
+70188,2025-02-24,Oil Change,5206.85,Part replacement,30218
+70189,2025-03-04,Brake Inspection,21411.6,Scheduled service,30180
+70190,2026-05-05,Oil Change,972.02,Wear and tear inspection,30381
+70191,2026-07-28,Routine Service,18063.18,Preventive maintenance,30205
+70192,2026-01-15,Tyre Replacement,8243.79,Repair completed,30074
+70193,2025-09-22,Brake Inspection,11065.8,Preventive maintenance,30099
+70194,2025-01-23,Routine Service,22209.73,Wear and tear inspection,30082
+70195,2024-05-26,Tyre Replacement,19806.86,Preventive maintenance,30161
+70196,2025-03-16,Routine Service,12797.89,Repair completed,30029
+70197,2025-09-07,Tyre Replacement,4911.09,Scheduled service,30145
+70198,2026-03-31,Oil Change,19374.9,Part replacement,30290
+70199,2025-01-29,General Inspection,8216.77,Scheduled service,30105
+70200,2026-08-08,Tyre Replacement,1375.31,Preventive maintenance,30142
+70201,2024-11-28,Brake Inspection,16362.52,Part replacement,30296
+70202,2024-09-30,General Inspection,7003.04,Preventive maintenance,30152
+70203,2026-05-02,General Inspection,2008.73,Repair completed,30027
+70204,2023-11-29,Tyre Replacement,3771.42,Wear and tear inspection,30258
+70205,2026-09-30,General Inspection,23301.35,Preventive maintenance,30271
+70206,2024-03-28,Engine Repair,16136.41,Scheduled service,30098
+70207,2025-05-02,Oil Change,24253.18,Wear and tear inspection,30382
+70208,2025-09-17,Oil Change,3254.63,Wear and tear inspection,30310
+70209,2026-01-23,Oil Change,17641.05,Scheduled service,30376
+70210,2024-10-27,General Inspection,5154.82,Repair completed,30311
+70211,2024-10-01,Engine Repair,18065.35,Preventive maintenance,30002
+70212,2024-07-04,Brake Inspection,17548.48,Preventive maintenance,30340
+70213,2024-06-17,Brake Inspection,11658.18,Part replacement,30111
+70214,2025-10-14,Tyre Replacement,14533.99,Scheduled service,30038
+70215,2025-01-04,General Inspection,17693.12,Repair completed,30232
+70216,2026-02-19,Tyre Replacement,13078.74,Part replacement,30387
+70217,2026-08-29,Engine Repair,18762.47,Wear and tear inspection,30244
+70218,2026-04-17,Brake Inspection,17944.05,Preventive maintenance,30003
+70219,2025-08-26,Engine Repair,15137.01,Scheduled service,30008
+70220,2025-05-25,General Inspection,12043.48,Scheduled service,30349
+70221,2025-07-17,Brake Inspection,6169.37,Part replacement,30321
+70222,2024-08-25,Oil Change,2845.97,Part replacement,30357
+70223,2024-07-29,Engine Repair,17259.06,Repair completed,30324
+70224,2025-09-29,General Inspection,22810.33,Preventive maintenance,30259
+70225,2024-11-23,Tyre Replacement,6597.16,Preventive maintenance,30255
+70226,2024-11-03,Routine Service,15096.93,Part replacement,30351
+70227,2024-09-26,Oil Change,24982.03,Scheduled service,30002
+70228,2024-11-11,Oil Change,8657.03,Wear and tear inspection,30194
+70229,2026-05-17,Oil Change,10537.68,Part replacement,30385
+70230,2025-08-23,Tyre Replacement,5270.58,Part replacement,30343
+70231,2025-09-29,Oil Change,14730.04,Wear and tear inspection,30261
+70232,2026-08-19,Tyre Replacement,15846.1,Scheduled service,30359
+70233,2025-01-09,Oil Change,12638.17,Preventive maintenance,30177
+70234,2025-05-15,Oil Change,12497.57,Wear and tear inspection,30107
+70235,2023-12-16,Engine Repair,20837.58,Repair completed,30199
+70236,2024-02-15,Routine Service,6174.73,Scheduled service,30360
+70237,2026-08-18,Brake Inspection,12115.83,Scheduled service,30143
+70238,2026-03-28,Oil Change,3090.46,Wear and tear inspection,30378
+70239,2025-11-03,Engine Repair,9959.06,Wear and tear inspection,30192
+70240,2026-06-13,Brake Inspection,21979.61,Part replacement,30142
+70241,2025-04-08,Routine Service,8067.34,Repair completed,30132
+70242,2024-03-13,Brake Inspection,16350.25,Scheduled service,30324
+70243,2024-04-05,Oil Change,13127.81,Repair completed,30328
+70244,2026-11-08,Brake Inspection,21955.75,Repair completed,30067
+70245,2026-10-31,General Inspection,12968.99,Repair completed,30398
+70246,2024-06-24,General Inspection,18477.64,Part replacement,30058
+70247,2025-04-22,Routine Service,6753.56,Preventive maintenance,30053
+70248,2025-06-24,General Inspection,21064.07,Part replacement,30346
+70249,2024-04-22,Routine Service,514.66,Wear and tear inspection,30142
+70250,2025-04-21,Tyre Replacement,15622.05,Wear and tear inspection,30135
+70251,2026-09-04,General Inspection,21489.69,Scheduled service,30033
+70252,2025-11-28,Brake Inspection,6561.31,Scheduled service,30072
+70253,2025-11-26,Engine Repair,12135.94,Scheduled service,30118
+70254,2024-06-16,Routine Service,10800.66,Scheduled service,30331
+70255,2025-11-10,Oil Change,2206.63,Scheduled service,30229
+70256,2026-01-18,Routine Service,1852.36,Preventive maintenance,30086
+70257,2024-10-14,Routine Service,17420.7,Scheduled service,30332
+70258,2026-05-17,Routine Service,16663.77,Preventive maintenance,30208
+70259,2025-04-30,Oil Change,20700.05,Wear and tear inspection,30314
+70260,2026-08-03,Tyre Replacement,19391.42,Preventive maintenance,30028
+70261,2026-07-29,Oil Change,24009.26,Repair completed,30063
+70262,2024-04-09,Oil Change,15419.75,Wear and tear inspection,30008
+70263,2024-01-27,Engine Repair,1925.74,Preventive maintenance,30249
+70264,2024-09-24,General Inspection,7864.44,Repair completed,30079
+70265,2025-09-01,General Inspection,10608.42,Scheduled service,30167
+70266,2026-06-15,Brake Inspection,20805.02,Wear and tear inspection,30220
+70267,2024-01-08,General Inspection,20000.53,Part replacement,30174
+70268,2025-12-22,Brake Inspection,8504.29,Repair completed,30090
+70269,2024-06-10,Tyre Replacement,2198.91,Scheduled service,30255
+70270,2025-12-26,Routine Service,14791.48,Scheduled service,30215
+70271,2024-02-28,Oil Change,15275.92,Part replacement,30281
+70272,2026-05-12,Tyre Replacement,4236.24,Repair completed,30073
+70273,2023-11-28,Tyre Replacement,1707.36,Part replacement,30290
+70274,2025-01-15,Routine Service,4679.01,Repair completed,30172
+70275,2023-11-28,Tyre Replacement,7981.12,Repair completed,30009
+70276,2025-07-30,Brake Inspection,13162.93,Preventive maintenance,30300
+70277,2024-09-02,Engine Repair,6514.05,Preventive maintenance,30170
+70278,2026-11-11,Oil Change,20965.03,Repair completed,30010
+70279,2025-05-12,Oil Change,22681.44,Preventive maintenance,30045
+70280,2026-01-03,Oil Change,676.24,Part replacement,30111
+70281,2025-02-20,Tyre Replacement,15469.53,Part replacement,30275
+70282,2025-05-25,Tyre Replacement,5083.03,Repair completed,30362
+70283,2025-06-06,Tyre Replacement,16542.52,Scheduled service,30345
+70284,2025-11-03,General Inspection,24410.69,Preventive maintenance,30370
+70285,2024-03-24,Engine Repair,20071.48,Scheduled service,30208
+70286,2025-08-28,Brake Inspection,4523.4,Wear and tear inspection,30015
+70287,2026-02-19,Oil Change,10513.79,Wear and tear inspection,30161
+70288,2024-11-23,Oil Change,15892.9,Part replacement,30275
+70289,2026-10-16,Brake Inspection,13203.44,Scheduled service,30278
+70290,2026-11-19,Engine Repair,2191.57,Repair completed,30338
+70291,2024-07-12,Routine Service,1302.53,Preventive maintenance,30010
+70292,2024-11-04,Tyre Replacement,24946.31,Wear and tear inspection,30194
+70293,2025-05-18,Oil Change,11704.34,Wear and tear inspection,30396
+70294,2026-09-18,Tyre Replacement,18972.65,Preventive maintenance,30132
+70295,2024-04-28,Routine Service,12853.59,Part replacement,30032
+70296,2026-11-20,Brake Inspection,11731.01,Scheduled service,30278
+70297,2026-03-16,Routine Service,23431.19,Part replacement,30026
+70298,2026-03-20,Oil Change,4357.25,Wear and tear inspection,30283
+70299,2025-04-14,Tyre Replacement,15103.16,Repair completed,30200
+70300,2024-10-21,General Inspection,11731.82,Preventive maintenance,30396
+70301,2024-04-30,Routine Service,3187.79,Preventive maintenance,30228
+70302,2025-11-20,Brake Inspection,5149.06,Scheduled service,30302
+70303,2025-11-02,Routine Service,15880.01,Repair completed,30153
+70304,2024-01-29,Routine Service,4681.23,Repair completed,30031
+70305,2025-04-13,Oil Change,4198.28,Preventive maintenance,30248
+70306,2023-11-28,Oil Change,19062.53,Scheduled service,30338
+70307,2025-11-04,Brake Inspection,1161.39,Part replacement,30287
+70308,2026-06-27,Engine Repair,7608.75,Part replacement,30282
+70309,2024-08-07,Tyre Replacement,3210.92,Repair completed,30256
+70310,2024-01-11,Oil Change,16435.96,Preventive maintenance,30272
+70311,2026-02-10,Engine Repair,7262.86,Wear and tear inspection,30050
+70312,2025-08-26,Brake Inspection,21128.78,Scheduled service,30132
+70313,2025-08-10,Tyre Replacement,14444.42,Part replacement,30180
+70314,2026-06-03,Oil Change,16416.24,Repair completed,30023
+70315,2025-03-10,General Inspection,17908.93,Scheduled service,30172
+70316,2025-06-22,Engine Repair,14433.91,Repair completed,30204
+70317,2024-08-12,Tyre Replacement,12853.86,Repair completed,30055
+70318,2025-10-25,Brake Inspection,14101.3,Part replacement,30216
+70319,2025-03-16,General Inspection,7612.67,Part replacement,30150
+70320,2024-03-29,Engine Repair,8259.69,Preventive maintenance,30359
+70321,2025-09-26,Oil Change,8254.98,Wear and tear inspection,30003
+70322,2024-05-01,Engine Repair,4671.16,Part replacement,30386
+70323,2025-12-29,Tyre Replacement,18459.63,Scheduled service,30305
+70324,2026-08-09,Engine Repair,21917.04,Preventive maintenance,30380
+70325,2024-08-26,Oil Change,21290.5,Part replacement,30060
+70326,2025-05-23,Routine Service,22252.28,Wear and tear inspection,30400
+70327,2026-09-04,Tyre Replacement,10674.47,Repair completed,30017
+70328,2024-04-12,Tyre Replacement,4540.42,Scheduled service,30315
+70329,2024-02-24,Routine Service,10373.93,Preventive maintenance,30326
+70330,2025-09-13,Engine Repair,10543.98,Preventive maintenance,30259
+70331,2025-01-10,Brake Inspection,2650.94,Wear and tear inspection,30161
+70332,2024-10-23,Engine Repair,18520.47,Preventive maintenance,30116
+70333,2025-03-24,Engine Repair,12011.98,Scheduled service,30235
+70334,2025-09-19,Engine Repair,22066.76,Part replacement,30226
+70335,2026-11-06,Oil Change,11411.43,Part replacement,30266
+70336,2025-06-27,Brake Inspection,10183.42,Part replacement,30287
+70337,2026-05-24,Routine Service,15751.84,Wear and tear inspection,30111
+70338,2024-01-20,Tyre Replacement,16754.05,Repair completed,30360
+70339,2024-10-02,Engine Repair,4116.2,Repair completed,30285
+70340,2025-01-08,Oil Change,20027.15,Scheduled service,30238
+70341,2025-10-02,General Inspection,13021.5,Wear and tear inspection,30341
+70342,2024-03-29,Oil Change,20246.63,Preventive maintenance,30006
+70343,2026-10-25,Routine Service,20556.69,Repair completed,30123
+70344,2024-03-08,Engine Repair,6266.49,Part replacement,30330
+70345,2024-04-06,Engine Repair,13326.91,Wear and tear inspection,30187
+70346,2024-07-22,General Inspection,9650.27,Wear and tear inspection,30024
+70347,2026-03-05,Tyre Replacement,7010.47,Scheduled service,30224
+70348,2026-07-02,General Inspection,24379.87,Part replacement,30293
+70349,2023-11-27,Brake Inspection,17893.47,Wear and tear inspection,30039
+70350,2025-03-23,Engine Repair,1283.07,Part replacement,30089
+70351,2025-03-06,General Inspection,6254.62,Repair completed,30390
+70352,2024-04-08,Oil Change,9858.09,Part replacement,30113
+70353,2026-06-12,Routine Service,604.53,Wear and tear inspection,30225
+70354,2024-04-21,Brake Inspection,24792.72,Wear and tear inspection,30399
+70355,2025-12-04,Brake Inspection,21878.26,Preventive maintenance,30283
+70356,2024-08-03,Routine Service,15557.44,Repair completed,30386
+70357,2026-01-27,Routine Service,23054.64,Part replacement,30167
+70358,2026-03-11,Tyre Replacement,19286.09,Scheduled service,30102
+70359,2025-11-02,Routine Service,596.03,Wear and tear inspection,30252
+70360,2026-01-27,Brake Inspection,5951.39,Scheduled service,30176
+70361,2025-01-23,General Inspection,3331.09,Preventive maintenance,30327
+70362,2025-10-08,General Inspection,530.07,Repair completed,30302
+70363,2025-07-29,Routine Service,21788.59,Wear and tear inspection,30176
+70364,2024-12-27,General Inspection,24654.83,Wear and tear inspection,30164
+70365,2023-12-13,General Inspection,17660.13,Preventive maintenance,30098
+70366,2026-08-24,General Inspection,9770.61,Part replacement,30202
+70367,2026-09-17,Engine Repair,6785.12,Preventive maintenance,30146
+70368,2026-06-15,General Inspection,11237.04,Preventive maintenance,30083
+70369,2026-01-09,General Inspection,12766.68,Repair completed,30116
+70370,2024-10-28,Engine Repair,2092.42,Scheduled service,30029
+70371,2025-07-26,General Inspection,4014.08,Preventive maintenance,30073
+70372,2024-02-13,Oil Change,3401.75,Wear and tear inspection,30192
+70373,2025-02-03,Routine Service,22719.9,Preventive maintenance,30174
+70374,2026-06-15,Engine Repair,9442.21,Wear and tear inspection,30257
+70375,2025-05-13,Engine Repair,16153.73,Scheduled service,30361
+70376,2025-09-25,General Inspection,22387.23,Repair completed,30303
+70377,2025-06-25,Engine Repair,19794.78,Wear and tear inspection,30189
+70378,2026-09-29,Engine Repair,16879.98,Part replacement,30354
+70379,2024-04-23,Tyre Replacement,5855.75,Wear and tear inspection,30186
+70380,2025-09-05,Brake Inspection,21525.67,Preventive maintenance,30282
+70381,2025-06-02,Routine Service,19688.86,Part replacement,30060
+70382,2024-05-20,Tyre Replacement,14617.66,Wear and tear inspection,30078
+70383,2024-12-14,General Inspection,21654.65,Wear and tear inspection,30021
+70384,2024-09-21,Tyre Replacement,2039.68,Repair completed,30045
+70385,2026-10-31,Routine Service,11880.52,Repair completed,30244
+70386,2026-01-23,Engine Repair,22002.1,Wear and tear inspection,30128
+70387,2026-04-19,Routine Service,7126.85,Scheduled service,30341
+70388,2026-07-22,Tyre Replacement,8321.04,Scheduled service,30170
+70389,2025-10-28,Routine Service,17910.33,Repair completed,30145
+70390,2024-02-19,Engine Repair,15244.28,Repair completed,30352
+70391,2025-07-14,General Inspection,3466.65,Wear and tear inspection,30002
+70392,2024-04-10,Tyre Replacement,23780.9,Repair completed,30233
+70393,2024-06-05,General Inspection,10786.11,Scheduled service,30344
+70394,2024-04-19,Brake Inspection,3301.57,Part replacement,30008
+70395,2024-10-06,Engine Repair,4228.07,Part replacement,30160
+70396,2026-02-21,Routine Service,2473.59,Repair completed,30354
+70397,2025-01-30,Brake Inspection,23149.62,Preventive maintenance,30194
+70398,2026-05-21,Engine Repair,6997.77,Preventive maintenance,30034
+70399,2026-11-04,Engine Repair,2657.61,Wear and tear inspection,30252
+70400,2024-01-10,Brake Inspection,13430.19,Part replacement,30140
+70401,2026-03-31,Brake Inspection,2179.17,Scheduled service,30079
+70402,2025-06-08,Tyre Replacement,18031.31,Repair completed,30174
+70403,2026-09-30,Brake Inspection,4592.87,Scheduled service,30033
+70404,2024-08-20,Routine Service,8413.52,Part replacement,30112
+70405,2026-03-20,Brake Inspection,23919.88,Wear and tear inspection,30362
+70406,2024-04-22,Engine Repair,19160.03,Part replacement,30219
+70407,2026-08-30,Oil Change,24294.42,Wear and tear inspection,30119
+70408,2025-09-14,Routine Service,10376.79,Wear and tear inspection,30302
+70409,2025-01-07,Routine Service,12981.62,Repair completed,30164
+70410,2023-11-28,Oil Change,15171.5,Repair completed,30309
+70411,2024-07-23,Brake Inspection,24878.26,Preventive maintenance,30069
+70412,2025-09-15,Tyre Replacement,5277.16,Scheduled service,30274
+70413,2025-03-09,Oil Change,1341.08,Part replacement,30296
+70414,2025-06-12,General Inspection,4308.62,Wear and tear inspection,30390
+70415,2024-05-12,Routine Service,22171.51,Scheduled service,30071
+70416,2024-07-01,Routine Service,1818.9,Scheduled service,30113
+70417,2024-10-07,Brake Inspection,15220.29,Preventive maintenance,30299
+70418,2023-12-13,Brake Inspection,18798.45,Scheduled service,30063
+70419,2024-03-28,Brake Inspection,6795.8,Scheduled service,30107
+70420,2025-01-19,General Inspection,7431.84,Scheduled service,30054
+70421,2026-05-25,Tyre Replacement,13165.28,Part replacement,30156
+70422,2025-12-21,General Inspection,9079.29,Part replacement,30394
+70423,2024-05-02,Oil Change,22939.85,Wear and tear inspection,30261
+70424,2025-09-17,Engine Repair,19333.57,Scheduled service,30115
+70425,2024-08-04,Brake Inspection,20846.06,Preventive maintenance,30293
+70426,2024-05-17,Brake Inspection,24203.99,Preventive maintenance,30314
+70427,2026-07-10,Tyre Replacement,20494.57,Part replacement,30146
+70428,2024-11-06,General Inspection,6582.09,Repair completed,30330
+70429,2024-02-21,Tyre Replacement,16219.57,Preventive maintenance,30187
+70430,2024-08-01,Brake Inspection,6829.29,Wear and tear inspection,30164
+70431,2026-08-20,General Inspection,23058.34,Repair completed,30296
+70432,2024-08-12,General Inspection,1368.44,Repair completed,30210
+70433,2024-06-26,Brake Inspection,623.97,Scheduled service,30281
+70434,2024-07-31,Engine Repair,14665.46,Preventive maintenance,30336
+70435,2025-12-18,Routine Service,10668.46,Scheduled service,30277
+70436,2024-05-25,Oil Change,13631.41,Part replacement,30069
+70437,2024-12-30,Tyre Replacement,2813.02,Repair completed,30111
+70438,2024-03-13,Tyre Replacement,18664.54,Repair completed,30080
+70439,2026-11-16,Routine Service,22082.82,Scheduled service,30389
+70440,2025-08-25,Brake Inspection,2307.08,Scheduled service,30081
+70441,2025-09-16,Tyre Replacement,2477.68,Preventive maintenance,30385
+70442,2026-09-04,Brake Inspection,23115.13,Preventive maintenance,30250
+70443,2024-02-06,Oil Change,13367.03,Wear and tear inspection,30093
+70444,2025-12-22,Routine Service,7873.26,Repair completed,30084
+70445,2024-12-16,Tyre Replacement,23376.63,Preventive maintenance,30336
+70446,2025-12-03,General Inspection,12232.57,Preventive maintenance,30037
+70447,2025-08-16,Routine Service,19081.24,Wear and tear inspection,30062
+70448,2026-01-12,Tyre Replacement,14836.76,Scheduled service,30002
+70449,2025-07-14,Brake Inspection,7795.94,Repair completed,30036
+70450,2025-06-15,Tyre Replacement,17377.53,Wear and tear inspection,30043
+70451,2024-10-03,Tyre Replacement,12715.41,Part replacement,30309
+70452,2024-08-31,General Inspection,8134.91,Repair completed,30316
+70453,2024-10-07,Brake Inspection,4518.57,Repair completed,30193
+70454,2026-03-05,Brake Inspection,7780.47,Scheduled service,30239
+70455,2026-10-19,Tyre Replacement,13058.63,Preventive maintenance,30083
+70456,2023-11-29,Oil Change,21942.49,Scheduled service,30238
+70457,2025-11-07,Routine Service,9854.67,Scheduled service,30212
+70458,2024-10-16,Routine Service,13384.24,Wear and tear inspection,30313
+70459,2026-07-15,Routine Service,17878.76,Wear and tear inspection,30368
+70460,2025-04-29,Tyre Replacement,9355.79,Part replacement,30378
+70461,2026-05-15,Oil Change,14277.16,Wear and tear inspection,30393
+70462,2024-11-27,Tyre Replacement,14511.56,Part replacement,30107
+70463,2026-01-04,Routine Service,18488.2,Scheduled service,30393
+70464,2025-04-22,Oil Change,4672.32,Part replacement,30276
+70465,2025-06-15,Routine Service,5123.35,Wear and tear inspection,30223
+70466,2026-10-18,Brake Inspection,11335.78,Wear and tear inspection,30060
+70467,2024-03-06,Tyre Replacement,17003.11,Preventive maintenance,30396
+70468,2026-06-22,Routine Service,5431.34,Repair completed,30192
+70469,2025-06-10,General Inspection,13292.92,Part replacement,30049
+70470,2026-10-29,Oil Change,11819.68,Preventive maintenance,30262
+70471,2024-02-27,Routine Service,21089.56,Repair completed,30386
+70472,2024-07-04,Engine Repair,3333.6,Preventive maintenance,30347
+70473,2025-11-06,Engine Repair,21478.28,Repair completed,30315
+70474,2025-12-10,Routine Service,14744.36,Wear and tear inspection,30015
+70475,2025-03-06,Tyre Replacement,5181.12,Scheduled service,30162
+70476,2026-03-15,Routine Service,18313.36,Part replacement,30022
+70477,2026-11-15,Engine Repair,15078.3,Part replacement,30327
+70478,2024-10-04,Routine Service,12556.08,Wear and tear inspection,30021
+70479,2026-09-02,Tyre Replacement,10873.68,Preventive maintenance,30232
+70480,2026-08-19,Brake Inspection,22870.26,Part replacement,30394
+70481,2025-05-13,Oil Change,16975.81,Preventive maintenance,30167
+70482,2026-05-19,Engine Repair,10202.47,Part replacement,30187
+70483,2024-09-25,General Inspection,13275.68,Repair completed,30167
+70484,2024-08-09,Engine Repair,13998.63,Preventive maintenance,30348
+70485,2024-04-16,General Inspection,22606.02,Preventive maintenance,30365
+70486,2026-06-20,Brake Inspection,2160.68,Wear and tear inspection,30025
+70487,2026-09-01,Oil Change,24546.47,Repair completed,30121
+70488,2025-06-27,Routine Service,6056.92,Wear and tear inspection,30116
+70489,2026-07-18,General Inspection,15883.4,Preventive maintenance,30145
+70490,2025-01-16,Engine Repair,6624.05,Scheduled service,30273
+70491,2026-01-29,Routine Service,17776.04,Part replacement,30290
+70492,2025-06-10,Oil Change,20401.76,Part replacement,30163
+70493,2025-04-08,Tyre Replacement,15578.25,Preventive maintenance,30010
+70494,2024-08-31,General Inspection,8629.67,Preventive maintenance,30339
+70495,2024-01-22,Routine Service,3594.18,Preventive maintenance,30368
+70496,2024-05-24,Oil Change,2582.61,Repair completed,30086
+70497,2024-10-03,Routine Service,22599.29,Repair completed,30271
+70498,2024-01-18,Engine Repair,1176.66,Wear and tear inspection,30228
+70499,2026-09-23,Brake Inspection,15958.65,Wear and tear inspection,30088
+70500,2025-02-02,Routine Service,8825.08,Preventive maintenance,30284
+70501,2024-06-12,Routine Service,18330.94,Scheduled service,30099
+70502,2025-10-11,Tyre Replacement,10068.13,Wear and tear inspection,30325
+70503,2024-07-11,Tyre Replacement,24273.58,Preventive maintenance,30119
+70504,2023-12-10,Tyre Replacement,15729.18,Part replacement,30018
+70505,2025-02-01,Tyre Replacement,14920.98,Wear and tear inspection,30250
+70506,2026-01-08,General Inspection,22484.39,Part replacement,30300
+70507,2026-11-17,Engine Repair,3915.24,Preventive maintenance,30349
+70508,2026-03-24,Engine Repair,17377.91,Wear and tear inspection,30061
+70509,2026-01-24,Brake Inspection,14501.29,Repair completed,30283
+70510,2024-04-02,General Inspection,21871.48,Wear and tear inspection,30306
+70511,2026-07-25,Oil Change,20804.84,Preventive maintenance,30117
+70512,2024-06-25,Oil Change,18782.47,Wear and tear inspection,30251
+70513,2024-03-16,Tyre Replacement,9524.85,Repair completed,30175
+70514,2024-08-10,Tyre Replacement,24679.45,Scheduled service,30181
+70515,2024-01-14,Routine Service,12736.83,Repair completed,30099
+70516,2024-10-23,Routine Service,24506.18,Preventive maintenance,30328
+70517,2025-02-18,Brake Inspection,2619.43,Preventive maintenance,30294
+70518,2024-05-21,Routine Service,14392.97,Part replacement,30344
+70519,2025-12-25,Tyre Replacement,5975.29,Repair completed,30039
+70520,2026-09-28,Routine Service,3769.07,Part replacement,30219
+70521,2024-03-26,Oil Change,16108.93,Wear and tear inspection,30396
+70522,2026-03-01,General Inspection,21236.48,Preventive maintenance,30211
+70523,2024-05-05,General Inspection,7185.17,Wear and tear inspection,30166
+70524,2024-05-24,Brake Inspection,4437.38,Repair completed,30234
+70525,2026-08-13,Tyre Replacement,8023.79,Repair completed,30070
+70526,2026-04-29,Engine Repair,10503.83,Preventive maintenance,30258
+70527,2024-05-01,Engine Repair,13083.91,Repair completed,30371
+70528,2025-01-25,Routine Service,2112.03,Scheduled service,30116
+70529,2025-10-22,Engine Repair,1363.56,Preventive maintenance,30169
+70530,2024-02-08,Routine Service,9914.98,Preventive maintenance,30061
+70531,2025-01-30,General Inspection,6940.04,Repair completed,30197
+70532,2026-07-07,General Inspection,9359.66,Part replacement,30381
+70533,2025-01-28,Engine Repair,2043.59,Scheduled service,30192
+70534,2026-11-12,Routine Service,24541.99,Scheduled service,30384
+70535,2024-07-11,Routine Service,18938.64,Scheduled service,30145
+70536,2025-12-01,Brake Inspection,20783.32,Part replacement,30389
+70537,2024-05-25,Brake Inspection,13771.14,Preventive maintenance,30137
+70538,2024-12-13,Routine Service,11680.92,Wear and tear inspection,30321
+70539,2026-09-09,Brake Inspection,5290.9,Preventive maintenance,30276
+70540,2024-10-01,Engine Repair,18437.23,Preventive maintenance,30276
+70541,2024-11-03,Brake Inspection,20226.01,Part replacement,30244
+70542,2026-05-01,Brake Inspection,21060.85,Scheduled service,30072
+70543,2026-08-10,Oil Change,22196.74,Wear and tear inspection,30390
+70544,2023-12-23,Brake Inspection,24435.75,Repair completed,30223
+70545,2024-08-01,Tyre Replacement,21536.97,Preventive maintenance,30186
+70546,2026-04-17,Tyre Replacement,2511.62,Wear and tear inspection,30105
+70547,2025-07-27,Brake Inspection,22885.33,Part replacement,30132
+70548,2024-06-21,Brake Inspection,17388.1,Part replacement,30008
+70549,2024-02-02,General Inspection,16125.04,Scheduled service,30102
+70550,2026-10-06,Engine Repair,20011.11,Preventive maintenance,30245
+70551,2026-11-18,Routine Service,6825.76,Wear and tear inspection,30313
+70552,2026-11-04,Engine Repair,14578.44,Wear and tear inspection,30273
+70553,2025-08-20,Routine Service,14129.55,Wear and tear inspection,30048
+70554,2025-12-08,Routine Service,22160.55,Preventive maintenance,30171
+70555,2024-07-10,Brake Inspection,1322.9,Part replacement,30236
+70556,2025-02-06,Engine Repair,15079.84,Preventive maintenance,30342
+70557,2026-10-06,Tyre Replacement,964.71,Scheduled service,30171
+70558,2026-04-16,General Inspection,8733.48,Repair completed,30129
+70559,2026-05-28,General Inspection,4556.24,Repair completed,30192
+70560,2026-06-01,General Inspection,9416.94,Wear and tear inspection,30226
+70561,2026-02-06,Brake Inspection,16555.65,Scheduled service,30396
+70562,2024-01-06,General Inspection,13382.99,Scheduled service,30367
+70563,2024-08-28,Brake Inspection,22815.39,Scheduled service,30050
+70564,2025-01-26,Routine Service,6857.25,Scheduled service,30092
+70565,2026-09-09,Engine Repair,18926.7,Repair completed,30063
+70566,2025-02-23,Brake Inspection,12056.92,Wear and tear inspection,30036
+70567,2024-02-28,Brake Inspection,13791.46,Part replacement,30266
+70568,2025-02-19,Oil Change,11909.61,Repair completed,30062
+70569,2026-04-16,General Inspection,2155.29,Preventive maintenance,30334
+70570,2026-03-27,Tyre Replacement,4271.13,Preventive maintenance,30099
+70571,2025-04-06,Brake Inspection,15391.82,Repair completed,30240
+70572,2025-03-09,Brake Inspection,3446.25,Part replacement,30331
+70573,2025-11-19,Routine Service,18774.19,Preventive maintenance,30120
+70574,2025-02-24,General Inspection,18723.97,Scheduled service,30123
+70575,2025-01-23,Routine Service,22732.33,Part replacement,30354
+70576,2025-03-18,Routine Service,16772.51,Preventive maintenance,30084
+70577,2025-07-17,Routine Service,9624.13,Scheduled service,30198
+70578,2024-07-31,Brake Inspection,15225.63,Scheduled service,30245
+70579,2025-10-21,Oil Change,9526.94,Repair completed,30049
+70580,2026-01-19,Engine Repair,19995.18,Preventive maintenance,30363
+70581,2025-06-28,Routine Service,6833.61,Repair completed,30265
+70582,2025-10-09,Routine Service,3935.66,Preventive maintenance,30264
+70583,2023-12-26,Routine Service,20163.19,Part replacement,30364
+70584,2025-05-29,Engine Repair,9401.62,Repair completed,30308
+70585,2025-05-23,Routine Service,3100.21,Preventive maintenance,30086
+70586,2024-01-11,Brake Inspection,21542.49,Scheduled service,30245
+70587,2025-07-22,General Inspection,19737.44,Repair completed,30319
+70588,2024-07-24,Brake Inspection,17519.63,Scheduled service,30305
+70589,2025-12-06,General Inspection,21830.13,Part replacement,30298
+70590,2025-05-18,General Inspection,22628.88,Preventive maintenance,30379
+70591,2024-06-13,Brake Inspection,10157.23,Wear and tear inspection,30077
+70592,2026-04-25,Brake Inspection,8755.56,Wear and tear inspection,30053
+70593,2024-02-02,Oil Change,3988.93,Preventive maintenance,30001
+70594,2025-07-19,Oil Change,4414.42,Part replacement,30367
+70595,2024-09-04,Routine Service,15589.19,Preventive maintenance,30105
+70596,2024-05-26,General Inspection,22494.9,Repair completed,30352
+70597,2024-12-29,Brake Inspection,1763.12,Preventive maintenance,30040
+70598,2025-07-22,Oil Change,15004.4,Scheduled service,30261
+70599,2026-06-07,Oil Change,8985.02,Wear and tear inspection,30037
+70600,2025-04-29,Oil Change,7834.02,Preventive maintenance,30046
+70601,2025-01-04,Routine Service,23782.84,Scheduled service,30335
+70602,2026-11-21,General Inspection,8068.79,Wear and tear inspection,30043
+70603,2025-10-01,Routine Service,3242.62,Wear and tear inspection,30178
+70604,2025-02-04,Tyre Replacement,6297.01,Scheduled service,30226
+70605,2024-03-17,Brake Inspection,4610.41,Part replacement,30175
+70606,2024-01-20,Routine Service,20908.12,Preventive maintenance,30235
+70607,2026-10-31,General Inspection,19217.33,Scheduled service,30145
+70608,2024-10-24,Brake Inspection,18647.92,Repair completed,30202
+70609,2026-05-06,Engine Repair,23954.06,Scheduled service,30026
+70610,2024-11-17,Brake Inspection,2228.25,Repair completed,30234
+70611,2024-08-05,Tyre Replacement,18738.83,Preventive maintenance,30082
+70612,2025-06-29,Routine Service,1912.2,Part replacement,30266
+70613,2025-01-24,Tyre Replacement,10727.18,Wear and tear inspection,30136
+70614,2025-07-03,General Inspection,9887.38,Part replacement,30338
+70615,2025-08-28,General Inspection,2168.11,Scheduled service,30007
+70616,2023-12-09,Tyre Replacement,9064.55,Preventive maintenance,30369
+70617,2025-02-07,Routine Service,1724.55,Scheduled service,30273
+70618,2025-08-06,Brake Inspection,2501.69,Wear and tear inspection,30232
+70619,2026-03-25,Routine Service,5409.8,Preventive maintenance,30055
+70620,2026-02-07,Brake Inspection,20967.42,Repair completed,30235
+70621,2025-05-19,General Inspection,10356.56,Part replacement,30148
+70622,2025-08-12,Engine Repair,21759.96,Scheduled service,30276
+70623,2025-06-05,Routine Service,959.8,Scheduled service,30347
+70624,2024-09-04,Oil Change,22525.87,Repair completed,30253
+70625,2024-07-09,General Inspection,11569.36,Preventive maintenance,30374
+70626,2025-08-19,Tyre Replacement,7666.11,Repair completed,30130
+70627,2026-09-20,Tyre Replacement,5735.83,Scheduled service,30303
+70628,2024-10-07,Engine Repair,10755.83,Part replacement,30093
+70629,2026-08-19,Brake Inspection,20101.43,Preventive maintenance,30001
+70630,2025-09-06,Brake Inspection,7981.87,Repair completed,30054
+70631,2024-10-02,General Inspection,4433.99,Repair completed,30339
+70632,2026-07-13,General Inspection,9530.96,Preventive maintenance,30393
+70633,2024-05-19,Oil Change,17962.1,Preventive maintenance,30335
+70634,2026-04-28,Engine Repair,4658.86,Part replacement,30354
+70635,2026-02-25,Tyre Replacement,16215.69,Scheduled service,30283
+70636,2026-01-08,Brake Inspection,16972.3,Scheduled service,30149
+70637,2024-08-12,Routine Service,15938.05,Scheduled service,30336
+70638,2025-03-05,Brake Inspection,16535.91,Repair completed,30085
+70639,2025-02-16,Brake Inspection,11268.46,Part replacement,30177
+70640,2023-12-03,General Inspection,21229.46,Scheduled service,30215
+70641,2026-11-23,Brake Inspection,6318.14,Preventive maintenance,30002
+70642,2026-10-14,Routine Service,20264.71,Part replacement,30308
+70643,2025-07-17,Tyre Replacement,1936.78,Wear and tear inspection,30247
+70644,2026-06-30,Engine Repair,13072.96,Scheduled service,30240
+70645,2024-07-10,Oil Change,17757.98,Scheduled service,30023
+70646,2025-06-12,Routine Service,21823.0,Part replacement,30292
+70647,2024-02-27,Routine Service,6861.9,Part replacement,30184
+70648,2026-06-17,Oil Change,7571.73,Repair completed,30131
+70649,2025-04-14,Tyre Replacement,19234.67,Wear and tear inspection,30004
+70650,2024-09-25,General Inspection,1428.28,Part replacement,30098
+70651,2024-08-28,Brake Inspection,21302.48,Wear and tear inspection,30278
+70652,2026-08-26,Tyre Replacement,12174.79,Preventive maintenance,30094
+70653,2026-08-08,Engine Repair,4252.24,Repair completed,30295
+70654,2025-03-24,Tyre Replacement,6666.93,Part replacement,30033
+70655,2024-05-24,Oil Change,1619.58,Preventive maintenance,30254
+70656,2026-11-19,Tyre Replacement,2210.57,Repair completed,30203
+70657,2025-10-19,Brake Inspection,14135.14,Preventive maintenance,30224
+70658,2026-10-30,Oil Change,17454.56,Preventive maintenance,30053
+70659,2026-03-16,Brake Inspection,13854.49,Part replacement,30330
+70660,2026-09-03,General Inspection,11602.93,Part replacement,30088
+70661,2026-09-27,Engine Repair,14929.25,Wear and tear inspection,30079
+70662,2026-06-18,Engine Repair,9883.74,Part replacement,30220
+70663,2026-04-23,General Inspection,23176.94,Wear and tear inspection,30111
+70664,2025-12-07,Tyre Replacement,21476.66,Wear and tear inspection,30097
+70665,2025-01-27,Engine Repair,20958.61,Part replacement,30255
+70666,2024-01-03,General Inspection,21350.53,Preventive maintenance,30312
+70667,2025-01-11,Oil Change,3721.26,Wear and tear inspection,30065
+70668,2025-02-22,Oil Change,8094.03,Repair completed,30374
+70669,2024-09-14,General Inspection,5321.33,Part replacement,30264
+70670,2026-03-27,Routine Service,24519.02,Scheduled service,30350
+70671,2026-10-19,General Inspection,8023.91,Part replacement,30189
+70672,2025-01-28,Engine Repair,23396.7,Wear and tear inspection,30023
+70673,2025-12-11,Brake Inspection,1819.97,Preventive maintenance,30099
+70674,2026-08-06,Tyre Replacement,19070.72,Preventive maintenance,30310
+70675,2024-06-19,Engine Repair,15435.67,Scheduled service,30123
+70676,2025-09-04,Routine Service,13536.96,Wear and tear inspection,30353
+70677,2024-05-01,Brake Inspection,7829.41,Scheduled service,30349
+70678,2025-04-16,General Inspection,14973.6,Repair completed,30169
+70679,2025-04-21,General Inspection,1965.09,Preventive maintenance,30015
+70680,2025-08-14,Routine Service,5865.54,Part replacement,30329
+70681,2026-08-09,Engine Repair,20117.27,Part replacement,30394
+70682,2024-12-25,Routine Service,11209.71,Repair completed,30153
+70683,2025-09-30,General Inspection,1506.99,Repair completed,30059
+70684,2024-07-27,Brake Inspection,18592.36,Preventive maintenance,30093
+70685,2024-08-21,Engine Repair,10448.94,Part replacement,30281
+70686,2025-11-26,General Inspection,12927.45,Wear and tear inspection,30157
+70687,2023-12-28,Brake Inspection,22572.04,Preventive maintenance,30128
+70688,2025-09-29,General Inspection,11740.96,Part replacement,30239
+70689,2024-02-09,Oil Change,10640.03,Preventive maintenance,30321
+70690,2024-01-06,Routine Service,23837.01,Part replacement,30058
+70691,2026-07-19,Engine Repair,9089.58,Part replacement,30247
+70692,2026-09-08,Tyre Replacement,1039.93,Repair completed,30355
+70693,2025-12-16,Tyre Replacement,11670.05,Scheduled service,30335
+70694,2026-08-19,Tyre Replacement,13413.46,Repair completed,30246
+70695,2024-12-25,Tyre Replacement,24037.6,Scheduled service,30077
+70696,2024-09-12,Engine Repair,3013.3,Wear and tear inspection,30080
+70697,2026-04-17,Brake Inspection,4160.27,Wear and tear inspection,30295
+70698,2024-05-10,Routine Service,9502.23,Wear and tear inspection,30069
+70699,2023-12-03,Routine Service,12429.01,Part replacement,30041
+70700,2026-11-08,Engine Repair,19015.29,Preventive maintenance,30359
+70701,2025-11-01,Oil Change,21252.07,Part replacement,30010
+70702,2023-11-25,Brake Inspection,17841.55,Repair completed,30327
+70703,2025-01-22,Engine Repair,24545.75,Part replacement,30111
+70704,2025-03-31,Engine Repair,3469.51,Preventive maintenance,30313
+70705,2024-04-19,Oil Change,18441.58,Preventive maintenance,30065
+70706,2025-07-06,General Inspection,19281.54,Preventive maintenance,30186
+70707,2024-03-29,Routine Service,1626.58,Scheduled service,30045
+70708,2026-09-27,Tyre Replacement,15224.38,Preventive maintenance,30170
+70709,2025-12-23,Oil Change,3181.06,Repair completed,30214
+70710,2026-03-08,Tyre Replacement,3758.02,Repair completed,30062
+70711,2026-11-15,General Inspection,11511.24,Repair completed,30325
+70712,2026-07-17,Oil Change,21281.11,Wear and tear inspection,30321
+70713,2025-03-07,General Inspection,1940.54,Preventive maintenance,30203
+70714,2026-08-02,Tyre Replacement,772.31,Part replacement,30025
+70715,2025-02-10,Routine Service,19904.52,Scheduled service,30118
+70716,2024-11-02,General Inspection,20853.45,Preventive maintenance,30309
+70717,2024-04-05,Routine Service,15439.14,Wear and tear inspection,30054
+70718,2024-11-19,Routine Service,18744.52,Preventive maintenance,30043
+70719,2024-12-17,General Inspection,10786.99,Repair completed,30077
+70720,2024-06-07,Brake Inspection,23195.07,Part replacement,30336
+70721,2024-08-17,General Inspection,16037.74,Wear and tear inspection,30274
+70722,2024-04-30,Engine Repair,2923.68,Repair completed,30037
+70723,2024-04-02,Engine Repair,20615.93,Preventive maintenance,30138
+70724,2025-10-27,Routine Service,18676.59,Scheduled service,30034
+70725,2024-07-16,General Inspection,14220.16,Preventive maintenance,30359
+70726,2025-08-29,Engine Repair,8327.24,Repair completed,30238
+70727,2026-06-09,Engine Repair,16472.2,Preventive maintenance,30288
+70728,2025-10-02,Tyre Replacement,8485.43,Scheduled service,30339
+70729,2024-07-28,Engine Repair,9199.65,Repair completed,30101
+70730,2026-05-15,Tyre Replacement,2032.84,Part replacement,30096
+70731,2025-03-08,Brake Inspection,7588.84,Scheduled service,30197
+70732,2026-05-16,General Inspection,24380.7,Preventive maintenance,30388
+70733,2023-12-10,Oil Change,5610.01,Wear and tear inspection,30400
+70734,2024-10-07,Oil Change,9657.08,Preventive maintenance,30396
+70735,2025-01-10,Oil Change,20568.17,Preventive maintenance,30196
+70736,2023-12-25,Brake Inspection,3169.81,Preventive maintenance,30191
+70737,2026-07-09,Brake Inspection,14611.3,Preventive maintenance,30295
+70738,2025-12-27,Brake Inspection,7636.21,Repair completed,30343
+70739,2026-09-30,Engine Repair,18721.03,Repair completed,30347
+70740,2026-06-28,General Inspection,7330.78,Wear and tear inspection,30078
+70741,2024-06-27,Tyre Replacement,6025.65,Repair completed,30215
+70742,2025-12-29,Oil Change,17291.03,Wear and tear inspection,30237
+70743,2024-08-04,Routine Service,2737.59,Scheduled service,30047
+70744,2025-09-28,General Inspection,24016.68,Repair completed,30025
+70745,2026-10-01,Oil Change,1223.49,Part replacement,30326
+70746,2024-03-15,Oil Change,2900.32,Part replacement,30041
+70747,2025-05-31,Tyre Replacement,13619.82,Part replacement,30321
+70748,2024-12-03,General Inspection,1594.95,Repair completed,30387
+70749,2026-11-23,Oil Change,23235.38,Repair completed,30125
+70750,2025-01-17,Routine Service,24769.64,Scheduled service,30374
+70751,2026-05-07,Engine Repair,11987.79,Wear and tear inspection,30014
+70752,2026-02-08,Routine Service,21501.1,Scheduled service,30100
+70753,2026-10-04,Brake Inspection,24641.22,Wear and tear inspection,30312
+70754,2024-04-30,Oil Change,18147.19,Scheduled service,30021
+70755,2024-04-22,Brake Inspection,10923.07,Preventive maintenance,30324
+70756,2025-12-13,Engine Repair,16018.97,Wear and tear inspection,30094
+70757,2026-06-13,Routine Service,3091.77,Scheduled service,30306
+70758,2024-04-05,Oil Change,22324.32,Part replacement,30147
+70759,2024-04-23,Engine Repair,5925.19,Scheduled service,30200
+70760,2026-04-10,Tyre Replacement,16336.8,Wear and tear inspection,30090
+70761,2025-12-01,Tyre Replacement,16588.51,Part replacement,30338
+70762,2024-05-15,Routine Service,2100.48,Repair completed,30295
+70763,2025-09-22,Oil Change,3231.2,Part replacement,30349
+70764,2025-05-16,Engine Repair,8832.83,Wear and tear inspection,30017
+70765,2024-09-10,Routine Service,13129.62,Repair completed,30304
+70766,2024-09-01,Engine Repair,16590.42,Preventive maintenance,30131
+70767,2025-02-09,General Inspection,19106.12,Preventive maintenance,30074
+70768,2024-05-13,Engine Repair,10864.02,Preventive maintenance,30289
+70769,2024-03-16,Engine Repair,22249.71,Repair completed,30326
+70770,2024-10-06,Engine Repair,6268.25,Preventive maintenance,30330
+70771,2024-02-21,Oil Change,21696.73,Repair completed,30029
+70772,2024-11-29,Routine Service,6586.49,Preventive maintenance,30190
+70773,2026-02-04,Brake Inspection,15234.78,Preventive maintenance,30094
+70774,2024-11-06,Oil Change,19634.26,Preventive maintenance,30154
+70775,2026-11-10,Brake Inspection,1111.14,Wear and tear inspection,30073
+70776,2025-09-10,Brake Inspection,5519.32,Part replacement,30189
+70777,2025-12-25,Tyre Replacement,18514.89,Wear and tear inspection,30398
+70778,2024-03-11,General Inspection,18457.49,Part replacement,30382
+70779,2025-10-22,Routine Service,5928.34,Repair completed,30121
+70780,2024-06-19,Engine Repair,19185.05,Preventive maintenance,30308
+70781,2024-08-14,Routine Service,16165.93,Wear and tear inspection,30053
+70782,2026-11-12,General Inspection,8560.66,Wear and tear inspection,30398
+70783,2024-04-29,Oil Change,10397.71,Repair completed,30173
+70784,2025-10-06,Brake Inspection,18415.91,Repair completed,30038
+70785,2026-02-11,General Inspection,18064.02,Scheduled service,30263
+70786,2025-11-01,Tyre Replacement,1788.44,Repair completed,30090
+70787,2025-08-13,Brake Inspection,18169.23,Repair completed,30254
+70788,2024-08-02,General Inspection,13660.12,Wear and tear inspection,30399
+70789,2026-02-19,Tyre Replacement,23315.34,Repair completed,30249
+70790,2024-11-03,Engine Repair,20139.37,Repair completed,30361
+70791,2025-09-25,General Inspection,12804.45,Preventive maintenance,30247
+70792,2025-04-01,Engine Repair,19542.52,Preventive maintenance,30127
+70793,2024-09-01,Engine Repair,1299.79,Preventive maintenance,30116
+70794,2026-05-26,Tyre Replacement,8585.44,Scheduled service,30146
+70795,2025-04-09,Tyre Replacement,23051.36,Preventive maintenance,30007
+70796,2025-01-19,General Inspection,15572.69,Scheduled service,30268
+70797,2024-05-28,Tyre Replacement,5109.59,Wear and tear inspection,30342
+70798,2026-01-27,Tyre Replacement,17412.68,Wear and tear inspection,30234
+70799,2025-04-12,General Inspection,19844.36,Wear and tear inspection,30104
+70800,2024-08-18,Oil Change,22761.94,Scheduled service,30248
+70801,2025-05-16,Oil Change,23340.4,Repair completed,30262
+70802,2026-02-25,Oil Change,20636.02,Preventive maintenance,30292
+70803,2025-02-20,Engine Repair,14718.2,Scheduled service,30148
+70804,2026-02-11,Tyre Replacement,7213.92,Part replacement,30007
+70805,2025-06-30,Tyre Replacement,4419.57,Scheduled service,30168
+70806,2024-01-03,Tyre Replacement,2653.1,Part replacement,30158
+70807,2024-01-06,Engine Repair,22238.76,Repair completed,30061
+70808,2026-04-02,Engine Repair,4769.81,Wear and tear inspection,30349
+70809,2026-09-26,Tyre Replacement,1868.87,Scheduled service,30224
+70810,2026-05-29,General Inspection,12334.72,Preventive maintenance,30177
+70811,2025-07-01,Brake Inspection,21824.88,Part replacement,30320
+70812,2025-10-07,Tyre Replacement,10100.31,Repair completed,30393
+70813,2024-10-26,Oil Change,21999.38,Wear and tear inspection,30031
+70814,2025-05-17,Brake Inspection,15895.76,Preventive maintenance,30317
+70815,2025-08-30,Oil Change,24517.44,Scheduled service,30047
+70816,2026-08-19,Tyre Replacement,23411.92,Wear and tear inspection,30227
+70817,2024-07-28,General Inspection,17456.57,Wear and tear inspection,30124
+70818,2024-03-05,Routine Service,16286.29,Scheduled service,30193
+70819,2025-05-29,General Inspection,19295.08,Preventive maintenance,30200
+70820,2026-01-02,General Inspection,7641.86,Preventive maintenance,30032
+70821,2024-06-17,Engine Repair,11685.43,Repair completed,30400
+70822,2026-10-18,Oil Change,7444.23,Scheduled service,30282
+70823,2026-08-03,Brake Inspection,7982.78,Part replacement,30001
+70824,2026-01-28,Engine Repair,10284.23,Part replacement,30209
+70825,2024-02-17,Brake Inspection,8115.8,Wear and tear inspection,30137
+70826,2024-03-16,General Inspection,24735.43,Repair completed,30201
+70827,2024-04-03,Oil Change,15706.66,Wear and tear inspection,30136
+70828,2026-04-30,General Inspection,18639.93,Wear and tear inspection,30271
+70829,2024-01-29,General Inspection,2127.11,Preventive maintenance,30134
+70830,2025-08-31,General Inspection,7069.51,Preventive maintenance,30003
+70831,2023-12-17,General Inspection,4625.88,Scheduled service,30279
+70832,2024-01-13,Tyre Replacement,5727.47,Wear and tear inspection,30203
+70833,2026-07-31,Engine Repair,1263.54,Scheduled service,30099
+70834,2025-08-09,General Inspection,13403.24,Wear and tear inspection,30164
+70835,2024-01-25,Routine Service,15389.45,Wear and tear inspection,30069
+70836,2025-03-19,Engine Repair,5695.99,Repair completed,30371
+70837,2024-10-11,General Inspection,10534.42,Part replacement,30327
+70838,2024-07-29,General Inspection,17999.87,Repair completed,30064
+70839,2025-05-03,General Inspection,20642.93,Preventive maintenance,30295
+70840,2025-12-13,Engine Repair,24061.78,Wear and tear inspection,30255
+70841,2026-10-25,Brake Inspection,4100.7,Preventive maintenance,30065
+70842,2026-03-21,Tyre Replacement,4131.59,Wear and tear inspection,30225
+70843,2024-02-26,Routine Service,19639.65,Preventive maintenance,30170
+70844,2025-10-30,Tyre Replacement,21523.22,Preventive maintenance,30158
+70845,2024-08-31,Routine Service,23232.04,Wear and tear inspection,30323
+70846,2026-06-21,Engine Repair,7106.95,Wear and tear inspection,30089
+70847,2026-09-27,Brake Inspection,19317.91,Wear and tear inspection,30317
+70848,2024-08-10,Routine Service,2075.21,Wear and tear inspection,30267
+70849,2025-09-13,Engine Repair,21881.96,Repair completed,30013
+70850,2026-02-10,General Inspection,11395.26,Part replacement,30153
+70851,2025-02-26,Brake Inspection,9938.72,Preventive maintenance,30350
+70852,2024-05-27,General Inspection,23176.17,Scheduled service,30352
+70853,2025-04-05,Brake Inspection,11137.7,Scheduled service,30027
+70854,2025-02-07,Routine Service,22311.31,Scheduled service,30220
+70855,2023-12-12,Engine Repair,2993.53,Scheduled service,30047
+70856,2025-03-31,Tyre Replacement,14748.08,Repair completed,30354
+70857,2025-05-15,Routine Service,19565.31,Part replacement,30383
+70858,2025-06-18,General Inspection,24118.17,Preventive maintenance,30157
+70859,2025-05-31,General Inspection,6227.53,Preventive maintenance,30332
+70860,2026-03-29,Engine Repair,6848.58,Wear and tear inspection,30301
+70861,2026-10-08,Brake Inspection,10598.82,Part replacement,30163
+70862,2026-05-29,Tyre Replacement,4959.71,Wear and tear inspection,30388
+70863,2025-08-04,Brake Inspection,14131.52,Preventive maintenance,30093
+70864,2024-02-20,General Inspection,3195.97,Wear and tear inspection,30391
+70865,2025-09-27,Oil Change,2261.98,Preventive maintenance,30375
+70866,2026-06-20,Oil Change,22090.83,Wear and tear inspection,30235
+70867,2025-08-02,Engine Repair,7503.94,Preventive maintenance,30236
+70868,2026-03-05,Brake Inspection,16555.91,Part replacement,30164
+70869,2025-05-15,Routine Service,6127.95,Preventive maintenance,30370
+70870,2026-03-31,Routine Service,10740.14,Part replacement,30152
+70871,2026-09-10,Engine Repair,12091.88,Scheduled service,30178
+70872,2025-10-02,Tyre Replacement,18162.62,Preventive maintenance,30154
+70873,2025-06-10,Oil Change,17073.49,Preventive maintenance,30015
+70874,2026-04-11,Routine Service,7579.58,Scheduled service,30126
+70875,2025-03-08,Routine Service,21158.46,Wear and tear inspection,30361
+70876,2025-02-23,Routine Service,23163.89,Scheduled service,30059
+70877,2025-08-25,General Inspection,13798.51,Scheduled service,30291
+70878,2026-06-07,Engine Repair,20221.4,Scheduled service,30254
+70879,2024-04-24,Tyre Replacement,15149.19,Wear and tear inspection,30372
+70880,2023-12-06,Brake Inspection,23403.23,Wear and tear inspection,30273
+70881,2025-02-17,Tyre Replacement,22993.71,Repair completed,30036
+70882,2024-09-17,Engine Repair,21850.73,Scheduled service,30180
+70883,2024-04-17,Routine Service,15806.25,Scheduled service,30253
+70884,2026-06-15,General Inspection,12350.81,Preventive maintenance,30063
+70885,2026-08-25,General Inspection,21119.01,Wear and tear inspection,30383
+70886,2026-05-29,Brake Inspection,24433.79,Wear and tear inspection,30076
+70887,2024-07-12,Brake Inspection,7691.51,Scheduled service,30333
+70888,2025-12-27,Tyre Replacement,16184.9,Scheduled service,30019
+70889,2025-04-25,Routine Service,16772.37,Preventive maintenance,30147
+70890,2025-09-09,Brake Inspection,5104.11,Wear and tear inspection,30137
+70891,2025-04-29,Tyre Replacement,9232.88,Preventive maintenance,30175
+70892,2025-05-06,Engine Repair,10818.76,Wear and tear inspection,30037
+70893,2024-03-15,Engine Repair,4663.77,Preventive maintenance,30128
+70894,2025-12-23,Routine Service,20034.41,Part replacement,30171
+70895,2024-02-10,Engine Repair,24716.09,Part replacement,30124
+70896,2026-06-01,Tyre Replacement,17509.59,Part replacement,30016
+70897,2024-11-24,General Inspection,22719.47,Repair completed,30091
+70898,2024-02-22,General Inspection,2843.3,Preventive maintenance,30285
+70899,2023-12-15,Brake Inspection,14669.81,Preventive maintenance,30079
+70900,2025-11-14,Tyre Replacement,2549.1,Preventive maintenance,30106
+70901,2025-12-21,Engine Repair,21924.49,Wear and tear inspection,30302
+70902,2025-04-17,Oil Change,7343.97,Wear and tear inspection,30358
+70903,2025-08-24,Oil Change,22309.98,Scheduled service,30034
+70904,2025-12-06,Oil Change,16048.98,Preventive maintenance,30260
+70905,2024-09-26,Engine Repair,9856.48,Preventive maintenance,30295
+70906,2024-01-14,General Inspection,13239.07,Wear and tear inspection,30216
+70907,2026-08-13,Routine Service,23457.92,Scheduled service,30280
+70908,2025-10-09,Tyre Replacement,4297.25,Repair completed,30334
+70909,2025-09-29,Routine Service,11925.14,Scheduled service,30013
+70910,2026-01-07,Tyre Replacement,23376.28,Scheduled service,30314
+70911,2026-07-25,Routine Service,17350.14,Repair completed,30393
+70912,2025-10-14,Engine Repair,3278.72,Scheduled service,30230
+70913,2025-04-18,Engine Repair,24890.9,Scheduled service,30132
+70914,2026-01-05,Tyre Replacement,16519.11,Repair completed,30393
+70915,2026-08-13,Tyre Replacement,20611.83,Part replacement,30094
+70916,2026-01-01,Oil Change,11526.04,Preventive maintenance,30140
+70917,2025-09-09,Engine Repair,19855.15,Part replacement,30206
+70918,2026-03-24,Oil Change,13142.62,Wear and tear inspection,30180
+70919,2026-01-31,General Inspection,7741.17,Preventive maintenance,30218
+70920,2024-09-10,General Inspection,12006.34,Repair completed,30330
+70921,2024-03-27,Oil Change,16956.61,Part replacement,30186
+70922,2025-08-21,Oil Change,19012.11,Repair completed,30122
+70923,2026-10-05,Brake Inspection,14708.64,Wear and tear inspection,30062
+70924,2024-09-13,Oil Change,8753.37,Repair completed,30203
+70925,2023-12-12,Brake Inspection,2725.61,Scheduled service,30303
+70926,2026-11-19,Oil Change,23950.2,Part replacement,30058
+70927,2024-05-14,Brake Inspection,23252.1,Repair completed,30144
+70928,2024-08-01,General Inspection,10803.7,Part replacement,30143
+70929,2024-02-23,Brake Inspection,12460.78,Preventive maintenance,30012
+70930,2025-08-26,Brake Inspection,3770.69,Preventive maintenance,30321
+70931,2026-10-31,Tyre Replacement,6746.0,Wear and tear inspection,30279
+70932,2024-09-22,Engine Repair,1262.68,Scheduled service,30245
+70933,2025-06-28,Engine Repair,14224.82,Part replacement,30292
+70934,2024-11-10,Brake Inspection,19294.6,Repair completed,30060
+70935,2024-12-27,Routine Service,24784.23,Repair completed,30231
+70936,2025-10-27,Oil Change,24634.12,Part replacement,30015
+70937,2023-12-01,Engine Repair,22700.93,Scheduled service,30396
+70938,2023-12-04,Routine Service,18615.77,Part replacement,30077
+70939,2024-07-23,Brake Inspection,6528.69,Part replacement,30062
+70940,2026-04-12,Engine Repair,3431.74,Scheduled service,30069
+70941,2025-12-04,Tyre Replacement,17350.23,Repair completed,30245
+70942,2024-12-03,Tyre Replacement,13538.08,Preventive maintenance,30275
+70943,2024-02-18,Oil Change,8356.83,Part replacement,30211
+70944,2025-11-03,General Inspection,2430.81,Preventive maintenance,30076
+70945,2025-02-02,Engine Repair,20913.4,Repair completed,30005
+70946,2023-12-01,Oil Change,24691.01,Repair completed,30322
+70947,2026-06-15,Brake Inspection,2192.75,Repair completed,30104
+70948,2026-08-31,Routine Service,13478.07,Repair completed,30350
+70949,2024-12-20,Brake Inspection,23668.35,Repair completed,30319
+70950,2026-11-02,General Inspection,15600.47,Preventive maintenance,30202
+70951,2026-08-02,Oil Change,14973.18,Part replacement,30186
+70952,2026-06-05,Routine Service,12589.46,Wear and tear inspection,30353
+70953,2024-08-25,Tyre Replacement,6989.14,Scheduled service,30060
+70954,2026-03-27,Engine Repair,9312.18,Part replacement,30078
+70955,2025-02-02,Engine Repair,16183.51,Scheduled service,30230
+70956,2025-03-21,Routine Service,4911.55,Scheduled service,30225
+70957,2024-12-15,Oil Change,11822.85,Part replacement,30007
+70958,2026-11-17,Routine Service,21774.8,Preventive maintenance,30057
+70959,2026-08-10,General Inspection,1385.15,Repair completed,30024
+70960,2026-04-09,General Inspection,16381.46,Part replacement,30023
+70961,2024-12-07,Routine Service,17095.25,Preventive maintenance,30039
+70962,2024-09-18,Routine Service,13015.07,Part replacement,30225
+70963,2025-10-15,Tyre Replacement,15559.83,Repair completed,30167
+70964,2024-02-03,Brake Inspection,9336.21,Repair completed,30325
+70965,2025-01-11,General Inspection,4415.31,Wear and tear inspection,30059
+70966,2026-09-17,Oil Change,21058.16,Wear and tear inspection,30115
+70967,2025-05-15,Oil Change,15234.74,Scheduled service,30280
+70968,2025-04-07,Oil Change,15641.4,Part replacement,30373
+70969,2025-03-16,Brake Inspection,12651.79,Scheduled service,30225
+70970,2025-08-09,Brake Inspection,20669.68,Part replacement,30193
+70971,2026-09-30,Tyre Replacement,18707.69,Repair completed,30356
+70972,2025-04-06,Routine Service,8328.71,Wear and tear inspection,30116
+70973,2025-03-25,Brake Inspection,14848.95,Part replacement,30250
+70974,2026-06-08,General Inspection,10925.67,Preventive maintenance,30361
+70975,2025-07-25,Brake Inspection,8914.23,Repair completed,30258
+70976,2025-04-06,General Inspection,7476.95,Wear and tear inspection,30384
+70977,2026-05-16,Brake Inspection,24073.91,Scheduled service,30098
+70978,2025-05-21,Brake Inspection,16061.09,Part replacement,30247
+70979,2024-02-20,General Inspection,15676.28,Scheduled service,30133
+70980,2025-07-03,Oil Change,8351.65,Part replacement,30273
+70981,2026-10-28,Routine Service,1103.54,Preventive maintenance,30114
+70982,2024-03-07,General Inspection,2223.6,Wear and tear inspection,30132
+70983,2026-03-10,Brake Inspection,6520.76,Preventive maintenance,30261
+70984,2025-08-09,Oil Change,11060.19,Repair completed,30144
+70985,2026-06-06,General Inspection,24798.52,Scheduled service,30018
+70986,2025-06-12,Brake Inspection,24748.26,Repair completed,30322
+70987,2025-09-28,Brake Inspection,24615.29,Repair completed,30203
+70988,2024-12-28,Engine Repair,683.31,Repair completed,30310
+70989,2026-05-30,Tyre Replacement,20274.19,Preventive maintenance,30048
+70990,2024-12-11,Brake Inspection,7137.52,Repair completed,30346
+70991,2025-05-15,Oil Change,9019.03,Preventive maintenance,30167
+70992,2025-08-11,Brake Inspection,24392.26,Wear and tear inspection,30044
+70993,2025-12-09,Engine Repair,20888.66,Preventive maintenance,30049
+70994,2024-10-29,Routine Service,997.26,Scheduled service,30004
+70995,2024-06-23,Tyre Replacement,19482.65,Wear and tear inspection,30087
+70996,2025-02-17,General Inspection,1559.32,Part replacement,30154
+70997,2024-09-21,Engine Repair,2251.41,Repair completed,30340
+70998,2024-09-07,General Inspection,10881.1,Preventive maintenance,30303
+70999,2024-03-18,Brake Inspection,7279.06,Preventive maintenance,30223
+71000,2025-08-29,General Inspection,10682.59,Scheduled service,30006
+71001,2024-11-15,Tyre Replacement,6298.72,Preventive maintenance,30176
+71002,2026-01-03,Engine Repair,21042.75,Preventive maintenance,30140
+71003,2025-08-15,Brake Inspection,3507.81,Preventive maintenance,30278
+71004,2026-06-22,Oil Change,2267.28,Wear and tear inspection,30245
+71005,2025-09-29,General Inspection,18818.44,Wear and tear inspection,30006
+71006,2024-06-10,Brake Inspection,18504.73,Preventive maintenance,30096
+71007,2024-08-01,Tyre Replacement,22199.48,Part replacement,30367
+71008,2024-09-04,Oil Change,5265.33,Wear and tear inspection,30091
+71009,2025-03-18,Oil Change,3889.63,Part replacement,30184
+71010,2024-04-26,Brake Inspection,12281.53,Scheduled service,30151
+71011,2025-12-05,Routine Service,19490.9,Part replacement,30304
+71012,2026-06-07,Routine Service,10303.14,Wear and tear inspection,30315
+71013,2024-01-28,Tyre Replacement,22030.5,Wear and tear inspection,30058
+71014,2026-04-25,Oil Change,14501.4,Wear and tear inspection,30112
+71015,2026-08-05,Brake Inspection,2492.15,Scheduled service,30131
+71016,2024-10-06,Oil Change,16493.16,Repair completed,30113
+71017,2026-07-25,Brake Inspection,3747.19,Repair completed,30309
+71018,2024-09-04,Oil Change,24635.36,Preventive maintenance,30107
+71019,2026-05-13,Engine Repair,20887.71,Wear and tear inspection,30363
+71020,2024-03-14,Brake Inspection,9726.71,Preventive maintenance,30237
+71021,2025-03-27,Oil Change,959.47,Repair completed,30345
+71022,2024-11-03,Brake Inspection,2874.47,Wear and tear inspection,30292
+71023,2023-12-01,Oil Change,22461.06,Part replacement,30062
+71024,2024-03-04,Engine Repair,3663.68,Preventive maintenance,30113
+71025,2025-11-11,General Inspection,24747.38,Repair completed,30257
+71026,2025-01-19,Oil Change,21352.22,Scheduled service,30187
+71027,2024-06-28,Oil Change,3606.23,Preventive maintenance,30228
+71028,2024-01-23,Oil Change,10463.85,Preventive maintenance,30282
+71029,2026-07-02,General Inspection,3077.79,Preventive maintenance,30200
+71030,2026-10-04,Brake Inspection,19242.17,Repair completed,30017
+71031,2024-06-08,Engine Repair,3479.76,Preventive maintenance,30187
+71032,2026-10-02,Routine Service,9440.53,Repair completed,30106
+71033,2025-08-22,Brake Inspection,850.0,Part replacement,30003
+71034,2025-04-05,General Inspection,12166.97,Preventive maintenance,30152
+71035,2024-05-17,Tyre Replacement,7345.38,Part replacement,30372
+71036,2026-04-08,Oil Change,23562.91,Part replacement,30007
+71037,2025-03-24,Oil Change,10298.65,Wear and tear inspection,30393
+71038,2024-05-20,Oil Change,4394.04,Scheduled service,30146
+71039,2024-01-03,Oil Change,19365.35,Preventive maintenance,30286
+71040,2025-05-21,Tyre Replacement,20707.9,Preventive maintenance,30179
+71041,2025-04-16,Engine Repair,2631.06,Scheduled service,30299
+71042,2025-07-17,Tyre Replacement,16602.28,Repair completed,30181
+71043,2024-08-02,Tyre Replacement,7083.57,Repair completed,30337
+71044,2026-05-01,Engine Repair,21993.98,Wear and tear inspection,30386
+71045,2024-06-15,General Inspection,12420.41,Part replacement,30293
+71046,2024-12-28,Engine Repair,1962.37,Wear and tear inspection,30388
+71047,2025-03-29,General Inspection,4759.83,Preventive maintenance,30360
+71048,2026-03-22,Tyre Replacement,1807.96,Wear and tear inspection,30167
+71049,2026-07-17,General Inspection,5136.09,Preventive maintenance,30347
+71050,2025-11-03,Tyre Replacement,9532.7,Repair completed,30012
+71051,2024-11-22,Tyre Replacement,13263.14,Wear and tear inspection,30091
+71052,2026-06-22,General Inspection,14213.8,Repair completed,30347
+71053,2025-07-31,General Inspection,10292.13,Part replacement,30021
+71054,2024-04-23,Oil Change,13108.22,Preventive maintenance,30142
+71055,2024-04-27,Engine Repair,20286.47,Repair completed,30217
+71056,2024-09-16,Engine Repair,9672.63,Preventive maintenance,30290
+71057,2024-01-22,Routine Service,16122.7,Part replacement,30285
+71058,2026-06-01,General Inspection,10769.28,Repair completed,30248
+71059,2025-10-03,Routine Service,4295.07,Repair completed,30397
+71060,2024-01-02,Brake Inspection,3547.12,Wear and tear inspection,30352
+71061,2026-04-25,Routine Service,23390.66,Part replacement,30242
+71062,2025-10-31,Routine Service,15604.15,Wear and tear inspection,30350
+71063,2026-06-20,Engine Repair,14716.72,Wear and tear inspection,30038
+71064,2026-04-12,Tyre Replacement,3652.28,Part replacement,30185
+71065,2026-04-28,General Inspection,6869.66,Repair completed,30159
+71066,2025-03-23,Engine Repair,13338.21,Preventive maintenance,30398
+71067,2025-06-11,Engine Repair,9798.01,Preventive maintenance,30197
+71068,2024-01-27,Brake Inspection,15880.97,Preventive maintenance,30193
+71069,2026-07-28,General Inspection,21743.35,Wear and tear inspection,30345
+71070,2024-12-19,Routine Service,8787.33,Preventive maintenance,30058
+71071,2025-03-29,General Inspection,21694.76,Part replacement,30040
+71072,2026-06-28,General Inspection,701.25,Repair completed,30025
+71073,2024-05-07,General Inspection,23221.5,Preventive maintenance,30393
+71074,2026-11-15,Brake Inspection,18432.84,Part replacement,30166
+71075,2025-12-16,Tyre Replacement,16117.8,Preventive maintenance,30002
+71076,2024-05-17,Engine Repair,11944.02,Wear and tear inspection,30092
+71077,2025-11-16,General Inspection,5092.95,Repair completed,30313
+71078,2024-07-07,Tyre Replacement,23028.89,Repair completed,30137
+71079,2024-11-03,Oil Change,10315.82,Repair completed,30002
+71080,2026-02-18,Tyre Replacement,13441.71,Scheduled service,30239
+71081,2025-08-02,Routine Service,24222.45,Repair completed,30119
+71082,2025-10-04,Oil Change,9718.65,Wear and tear inspection,30379
+71083,2024-02-26,Engine Repair,15120.61,Scheduled service,30331
+71084,2026-09-16,Brake Inspection,15446.16,Preventive maintenance,30276
+71085,2025-03-15,Oil Change,8750.06,Preventive maintenance,30021
+71086,2024-08-15,General Inspection,4468.31,Wear and tear inspection,30046
+71087,2026-06-11,Routine Service,23182.25,Scheduled service,30203
+71088,2024-10-07,Tyre Replacement,7634.25,Part replacement,30293
+71089,2023-11-29,Brake Inspection,1920.07,Wear and tear inspection,30214
+71090,2024-10-01,Brake Inspection,13208.99,Repair completed,30348
+71091,2025-09-14,Tyre Replacement,7088.61,Part replacement,30306
+71092,2025-03-04,Tyre Replacement,20864.95,Repair completed,30134
+71093,2026-03-27,General Inspection,4366.54,Wear and tear inspection,30093
+71094,2026-10-05,Tyre Replacement,16054.57,Wear and tear inspection,30191
+71095,2024-11-18,Tyre Replacement,20560.92,Repair completed,30209
+71096,2024-03-20,General Inspection,6221.97,Preventive maintenance,30318
+71097,2024-08-03,General Inspection,14585.23,Part replacement,30129
+71098,2026-01-02,Engine Repair,16100.23,Part replacement,30242
+71099,2026-09-01,Tyre Replacement,5397.83,Part replacement,30176
+71100,2024-09-22,Oil Change,8605.07,Part replacement,30304
+71101,2024-03-01,Engine Repair,4718.04,Scheduled service,30155
+71102,2025-12-24,Brake Inspection,23985.77,Scheduled service,30305
+71103,2025-12-31,Routine Service,9709.22,Wear and tear inspection,30229
+71104,2025-07-29,General Inspection,866.76,Preventive maintenance,30227
+71105,2025-03-25,Brake Inspection,779.77,Wear and tear inspection,30011
+71106,2025-06-26,Engine Repair,23437.1,Scheduled service,30381
+71107,2024-02-23,Engine Repair,14546.81,Part replacement,30161
+71108,2026-03-09,General Inspection,9771.79,Scheduled service,30388
+71109,2024-02-11,Brake Inspection,16353.04,Scheduled service,30315
+71110,2025-02-20,Routine Service,4640.21,Wear and tear inspection,30185
+71111,2025-04-25,Routine Service,22350.12,Preventive maintenance,30020
+71112,2026-09-16,Tyre Replacement,5990.99,Part replacement,30371
+71113,2024-04-07,Engine Repair,5742.47,Repair completed,30278
+71114,2026-09-05,Brake Inspection,16141.83,Scheduled service,30267
+71115,2024-11-02,Tyre Replacement,19545.24,Repair completed,30354
+71116,2025-08-11,Brake Inspection,9894.04,Preventive maintenance,30036
+71117,2026-03-22,Engine Repair,8926.16,Repair completed,30355
+71118,2026-11-24,Oil Change,15407.45,Repair completed,30333
+71119,2024-03-13,General Inspection,8329.29,Repair completed,30197
+71120,2025-07-23,Engine Repair,9921.88,Part replacement,30016
+71121,2025-09-12,Engine Repair,15075.93,Wear and tear inspection,30095
+71122,2025-09-01,Oil Change,8086.26,Repair completed,30134
+71123,2025-01-07,Brake Inspection,5191.38,Part replacement,30283
+71124,2026-06-26,Oil Change,19462.45,Repair completed,30177
+71125,2025-02-21,Routine Service,8684.45,Part replacement,30103
+71126,2024-02-17,Routine Service,23662.01,Scheduled service,30368
+71127,2026-07-12,General Inspection,16878.37,Scheduled service,30188
+71128,2025-08-23,Oil Change,20105.58,Scheduled service,30395
+71129,2025-08-03,Oil Change,10712.86,Scheduled service,30349
+71130,2024-06-16,Oil Change,8101.65,Scheduled service,30365
+71131,2025-12-30,General Inspection,8396.63,Wear and tear inspection,30255
+71132,2023-12-29,General Inspection,24827.31,Part replacement,30259
+71133,2025-04-20,Engine Repair,6346.37,Wear and tear inspection,30155
+71134,2024-06-27,General Inspection,15128.86,Preventive maintenance,30182
+71135,2025-04-23,Tyre Replacement,8399.95,Wear and tear inspection,30226
+71136,2025-08-31,Brake Inspection,1216.61,Scheduled service,30055
+71137,2023-11-30,Engine Repair,19276.6,Wear and tear inspection,30064
+71138,2025-06-03,Brake Inspection,5169.35,Preventive maintenance,30264
+71139,2025-11-25,Engine Repair,17275.07,Scheduled service,30051
+71140,2024-05-01,Engine Repair,22035.87,Preventive maintenance,30116
+71141,2024-09-11,Brake Inspection,15892.62,Wear and tear inspection,30054
+71142,2024-04-04,General Inspection,10195.92,Wear and tear inspection,30261
+71143,2025-06-03,Brake Inspection,5107.87,Wear and tear inspection,30192
+71144,2024-11-27,General Inspection,8050.3,Scheduled service,30224
+71145,2025-09-05,General Inspection,17246.7,Part replacement,30306
+71146,2026-07-07,General Inspection,21385.53,Part replacement,30128
+71147,2025-01-26,Tyre Replacement,21813.08,Wear and tear inspection,30102
+71148,2025-07-21,Brake Inspection,19343.76,Part replacement,30089
+71149,2026-03-15,Engine Repair,19491.19,Wear and tear inspection,30376
+71150,2026-11-04,Oil Change,7182.65,Wear and tear inspection,30014
+71151,2026-03-06,Oil Change,12971.95,Repair completed,30369
+71152,2024-06-02,Tyre Replacement,1480.19,Scheduled service,30066
+71153,2025-03-12,Brake Inspection,4340.95,Wear and tear inspection,30245
+71154,2024-11-15,Engine Repair,6413.44,Scheduled service,30153
+71155,2024-09-08,Brake Inspection,10129.4,Preventive maintenance,30322
+71156,2026-08-28,Oil Change,5854.26,Scheduled service,30065
+71157,2024-05-25,Routine Service,2531.74,Scheduled service,30192
+71158,2026-04-26,General Inspection,24659.62,Part replacement,30251
+71159,2026-11-18,Engine Repair,9445.29,Repair completed,30208
+71160,2024-12-08,Brake Inspection,2821.09,Part replacement,30376
+71161,2024-02-18,Brake Inspection,18494.55,Repair completed,30191
+71162,2025-09-15,Brake Inspection,6930.54,Preventive maintenance,30190
+71163,2026-07-30,General Inspection,15663.48,Repair completed,30369
+71164,2026-04-01,Brake Inspection,15383.78,Repair completed,30182
+71165,2026-08-11,General Inspection,4416.23,Preventive maintenance,30051
+71166,2024-09-08,Oil Change,22116.42,Repair completed,30251
+71167,2026-06-24,Engine Repair,21481.91,Repair completed,30086
+71168,2024-02-17,Tyre Replacement,7680.27,Part replacement,30279
+71169,2025-09-29,General Inspection,14170.95,Scheduled service,30050
+71170,2025-08-14,Oil Change,15869.98,Wear and tear inspection,30155
+71171,2024-01-01,General Inspection,22034.4,Scheduled service,30220
+71172,2026-07-01,Oil Change,9535.43,Part replacement,30051
+71173,2023-11-27,Routine Service,4045.18,Preventive maintenance,30159
+71174,2024-09-24,Brake Inspection,11577.4,Scheduled service,30107
+71175,2024-05-12,General Inspection,17994.58,Preventive maintenance,30072
+71176,2026-11-23,Brake Inspection,7051.02,Part replacement,30238
+71177,2025-12-16,General Inspection,577.51,Part replacement,30307
+71178,2026-05-21,Routine Service,3907.74,Scheduled service,30178
+71179,2025-02-12,Routine Service,7692.41,Preventive maintenance,30218
+71180,2026-09-03,Oil Change,24002.27,Preventive maintenance,30015
+71181,2025-12-21,Routine Service,5486.31,Wear and tear inspection,30036
+71182,2025-10-27,Tyre Replacement,843.73,Scheduled service,30114
+71183,2025-05-30,Tyre Replacement,4980.91,Wear and tear inspection,30174
+71184,2024-01-26,Tyre Replacement,17218.07,Scheduled service,30171
+71185,2025-08-27,Tyre Replacement,18885.84,Repair completed,30101
+71186,2024-07-08,General Inspection,14721.19,Preventive maintenance,30308
+71187,2024-07-10,General Inspection,14838.09,Wear and tear inspection,30107
+71188,2026-11-03,Oil Change,14256.49,Wear and tear inspection,30176
+71189,2026-09-24,Brake Inspection,6202.18,Scheduled service,30297
+71190,2025-12-26,Engine Repair,15945.07,Wear and tear inspection,30076
+71191,2026-01-01,Oil Change,5795.12,Part replacement,30111
+71192,2025-08-01,Tyre Replacement,15992.7,Wear and tear inspection,30047
+71193,2026-01-30,Oil Change,18210.24,Repair completed,30051
+71194,2026-02-09,Routine Service,17554.89,Scheduled service,30231
+71195,2024-08-09,Tyre Replacement,2095.14,Repair completed,30257
+71196,2025-12-23,Routine Service,9416.3,Wear and tear inspection,30074
+71197,2024-08-07,Tyre Replacement,18141.55,Preventive maintenance,30113
+71198,2025-01-10,Engine Repair,19914.85,Preventive maintenance,30061
+71199,2023-12-02,General Inspection,15729.24,Repair completed,30187
+71200,2023-12-26,Oil Change,21804.45,Wear and tear inspection,30137
+71201,2026-09-24,Oil Change,18994.6,Wear and tear inspection,30226
+71202,2026-02-03,Tyre Replacement,6957.38,Wear and tear inspection,30362
+71203,2026-04-29,Brake Inspection,1567.0,Wear and tear inspection,30373
+71204,2026-08-31,Engine Repair,10532.11,Wear and tear inspection,30254
+71205,2024-02-28,Engine Repair,14244.1,Preventive maintenance,30225
+71206,2026-04-20,Engine Repair,18513.5,Repair completed,30046
+71207,2024-10-09,Oil Change,17885.93,Part replacement,30240
+71208,2026-08-14,Routine Service,20467.05,Wear and tear inspection,30295
+71209,2024-03-07,Routine Service,20645.39,Preventive maintenance,30017
+71210,2025-01-30,Engine Repair,16318.09,Part replacement,30156
+71211,2025-11-17,Tyre Replacement,9361.67,Wear and tear inspection,30277
+71212,2026-03-02,Brake Inspection,5852.55,Preventive maintenance,30234
+71213,2024-07-26,Brake Inspection,1878.71,Preventive maintenance,30080
+71214,2024-09-21,Engine Repair,24739.12,Preventive maintenance,30114
+71215,2026-07-30,Routine Service,10623.91,Scheduled service,30085
+71216,2026-08-25,General Inspection,9562.21,Scheduled service,30332
+71217,2024-07-28,Brake Inspection,4017.77,Preventive maintenance,30318
+71218,2024-09-28,Routine Service,19735.54,Part replacement,30299
+71219,2025-01-12,Tyre Replacement,21446.75,Wear and tear inspection,30169
+71220,2024-05-03,Oil Change,1247.53,Wear and tear inspection,30234
+71221,2026-09-11,Engine Repair,23114.88,Wear and tear inspection,30298
+71222,2024-11-26,Brake Inspection,22748.22,Preventive maintenance,30192
+71223,2024-12-10,General Inspection,13556.35,Scheduled service,30382
+71224,2024-08-21,Routine Service,20872.05,Scheduled service,30195
+71225,2025-10-09,Engine Repair,7719.01,Preventive maintenance,30338
+71226,2025-03-10,Brake Inspection,11458.67,Preventive maintenance,30094
+71227,2025-06-04,General Inspection,15905.21,Wear and tear inspection,30263
+71228,2024-08-02,Engine Repair,16129.53,Wear and tear inspection,30355
+71229,2024-01-04,Engine Repair,22954.29,Wear and tear inspection,30106
+71230,2026-08-03,Tyre Replacement,826.69,Repair completed,30182
+71231,2026-10-23,Oil Change,2820.56,Part replacement,30082
+71232,2024-07-24,Engine Repair,1981.63,Part replacement,30260
+71233,2024-09-17,Tyre Replacement,1195.91,Part replacement,30320
+71234,2024-06-11,Engine Repair,931.95,Repair completed,30379
+71235,2024-03-19,Oil Change,8715.83,Wear and tear inspection,30239
+71236,2024-10-19,Tyre Replacement,19877.18,Part replacement,30038
+71237,2025-02-06,Brake Inspection,12357.73,Wear and tear inspection,30337
+71238,2025-10-14,Routine Service,18085.32,Repair completed,30299
+71239,2025-08-24,Engine Repair,14069.19,Repair completed,30367
+71240,2024-11-10,Tyre Replacement,3826.45,Repair completed,30025
+71241,2024-06-02,Routine Service,10360.92,Scheduled service,30376
+71242,2025-10-29,Engine Repair,11196.84,Wear and tear inspection,30196
+71243,2025-07-18,Oil Change,19659.94,Preventive maintenance,30080
+71244,2024-11-02,Oil Change,7963.38,Preventive maintenance,30370
+71245,2024-04-24,Routine Service,11465.79,Wear and tear inspection,30219
+71246,2026-08-16,Brake Inspection,9586.89,Repair completed,30247
+71247,2025-08-07,General Inspection,11443.5,Wear and tear inspection,30321
+71248,2025-01-28,Engine Repair,22334.98,Wear and tear inspection,30182
+71249,2025-03-12,Tyre Replacement,15105.73,Scheduled service,30384
+71250,2024-10-14,General Inspection,19878.8,Repair completed,30154
+71251,2024-02-02,Brake Inspection,7657.46,Part replacement,30284
+71252,2025-01-14,Brake Inspection,14762.67,Scheduled service,30273
+71253,2024-01-05,Routine Service,722.75,Part replacement,30297
+71254,2026-08-02,Tyre Replacement,8447.44,Preventive maintenance,30324
+71255,2024-04-19,Routine Service,24394.79,Scheduled service,30335
+71256,2026-06-17,Brake Inspection,9556.59,Wear and tear inspection,30309
+71257,2024-01-04,Engine Repair,4780.53,Part replacement,30369
+71258,2026-06-11,Oil Change,14556.43,Scheduled service,30071
+71259,2025-07-21,Tyre Replacement,7415.5,Repair completed,30347
+71260,2024-01-31,Tyre Replacement,11297.5,Scheduled service,30356
+71261,2026-07-07,Routine Service,20881.79,Repair completed,30382
+71262,2024-12-24,General Inspection,15254.07,Part replacement,30104
+71263,2025-02-10,Tyre Replacement,24040.66,Repair completed,30060
+71264,2026-05-04,Brake Inspection,13324.98,Repair completed,30396
+71265,2025-04-05,Routine Service,10813.37,Preventive maintenance,30325
+71266,2024-06-06,Tyre Replacement,6763.53,Part replacement,30235
+71267,2026-10-13,General Inspection,23899.22,Wear and tear inspection,30086
+71268,2026-11-08,Brake Inspection,22930.9,Part replacement,30382
+71269,2024-02-16,Tyre Replacement,11146.88,Wear and tear inspection,30254
+71270,2025-11-24,Tyre Replacement,13004.52,Scheduled service,30398
+71271,2024-04-19,Oil Change,9658.23,Part replacement,30286
+71272,2026-09-27,General Inspection,24248.54,Part replacement,30031
+71273,2025-02-23,Oil Change,17222.9,Wear and tear inspection,30057
+71274,2026-11-22,Oil Change,15352.68,Wear and tear inspection,30204
+71275,2026-11-23,Routine Service,5757.7,Scheduled service,30297
+71276,2026-03-21,Engine Repair,10082.38,Preventive maintenance,30166
+71277,2023-12-29,Tyre Replacement,2716.0,Preventive maintenance,30391
+71278,2025-02-01,Engine Repair,5066.45,Wear and tear inspection,30236
+71279,2024-01-09,Engine Repair,3648.85,Part replacement,30202
+71280,2025-12-02,Routine Service,4042.78,Preventive maintenance,30317
+71281,2025-03-26,Brake Inspection,10721.7,Scheduled service,30231
+71282,2025-06-26,Oil Change,20357.96,Wear and tear inspection,30054
+71283,2026-04-12,Tyre Replacement,17613.91,Preventive maintenance,30014
+71284,2026-04-18,Brake Inspection,19034.22,Preventive maintenance,30100
+71285,2024-07-28,General Inspection,12520.04,Scheduled service,30255
+71286,2024-06-26,General Inspection,17058.05,Repair completed,30385
+71287,2024-06-12,Brake Inspection,8041.08,Repair completed,30169
+71288,2023-12-02,General Inspection,12475.01,Preventive maintenance,30170
+71289,2024-03-26,Brake Inspection,4379.93,Wear and tear inspection,30125
+71290,2025-08-26,Engine Repair,1134.15,Wear and tear inspection,30219
+71291,2024-03-22,Brake Inspection,1479.98,Repair completed,30276
+71292,2026-04-07,Routine Service,22278.22,Repair completed,30165
+71293,2024-04-09,General Inspection,6394.41,Repair completed,30046
+71294,2024-08-10,General Inspection,11069.83,Part replacement,30293
+71295,2025-11-04,Routine Service,21366.34,Scheduled service,30085
+71296,2025-07-27,Engine Repair,753.49,Repair completed,30296
+71297,2025-01-25,Tyre Replacement,8856.69,Wear and tear inspection,30249
+71298,2025-05-31,Oil Change,1285.65,Preventive maintenance,30298
+71299,2024-12-24,Engine Repair,18751.69,Preventive maintenance,30190
+71300,2026-09-18,General Inspection,12031.95,Preventive maintenance,30184
+71301,2026-03-24,Routine Service,24714.06,Wear and tear inspection,30058
+71302,2025-05-15,Routine Service,14032.34,Preventive maintenance,30319
+71303,2025-02-15,Oil Change,23272.61,Repair completed,30397
+71304,2024-02-06,Tyre Replacement,9029.33,Repair completed,30233
+71305,2026-02-21,Engine Repair,22091.61,Scheduled service,30170
+71306,2024-12-04,Brake Inspection,15698.95,Wear and tear inspection,30160
+71307,2025-03-29,Routine Service,22157.59,Preventive maintenance,30211
+71308,2023-12-13,Oil Change,13876.83,Preventive maintenance,30049
+71309,2026-09-01,General Inspection,11601.39,Preventive maintenance,30049
+71310,2026-10-19,Brake Inspection,16793.9,Part replacement,30118
+71311,2024-09-23,Tyre Replacement,1000.93,Scheduled service,30012
+71312,2023-12-28,Routine Service,1784.87,Wear and tear inspection,30025
+71313,2024-07-18,Oil Change,1459.04,Preventive maintenance,30004
+71314,2024-10-19,Routine Service,13499.07,Scheduled service,30013
+71315,2025-04-27,General Inspection,17682.7,Scheduled service,30344
+71316,2025-03-30,Routine Service,22213.14,Preventive maintenance,30203
+71317,2026-11-07,Engine Repair,23225.94,Wear and tear inspection,30215
+71318,2025-10-06,Tyre Replacement,14382.72,Part replacement,30124
+71319,2025-09-24,Tyre Replacement,7905.5,Scheduled service,30221
+71320,2025-12-24,General Inspection,15218.19,Wear and tear inspection,30334
+71321,2025-08-16,Routine Service,4772.97,Scheduled service,30084
+71322,2026-02-27,General Inspection,19979.94,Scheduled service,30068
+71323,2024-01-05,Engine Repair,17285.97,Part replacement,30304
+71324,2026-11-04,Brake Inspection,21178.94,Scheduled service,30006
+71325,2026-08-23,Oil Change,24397.96,Scheduled service,30373
+71326,2026-08-21,Routine Service,12065.29,Repair completed,30317
+71327,2024-06-01,Tyre Replacement,6324.7,Preventive maintenance,30080
+71328,2025-09-15,Engine Repair,4326.06,Scheduled service,30007
+71329,2024-08-07,Tyre Replacement,21666.01,Repair completed,30073
+71330,2024-12-25,Oil Change,1607.49,Repair completed,30070
+71331,2025-11-02,Brake Inspection,5238.94,Repair completed,30286
+71332,2025-09-15,Brake Inspection,5613.73,Scheduled service,30046
+71333,2025-04-14,Routine Service,6963.15,Part replacement,30369
+71334,2024-08-04,General Inspection,13373.99,Scheduled service,30172
+71335,2024-09-23,Engine Repair,1819.04,Scheduled service,30030
+71336,2025-01-19,Oil Change,3083.3,Part replacement,30040
+71337,2025-11-05,Brake Inspection,12499.84,Part replacement,30037
+71338,2026-10-18,Tyre Replacement,3872.22,Preventive maintenance,30372
+71339,2024-10-24,Oil Change,8565.88,Part replacement,30109
+71340,2025-06-26,General Inspection,11429.92,Scheduled service,30396
+71341,2026-04-08,Tyre Replacement,5963.82,Preventive maintenance,30087
+71342,2026-07-10,Oil Change,19633.91,Scheduled service,30318
+71343,2026-03-24,Engine Repair,11784.85,Preventive maintenance,30376
+71344,2023-12-18,Tyre Replacement,13913.97,Scheduled service,30098
+71345,2025-04-06,General Inspection,2356.6,Repair completed,30144
+71346,2023-11-30,Tyre Replacement,22551.73,Part replacement,30326
+71347,2024-08-11,Tyre Replacement,17839.33,Preventive maintenance,30166
+71348,2024-08-20,Tyre Replacement,9411.6,Wear and tear inspection,30290
+71349,2024-05-16,Oil Change,11396.73,Scheduled service,30228
+71350,2025-04-17,General Inspection,13820.01,Scheduled service,30240
+71351,2026-02-09,Engine Repair,650.78,Part replacement,30043
+71352,2025-09-06,Brake Inspection,21949.53,Repair completed,30270
+71353,2026-09-11,General Inspection,22421.24,Preventive maintenance,30332
+71354,2024-10-06,Oil Change,8051.52,Preventive maintenance,30171
+71355,2026-06-01,Brake Inspection,11681.68,Wear and tear inspection,30353
+71356,2024-02-08,General Inspection,20466.37,Part replacement,30323
+71357,2025-11-27,Tyre Replacement,11613.56,Scheduled service,30216
+71358,2024-09-06,Brake Inspection,8912.4,Preventive maintenance,30283
+71359,2026-07-04,Oil Change,21812.86,Preventive maintenance,30011
+71360,2025-01-19,Routine Service,6220.0,Repair completed,30380
+71361,2024-01-29,General Inspection,15604.46,Wear and tear inspection,30028
+71362,2024-11-21,Oil Change,9052.69,Preventive maintenance,30177
+71363,2025-06-12,Tyre Replacement,7733.53,Repair completed,30286
+71364,2025-02-04,Routine Service,7425.19,Preventive maintenance,30006
+71365,2025-12-11,General Inspection,14236.05,Scheduled service,30022
+71366,2025-11-02,Brake Inspection,6473.06,Scheduled service,30240
+71367,2025-01-23,General Inspection,19424.4,Wear and tear inspection,30362
+71368,2024-01-18,Tyre Replacement,18885.36,Preventive maintenance,30196
+71369,2024-03-04,Engine Repair,5257.43,Part replacement,30380
+71370,2024-04-23,Brake Inspection,2054.84,Part replacement,30241
+71371,2024-03-26,Engine Repair,22544.51,Preventive maintenance,30355
+71372,2026-05-21,Routine Service,5364.4,Repair completed,30257
+71373,2025-08-30,Routine Service,13547.69,Preventive maintenance,30314
+71374,2025-06-14,General Inspection,20952.0,Repair completed,30094
+71375,2024-02-01,Oil Change,18307.07,Preventive maintenance,30102
+71376,2024-12-29,General Inspection,14306.79,Preventive maintenance,30137
+71377,2025-10-25,Brake Inspection,11024.08,Preventive maintenance,30275
+71378,2024-06-27,Oil Change,9116.48,Scheduled service,30341
+71379,2026-11-14,Brake Inspection,14349.4,Wear and tear inspection,30132
+71380,2026-07-31,Tyre Replacement,3556.39,Preventive maintenance,30114
+71381,2025-08-19,General Inspection,10654.05,Part replacement,30115
+71382,2024-11-05,Routine Service,5770.9,Repair completed,30306
+71383,2026-01-09,General Inspection,8750.86,Repair completed,30292
+71384,2024-09-09,General Inspection,13423.28,Preventive maintenance,30218
+71385,2026-05-05,Oil Change,14801.66,Repair completed,30059
+71386,2025-11-22,Oil Change,15110.55,Scheduled service,30125
+71387,2025-02-27,Oil Change,12955.28,Part replacement,30311
+71388,2026-04-09,Routine Service,5839.57,Repair completed,30095
+71389,2024-07-23,Routine Service,1584.04,Preventive maintenance,30055
+71390,2024-03-26,General Inspection,23035.22,Repair completed,30133
+71391,2024-04-29,General Inspection,15759.54,Scheduled service,30343
+71392,2024-06-08,General Inspection,1371.32,Part replacement,30365
+71393,2024-03-28,Routine Service,2429.97,Part replacement,30261
+71394,2025-04-14,General Inspection,16771.74,Part replacement,30158
+71395,2026-04-20,Engine Repair,22094.36,Wear and tear inspection,30284
+71396,2024-07-30,Brake Inspection,1385.8,Part replacement,30137
+71397,2026-08-03,Routine Service,7888.93,Repair completed,30312
+71398,2024-02-29,Engine Repair,9028.15,Part replacement,30248
+71399,2025-07-14,Engine Repair,15744.51,Repair completed,30006
+71400,2024-02-14,Brake Inspection,24253.58,Repair completed,30299
+71401,2023-12-20,Routine Service,14814.52,Scheduled service,30367
+71402,2024-08-09,Engine Repair,19292.17,Scheduled service,30180
+71403,2024-04-10,Brake Inspection,14742.52,Wear and tear inspection,30366
+71404,2024-05-26,Brake Inspection,3206.24,Scheduled service,30229
+71405,2025-11-13,Routine Service,12787.66,Repair completed,30198
+71406,2024-02-05,Brake Inspection,19286.18,Repair completed,30211
+71407,2025-09-10,Tyre Replacement,22942.2,Wear and tear inspection,30155
+71408,2025-10-23,General Inspection,10185.87,Part replacement,30053
+71409,2024-03-30,Oil Change,14535.71,Preventive maintenance,30373
+71410,2026-04-29,Tyre Replacement,9383.32,Scheduled service,30354
+71411,2024-03-01,Brake Inspection,16077.46,Repair completed,30183
+71412,2024-08-31,Brake Inspection,6680.59,Scheduled service,30065
+71413,2026-09-06,Routine Service,13549.2,Wear and tear inspection,30201
+71414,2026-02-04,Tyre Replacement,9586.52,Scheduled service,30177
+71415,2025-12-27,Tyre Replacement,11100.9,Part replacement,30394
+71416,2025-01-09,Oil Change,19588.79,Scheduled service,30365
+71417,2025-06-09,Oil Change,3984.27,Wear and tear inspection,30172
+71418,2026-10-06,Tyre Replacement,21791.94,Part replacement,30309
+71419,2026-10-30,General Inspection,23687.89,Part replacement,30244
+71420,2025-05-24,Oil Change,8378.86,Preventive maintenance,30044
+71421,2025-03-14,General Inspection,19068.04,Preventive maintenance,30125
+71422,2025-07-24,General Inspection,23329.14,Repair completed,30272
+71423,2026-01-24,Routine Service,14015.26,Part replacement,30163
+71424,2025-04-06,Engine Repair,18313.83,Repair completed,30318
+71425,2024-08-08,Oil Change,21340.34,Part replacement,30054
+71426,2026-11-24,Oil Change,19588.15,Wear and tear inspection,30164
+71427,2025-07-09,Brake Inspection,20815.1,Wear and tear inspection,30272
+71428,2024-09-27,Tyre Replacement,4187.95,Part replacement,30167
+71429,2024-05-16,Routine Service,23933.88,Repair completed,30166
+71430,2025-07-11,Tyre Replacement,18861.29,Scheduled service,30166
+71431,2024-05-29,Oil Change,6301.27,Preventive maintenance,30221
+71432,2024-10-18,Engine Repair,13027.3,Part replacement,30166
+71433,2026-01-13,Tyre Replacement,6865.84,Scheduled service,30315
+71434,2025-10-10,Tyre Replacement,10116.49,Scheduled service,30112
+71435,2025-03-02,Oil Change,1775.94,Preventive maintenance,30236
+71436,2026-08-22,General Inspection,6835.99,Preventive maintenance,30311
+71437,2026-04-26,Tyre Replacement,7645.84,Scheduled service,30319
+71438,2024-09-29,Oil Change,555.93,Part replacement,30072
+71439,2026-11-09,Routine Service,5820.98,Preventive maintenance,30322
+71440,2026-01-02,General Inspection,14967.02,Repair completed,30039
+71441,2024-04-14,Brake Inspection,16498.7,Preventive maintenance,30327
+71442,2024-12-21,Brake Inspection,13668.3,Scheduled service,30045
+71443,2024-08-03,Brake Inspection,6413.51,Scheduled service,30161
+71444,2024-06-12,General Inspection,4676.76,Repair completed,30289
+71445,2024-07-01,Tyre Replacement,5702.76,Preventive maintenance,30048
+71446,2025-08-28,Tyre Replacement,24569.31,Wear and tear inspection,30144
+71447,2025-05-11,Brake Inspection,17017.64,Scheduled service,30193
+71448,2026-05-26,Engine Repair,24204.33,Preventive maintenance,30078
+71449,2026-11-19,Brake Inspection,24652.91,Scheduled service,30044
+71450,2026-06-15,Oil Change,4318.6,Wear and tear inspection,30010
+71451,2024-10-20,Routine Service,5452.16,Wear and tear inspection,30049
+71452,2026-10-21,Brake Inspection,6276.66,Wear and tear inspection,30146
+71453,2025-01-15,Oil Change,7556.66,Scheduled service,30281
+71454,2024-06-02,Tyre Replacement,6383.13,Repair completed,30254
+71455,2025-05-13,Routine Service,10145.54,Preventive maintenance,30080
+71456,2024-01-10,Routine Service,2549.91,Repair completed,30096
+71457,2024-06-22,Routine Service,19283.93,Preventive maintenance,30125
+71458,2026-05-20,General Inspection,10126.67,Part replacement,30251
+71459,2026-05-28,Engine Repair,14133.7,Part replacement,30124
+71460,2024-11-27,Brake Inspection,10617.91,Part replacement,30331
+71461,2024-05-05,General Inspection,2828.52,Preventive maintenance,30057
+71462,2025-12-15,Oil Change,15232.61,Part replacement,30017
+71463,2024-10-04,Oil Change,5606.04,Scheduled service,30299
+71464,2026-06-01,Oil Change,18551.14,Scheduled service,30240
+71465,2025-08-02,Routine Service,20526.28,Preventive maintenance,30030
+71466,2025-02-05,General Inspection,5533.03,Preventive maintenance,30373
+71467,2026-05-05,Tyre Replacement,14289.79,Repair completed,30010
+71468,2026-07-01,Routine Service,18351.24,Preventive maintenance,30171
+71469,2025-07-21,General Inspection,10852.34,Repair completed,30098
+71470,2025-11-21,Engine Repair,12911.18,Scheduled service,30162
+71471,2026-02-20,General Inspection,14506.24,Part replacement,30094
+71472,2025-10-22,Brake Inspection,23625.14,Part replacement,30338
+71473,2026-11-16,General Inspection,4773.42,Repair completed,30325
+71474,2026-04-26,Brake Inspection,23338.87,Repair completed,30188
+71475,2026-01-16,Tyre Replacement,10586.4,Preventive maintenance,30186
+71476,2025-09-23,Engine Repair,11234.82,Scheduled service,30067
+71477,2025-04-13,Engine Repair,21120.7,Scheduled service,30050
+71478,2025-07-05,Engine Repair,18160.11,Repair completed,30310
+71479,2024-09-06,General Inspection,4314.87,Part replacement,30271
+71480,2026-02-04,General Inspection,13086.67,Repair completed,30081
+71481,2024-01-28,Oil Change,23619.74,Scheduled service,30342
+71482,2026-10-01,Brake Inspection,12183.61,Wear and tear inspection,30195
+71483,2026-04-28,Routine Service,18527.41,Part replacement,30302
+71484,2024-03-28,Routine Service,15431.39,Repair completed,30291
+71485,2024-05-29,Brake Inspection,24302.3,Scheduled service,30077
+71486,2026-11-12,Brake Inspection,19429.68,Wear and tear inspection,30342
+71487,2026-07-31,Engine Repair,16564.88,Wear and tear inspection,30062
+71488,2026-07-13,General Inspection,17278.76,Wear and tear inspection,30363
+71489,2025-03-20,Oil Change,3339.57,Scheduled service,30050
+71490,2026-10-08,General Inspection,6225.22,Scheduled service,30367
+71491,2026-07-26,Brake Inspection,6001.79,Wear and tear inspection,30105
+71492,2025-12-12,Oil Change,8473.59,Wear and tear inspection,30380
+71493,2024-07-22,Brake Inspection,12753.26,Repair completed,30008
+71494,2026-08-06,General Inspection,5598.43,Repair completed,30306
+71495,2025-08-31,Tyre Replacement,24173.87,Scheduled service,30111
+71496,2025-03-10,Oil Change,951.55,Scheduled service,30322
+71497,2026-05-25,Tyre Replacement,2828.77,Repair completed,30258
+71498,2025-01-19,Tyre Replacement,15051.55,Repair completed,30224
+71499,2024-09-15,General Inspection,8937.31,Part replacement,30219
+71500,2024-07-03,Tyre Replacement,4846.98,Wear and tear inspection,30310
+71501,2025-11-13,Engine Repair,9467.32,Wear and tear inspection,30074
+71502,2025-01-09,General Inspection,21840.86,Part replacement,30026
+71503,2025-06-16,General Inspection,22390.57,Scheduled service,30078
+71504,2025-05-13,Brake Inspection,15619.22,Scheduled service,30130
+71505,2025-03-13,Oil Change,18633.43,Preventive maintenance,30305
+71506,2025-04-20,Routine Service,18538.38,Repair completed,30387
+71507,2024-03-02,Oil Change,23903.17,Preventive maintenance,30277
+71508,2026-10-31,Routine Service,2514.71,Part replacement,30223
+71509,2026-05-11,Routine Service,19622.65,Part replacement,30347
+71510,2025-03-08,Oil Change,18394.63,Part replacement,30375
+71511,2024-04-05,Tyre Replacement,22825.46,Wear and tear inspection,30364
+71512,2024-08-18,Routine Service,11451.09,Part replacement,30009
+71513,2025-01-27,General Inspection,24225.44,Part replacement,30212
+71514,2024-11-14,General Inspection,7987.12,Preventive maintenance,30053
+71515,2024-05-12,Brake Inspection,22122.42,Scheduled service,30186
+71516,2024-04-14,Routine Service,17268.56,Preventive maintenance,30341
+71517,2025-01-22,Tyre Replacement,16461.46,Scheduled service,30187
+71518,2026-02-18,Engine Repair,14576.06,Repair completed,30393
+71519,2025-12-21,Tyre Replacement,14805.9,Wear and tear inspection,30326
+71520,2026-06-14,Brake Inspection,16197.72,Part replacement,30113
+71521,2025-07-15,Routine Service,14553.48,Scheduled service,30114
+71522,2024-11-19,Tyre Replacement,13891.4,Wear and tear inspection,30261
+71523,2024-01-31,Brake Inspection,1411.76,Scheduled service,30316
+71524,2023-12-27,Oil Change,9931.58,Preventive maintenance,30048
+71525,2025-01-12,Routine Service,22217.88,Wear and tear inspection,30032
+71526,2025-08-05,Engine Repair,2127.59,Scheduled service,30080
+71527,2024-01-25,Tyre Replacement,23601.68,Wear and tear inspection,30174
+71528,2026-11-23,General Inspection,12805.79,Wear and tear inspection,30290
+71529,2024-12-21,Tyre Replacement,23640.66,Preventive maintenance,30039
+71530,2024-10-07,Routine Service,8904.65,Preventive maintenance,30125
+71531,2025-02-15,Routine Service,3375.71,Preventive maintenance,30034
+71532,2024-02-23,Tyre Replacement,16848.39,Part replacement,30086
+71533,2024-05-30,Brake Inspection,23203.23,Scheduled service,30221
+71534,2025-06-27,General Inspection,2116.2,Preventive maintenance,30286
+71535,2026-01-29,Oil Change,9154.11,Part replacement,30116
+71536,2025-05-10,Routine Service,24453.01,Preventive maintenance,30370
+71537,2024-11-18,Oil Change,10987.08,Preventive maintenance,30170
+71538,2025-02-16,General Inspection,8665.27,Preventive maintenance,30346
+71539,2024-10-28,Tyre Replacement,14475.32,Wear and tear inspection,30196
+71540,2026-02-21,Routine Service,10535.16,Repair completed,30346
+71541,2025-08-22,Brake Inspection,13933.74,Part replacement,30263
+71542,2026-07-02,Oil Change,5477.61,Wear and tear inspection,30018
+71543,2024-02-12,Brake Inspection,9175.68,Preventive maintenance,30380
+71544,2024-08-17,Brake Inspection,23345.78,Part replacement,30270
+71545,2026-11-11,Tyre Replacement,24843.66,Scheduled service,30040
+71546,2024-07-01,Oil Change,10054.77,Scheduled service,30011
+71547,2025-03-04,Tyre Replacement,1531.79,Part replacement,30224
+71548,2024-07-13,General Inspection,8219.47,Repair completed,30230
+71549,2026-03-13,Routine Service,14694.6,Wear and tear inspection,30216
+71550,2025-04-02,Engine Repair,8682.08,Repair completed,30337
+71551,2026-09-15,Tyre Replacement,10990.11,Repair completed,30195
+71552,2024-05-23,General Inspection,18768.6,Part replacement,30234
+71553,2024-09-05,Routine Service,5628.81,Wear and tear inspection,30371
+71554,2026-04-04,Routine Service,13446.61,Preventive maintenance,30060
+71555,2026-02-28,Engine Repair,12145.95,Repair completed,30102
+71556,2024-01-01,Brake Inspection,15210.21,Wear and tear inspection,30027
+71557,2025-09-06,Oil Change,764.68,Scheduled service,30283
+71558,2026-11-16,Oil Change,8823.83,Repair completed,30279
+71559,2023-11-26,Tyre Replacement,8397.96,Scheduled service,30173
+71560,2026-08-12,Oil Change,20606.41,Repair completed,30013
+71561,2025-04-20,Oil Change,4035.11,Preventive maintenance,30211
+71562,2025-07-26,Oil Change,22391.05,Repair completed,30316
+71563,2026-03-21,Routine Service,8334.59,Repair completed,30063
+71564,2024-06-21,Brake Inspection,2240.25,Scheduled service,30092
+71565,2025-11-22,Engine Repair,5454.95,Repair completed,30208
+71566,2024-07-05,Tyre Replacement,6030.69,Scheduled service,30220
+71567,2026-09-19,Tyre Replacement,10623.52,Part replacement,30048
+71568,2026-07-06,Tyre Replacement,9742.06,Wear and tear inspection,30306
+71569,2025-11-03,Brake Inspection,19183.67,Preventive maintenance,30077
+71570,2026-02-25,Oil Change,12774.3,Wear and tear inspection,30381
+71571,2025-04-16,Routine Service,8232.42,Preventive maintenance,30048
+71572,2025-08-20,Routine Service,11729.87,Wear and tear inspection,30326
+71573,2025-12-23,Engine Repair,1866.93,Repair completed,30035
+71574,2024-01-17,Tyre Replacement,15471.03,Scheduled service,30141
+71575,2025-07-07,Oil Change,16135.16,Wear and tear inspection,30328
+71576,2024-11-03,Oil Change,3706.6,Wear and tear inspection,30345
+71577,2024-04-16,Tyre Replacement,4039.22,Repair completed,30167
+71578,2025-04-20,Oil Change,1857.35,Wear and tear inspection,30099
+71579,2025-12-10,Brake Inspection,6187.53,Wear and tear inspection,30033
+71580,2026-04-22,Oil Change,704.25,Preventive maintenance,30075
+71581,2024-04-13,General Inspection,24591.61,Part replacement,30123
+71582,2025-08-05,General Inspection,763.32,Wear and tear inspection,30192
+71583,2024-07-03,General Inspection,16059.41,Scheduled service,30212
+71584,2026-01-28,Routine Service,19999.34,Preventive maintenance,30116
+71585,2025-08-18,Routine Service,4361.75,Repair completed,30035
+71586,2024-10-08,Engine Repair,6822.05,Repair completed,30016
+71587,2025-05-10,Routine Service,10904.31,Preventive maintenance,30207
+71588,2024-03-27,Oil Change,11752.73,Preventive maintenance,30243
+71589,2025-10-20,Engine Repair,23612.79,Preventive maintenance,30261
+71590,2026-05-03,Oil Change,12996.75,Repair completed,30047
+71591,2026-08-30,Brake Inspection,22856.37,Scheduled service,30381
+71592,2025-09-18,Oil Change,17981.02,Scheduled service,30064
+71593,2024-03-25,Engine Repair,6125.93,Part replacement,30075
+71594,2025-06-23,Brake Inspection,15412.55,Scheduled service,30352
+71595,2024-09-16,Brake Inspection,6553.38,Wear and tear inspection,30288
+71596,2024-04-28,Brake Inspection,1642.65,Wear and tear inspection,30322
+71597,2026-04-29,Oil Change,12639.78,Wear and tear inspection,30125
+71598,2024-04-07,Oil Change,18185.59,Preventive maintenance,30327
+71599,2025-04-10,Oil Change,2287.57,Scheduled service,30212
+71600,2025-09-16,Engine Repair,2415.21,Preventive maintenance,30202
+71601,2026-09-05,Engine Repair,22718.96,Preventive maintenance,30309
+71602,2025-12-25,Routine Service,13430.03,Repair completed,30256
+71603,2024-09-05,Oil Change,23392.05,Repair completed,30198
+71604,2024-10-21,Oil Change,18518.38,Preventive maintenance,30208
+71605,2026-08-24,Engine Repair,17964.8,Preventive maintenance,30296
+71606,2024-11-24,Oil Change,9455.16,Wear and tear inspection,30044
+71607,2026-05-08,Routine Service,11369.1,Scheduled service,30048
+71608,2026-08-24,Engine Repair,3732.04,Scheduled service,30044
+71609,2025-01-16,Routine Service,19734.97,Preventive maintenance,30255
+71610,2025-05-22,Oil Change,19203.08,Wear and tear inspection,30361
+71611,2026-06-22,Tyre Replacement,4180.6,Wear and tear inspection,30372
+71612,2024-12-22,Engine Repair,17218.69,Wear and tear inspection,30190
+71613,2026-07-11,Brake Inspection,2511.76,Repair completed,30078
+71614,2024-12-20,Engine Repair,2481.3,Repair completed,30159
+71615,2024-06-05,Routine Service,22301.67,Repair completed,30195
+71616,2024-07-30,Oil Change,1245.5,Wear and tear inspection,30286
+71617,2024-08-23,General Inspection,10022.08,Wear and tear inspection,30050
+71618,2023-12-26,Oil Change,13128.71,Scheduled service,30399
+71619,2024-11-24,Tyre Replacement,16119.26,Repair completed,30397
+71620,2026-10-09,Routine Service,1668.77,Preventive maintenance,30386
+71621,2025-10-28,Brake Inspection,21883.02,Repair completed,30243
+71622,2024-08-20,Brake Inspection,10494.52,Part replacement,30400
+71623,2026-02-28,Oil Change,11496.22,Scheduled service,30209
+71624,2024-09-18,Brake Inspection,16396.6,Wear and tear inspection,30330
+71625,2025-07-25,General Inspection,19984.24,Repair completed,30234
+71626,2025-05-20,Routine Service,24586.87,Wear and tear inspection,30113
+71627,2024-08-06,Engine Repair,4892.04,Repair completed,30153
+71628,2026-02-12,Routine Service,6585.67,Scheduled service,30394
+71629,2024-08-10,Brake Inspection,1710.75,Wear and tear inspection,30388
+71630,2024-08-31,General Inspection,23305.5,Preventive maintenance,30184
+71631,2025-04-01,Tyre Replacement,10208.16,Scheduled service,30059
+71632,2024-05-20,Routine Service,18663.58,Preventive maintenance,30009
+71633,2024-08-20,Brake Inspection,20483.86,Part replacement,30272
+71634,2026-01-06,Routine Service,18111.57,Wear and tear inspection,30346
+71635,2024-02-28,Engine Repair,19395.43,Part replacement,30240
+71636,2025-10-31,Tyre Replacement,12335.45,Repair completed,30381
+71637,2025-09-17,Routine Service,2875.38,Preventive maintenance,30133
+71638,2026-03-01,Routine Service,18546.89,Preventive maintenance,30225
+71639,2024-06-19,Tyre Replacement,8319.15,Scheduled service,30226
+71640,2024-02-25,Oil Change,4055.24,Part replacement,30370
+71641,2026-08-22,Tyre Replacement,6664.81,Scheduled service,30141
+71642,2026-04-21,Oil Change,5974.16,Preventive maintenance,30136
+71643,2024-12-11,Engine Repair,18049.39,Wear and tear inspection,30079
+71644,2026-09-01,General Inspection,17495.17,Wear and tear inspection,30360
+71645,2026-05-24,Tyre Replacement,16629.88,Preventive maintenance,30270
+71646,2025-01-31,Engine Repair,22556.85,Preventive maintenance,30231
+71647,2026-11-20,Tyre Replacement,3560.21,Wear and tear inspection,30127
+71648,2025-12-15,Tyre Replacement,13239.59,Part replacement,30034
+71649,2025-03-14,Tyre Replacement,19161.14,Part replacement,30198
+71650,2025-10-24,Routine Service,12564.92,Preventive maintenance,30334
+71651,2025-03-13,Tyre Replacement,10982.59,Wear and tear inspection,30195
+71652,2024-07-16,Oil Change,13300.57,Wear and tear inspection,30051
+71653,2025-02-16,Oil Change,13924.2,Preventive maintenance,30253
+71654,2025-09-23,Brake Inspection,2450.08,Preventive maintenance,30186
+71655,2025-10-08,General Inspection,15032.68,Preventive maintenance,30103
+71656,2025-04-15,Tyre Replacement,11248.42,Part replacement,30230
+71657,2024-06-09,Oil Change,10815.4,Scheduled service,30038
+71658,2024-07-05,Engine Repair,24449.44,Wear and tear inspection,30270
+71659,2025-12-06,Oil Change,24619.95,Wear and tear inspection,30111
+71660,2026-11-03,General Inspection,19776.61,Repair completed,30231
+71661,2025-01-04,General Inspection,10514.68,Wear and tear inspection,30290
+71662,2024-01-15,Engine Repair,17174.63,Scheduled service,30361
+71663,2026-11-17,Engine Repair,12086.0,Repair completed,30340
+71664,2025-10-25,Brake Inspection,13523.77,Repair completed,30186
+71665,2026-04-27,Brake Inspection,21244.96,Scheduled service,30322
+71666,2026-10-10,Routine Service,8591.98,Repair completed,30196
+71667,2026-04-24,Engine Repair,16452.58,Scheduled service,30296
+71668,2026-09-16,Engine Repair,9977.93,Scheduled service,30302
+71669,2025-08-01,Tyre Replacement,7564.78,Repair completed,30071
+71670,2026-11-22,Tyre Replacement,12847.1,Repair completed,30018
+71671,2025-01-23,General Inspection,18884.69,Part replacement,30026
+71672,2025-02-18,Engine Repair,11072.46,Wear and tear inspection,30280
+71673,2025-10-27,Routine Service,13086.61,Wear and tear inspection,30273
+71674,2024-04-04,Routine Service,17344.46,Part replacement,30046
+71675,2026-10-15,Oil Change,4452.45,Wear and tear inspection,30051
+71676,2024-09-03,Tyre Replacement,11395.17,Part replacement,30209
+71677,2026-09-06,Brake Inspection,1940.28,Repair completed,30042
+71678,2025-09-27,Brake Inspection,23760.0,Preventive maintenance,30275
+71679,2025-12-30,General Inspection,13066.28,Repair completed,30247
+71680,2025-06-22,Routine Service,21324.22,Repair completed,30340
+71681,2026-04-28,General Inspection,14623.69,Preventive maintenance,30380
+71682,2026-07-17,Oil Change,19604.85,Repair completed,30051
+71683,2025-02-01,Tyre Replacement,9598.99,Preventive maintenance,30047
+71684,2025-11-20,Oil Change,21199.79,Wear and tear inspection,30346
+71685,2023-12-30,General Inspection,22302.23,Repair completed,30332
+71686,2025-05-30,Brake Inspection,2910.58,Scheduled service,30022
+71687,2026-09-30,Brake Inspection,23820.4,Preventive maintenance,30071
+71688,2026-11-01,General Inspection,7262.68,Wear and tear inspection,30357
+71689,2025-01-03,Routine Service,15602.1,Part replacement,30090
+71690,2025-08-15,Brake Inspection,15717.6,Repair completed,30135
+71691,2024-04-22,Engine Repair,1075.66,Repair completed,30229
+71692,2024-11-05,Brake Inspection,931.16,Preventive maintenance,30248
+71693,2025-07-09,Routine Service,5523.89,Scheduled service,30104
+71694,2024-12-23,General Inspection,23227.14,Preventive maintenance,30101
+71695,2024-05-23,General Inspection,24512.38,Part replacement,30028
+71696,2025-12-10,Engine Repair,22488.25,Preventive maintenance,30289
+71697,2025-12-26,General Inspection,17196.79,Part replacement,30036
+71698,2026-09-27,General Inspection,779.26,Repair completed,30193
+71699,2025-05-14,General Inspection,16055.88,Repair completed,30227
+71700,2024-06-09,Oil Change,18206.8,Part replacement,30397
+71701,2024-05-27,Engine Repair,682.25,Scheduled service,30161
+71702,2026-07-10,Tyre Replacement,20123.61,Scheduled service,30361
+71703,2026-06-14,Routine Service,8751.64,Part replacement,30195
+71704,2023-12-27,Oil Change,527.49,Wear and tear inspection,30014
+71705,2024-05-15,Brake Inspection,17641.77,Repair completed,30283
+71706,2026-03-28,Engine Repair,1290.25,Preventive maintenance,30329
+71707,2024-07-17,Oil Change,15464.58,Repair completed,30276
+71708,2024-04-17,Tyre Replacement,18314.61,Part replacement,30155
+71709,2026-08-08,Oil Change,24921.1,Preventive maintenance,30367
+71710,2024-08-05,General Inspection,19108.86,Repair completed,30301
+71711,2025-06-06,Routine Service,24271.68,Part replacement,30194
+71712,2025-09-12,Tyre Replacement,15013.35,Wear and tear inspection,30014
+71713,2026-11-03,Routine Service,23528.88,Preventive maintenance,30073
+71714,2025-05-18,Engine Repair,15705.75,Scheduled service,30262
+71715,2025-11-10,Engine Repair,3684.87,Preventive maintenance,30216
+71716,2026-10-23,Engine Repair,9872.88,Repair completed,30323
+71717,2025-04-19,General Inspection,1550.34,Preventive maintenance,30245
+71718,2026-01-17,Oil Change,7010.08,Wear and tear inspection,30184
+71719,2026-02-17,Engine Repair,748.44,Scheduled service,30383
+71720,2025-12-05,Engine Repair,5365.55,Repair completed,30221
+71721,2025-05-26,Routine Service,8007.31,Preventive maintenance,30044
+71722,2025-03-14,Oil Change,16022.97,Wear and tear inspection,30391
+71723,2024-02-14,Brake Inspection,6860.78,Repair completed,30122
+71724,2024-01-25,Brake Inspection,23247.03,Wear and tear inspection,30308
+71725,2024-04-07,General Inspection,20332.92,Scheduled service,30125
+71726,2026-11-13,Routine Service,16460.98,Wear and tear inspection,30207
+71727,2024-07-15,Engine Repair,20009.91,Scheduled service,30161
+71728,2026-03-04,Tyre Replacement,9734.78,Part replacement,30084
+71729,2025-09-08,Routine Service,9919.57,Repair completed,30249
+71730,2026-09-18,Brake Inspection,19392.71,Wear and tear inspection,30095
+71731,2025-03-23,Routine Service,11871.4,Preventive maintenance,30229
+71732,2026-10-02,General Inspection,9908.2,Scheduled service,30143
+71733,2024-03-11,Routine Service,12109.21,Repair completed,30098
+71734,2024-04-24,Oil Change,16646.85,Preventive maintenance,30205
+71735,2025-06-17,Routine Service,22143.6,Preventive maintenance,30275
+71736,2025-11-06,Engine Repair,15380.5,Wear and tear inspection,30271
+71737,2024-04-24,Tyre Replacement,2712.58,Wear and tear inspection,30140
+71738,2025-12-19,Brake Inspection,8150.98,Repair completed,30081
+71739,2024-03-30,Oil Change,7991.01,Part replacement,30184
+71740,2025-04-17,Routine Service,9017.55,Preventive maintenance,30326
+71741,2026-03-21,Tyre Replacement,14974.3,Part replacement,30281
+71742,2024-04-26,Oil Change,8633.34,Wear and tear inspection,30128
+71743,2025-06-03,Brake Inspection,1915.22,Repair completed,30156
+71744,2025-07-20,Engine Repair,18330.47,Part replacement,30388
+71745,2024-02-01,Routine Service,17472.74,Part replacement,30035
+71746,2025-12-17,Engine Repair,24830.46,Wear and tear inspection,30197
+71747,2026-06-13,Engine Repair,6850.85,Scheduled service,30054
+71748,2024-07-09,Oil Change,21294.6,Preventive maintenance,30336
+71749,2025-07-16,Brake Inspection,15587.43,Wear and tear inspection,30371
+71750,2026-07-26,General Inspection,14965.65,Repair completed,30362
+71751,2026-05-16,Engine Repair,22988.87,Repair completed,30374
+71752,2024-06-18,Oil Change,3227.09,Wear and tear inspection,30188
+71753,2026-02-21,Brake Inspection,8666.92,Wear and tear inspection,30134
+71754,2025-11-03,Engine Repair,22393.25,Preventive maintenance,30004
+71755,2024-01-31,Oil Change,18737.27,Scheduled service,30100
+71756,2025-09-04,Routine Service,8136.57,Repair completed,30062
+71757,2024-06-14,Tyre Replacement,14013.22,Repair completed,30328
+71758,2024-03-18,Brake Inspection,2817.74,Wear and tear inspection,30379
+71759,2026-05-22,General Inspection,2873.54,Repair completed,30133
+71760,2025-06-04,Engine Repair,13564.5,Preventive maintenance,30355
+71761,2024-05-09,General Inspection,11794.19,Preventive maintenance,30222
+71762,2023-11-25,Routine Service,21223.72,Part replacement,30348
+71763,2025-02-27,Routine Service,4431.2,Part replacement,30226
+71764,2023-12-22,Tyre Replacement,9132.06,Wear and tear inspection,30251
+71765,2023-12-19,Oil Change,22371.6,Wear and tear inspection,30333
+71766,2024-01-09,Routine Service,7919.98,Preventive maintenance,30148
+71767,2026-11-05,Engine Repair,725.15,Part replacement,30042
+71768,2026-11-12,General Inspection,21820.43,Repair completed,30013
+71769,2024-11-19,General Inspection,7698.91,Repair completed,30312
+71770,2026-02-28,Oil Change,11569.38,Preventive maintenance,30346
+71771,2024-11-13,Brake Inspection,9763.43,Wear and tear inspection,30085
+71772,2024-02-29,General Inspection,21126.71,Scheduled service,30123
+71773,2025-05-18,Routine Service,15006.19,Scheduled service,30045
+71774,2026-11-10,Engine Repair,7624.59,Preventive maintenance,30126
+71775,2025-05-29,Routine Service,8379.28,Preventive maintenance,30073
+71776,2024-12-02,Tyre Replacement,18598.23,Wear and tear inspection,30157
+71777,2026-01-27,General Inspection,20927.76,Repair completed,30252
+71778,2026-02-14,Engine Repair,11489.43,Repair completed,30336
+71779,2026-11-11,Engine Repair,19332.91,Preventive maintenance,30310
+71780,2025-04-18,Tyre Replacement,8217.29,Wear and tear inspection,30045
+71781,2024-08-22,Engine Repair,19887.14,Repair completed,30282
+71782,2024-09-22,Tyre Replacement,11954.38,Preventive maintenance,30093
+71783,2024-10-31,Routine Service,5892.9,Preventive maintenance,30219
+71784,2026-09-15,Brake Inspection,4875.7,Wear and tear inspection,30366
+71785,2025-11-07,Routine Service,11684.34,Part replacement,30319
+71786,2026-06-18,Oil Change,10410.01,Wear and tear inspection,30140
+71787,2025-02-22,Engine Repair,19766.69,Repair completed,30188
+71788,2025-03-11,General Inspection,10081.98,Wear and tear inspection,30161
+71789,2024-04-27,Oil Change,3509.2,Repair completed,30161
+71790,2025-03-03,General Inspection,1709.36,Repair completed,30097
+71791,2024-01-13,Routine Service,20729.99,Preventive maintenance,30288
+71792,2026-10-21,Oil Change,21852.73,Repair completed,30348
+71793,2026-01-16,Routine Service,10591.4,Repair completed,30079
+71794,2026-01-07,Brake Inspection,24523.9,Wear and tear inspection,30105
+71795,2025-10-31,General Inspection,17466.04,Scheduled service,30120
+71796,2025-11-11,Brake Inspection,24469.05,Part replacement,30024
+71797,2025-08-16,Engine Repair,16972.9,Part replacement,30168
+71798,2024-08-27,Oil Change,16424.89,Scheduled service,30206
+71799,2025-02-19,Tyre Replacement,9106.25,Preventive maintenance,30314
+71800,2026-07-06,Tyre Replacement,8535.56,Repair completed,30231
+71801,2024-01-23,Oil Change,1923.46,Repair completed,30033
+71802,2024-01-01,Engine Repair,1404.81,Part replacement,30301
+71803,2025-06-16,Tyre Replacement,18570.08,Preventive maintenance,30185
+71804,2024-05-31,Brake Inspection,16843.16,Repair completed,30216
+71805,2026-11-03,Tyre Replacement,1123.34,Wear and tear inspection,30034
+71806,2025-09-26,Engine Repair,24208.52,Wear and tear inspection,30385
+71807,2024-01-30,Routine Service,15732.64,Repair completed,30378
+71808,2026-08-07,Oil Change,2090.29,Wear and tear inspection,30306
+71809,2024-10-29,Tyre Replacement,10258.52,Repair completed,30299
+71810,2025-05-29,Oil Change,11751.13,Preventive maintenance,30239
+71811,2026-10-14,Engine Repair,12250.88,Scheduled service,30210
+71812,2024-04-28,Brake Inspection,17220.31,Repair completed,30140
+71813,2024-04-05,Oil Change,9191.57,Wear and tear inspection,30253
+71814,2026-09-11,Brake Inspection,22688.74,Preventive maintenance,30318
+71815,2026-01-27,Oil Change,7209.63,Scheduled service,30335
+71816,2026-06-05,Engine Repair,4260.57,Preventive maintenance,30372
+71817,2025-09-20,Brake Inspection,20253.34,Scheduled service,30182
+71818,2025-08-06,General Inspection,21232.49,Repair completed,30383
+71819,2026-05-14,Brake Inspection,12600.99,Wear and tear inspection,30233
+71820,2026-09-16,Engine Repair,22345.64,Repair completed,30242
+71821,2024-04-10,Tyre Replacement,19981.14,Wear and tear inspection,30344
+71822,2025-07-13,Routine Service,21435.56,Repair completed,30381
+71823,2024-09-03,Tyre Replacement,5033.7,Scheduled service,30225
+71824,2024-12-22,Brake Inspection,23363.09,Part replacement,30162
+71825,2024-02-09,Tyre Replacement,3517.65,Wear and tear inspection,30072
+71826,2024-12-10,Routine Service,6905.0,Repair completed,30074
+71827,2026-08-24,Tyre Replacement,19831.94,Scheduled service,30183
+71828,2026-08-25,Brake Inspection,22856.57,Preventive maintenance,30008
+71829,2026-05-08,General Inspection,23711.04,Part replacement,30120
+71830,2026-08-03,Brake Inspection,24338.39,Wear and tear inspection,30227
+71831,2024-03-14,Routine Service,15158.1,Scheduled service,30346
+71832,2024-01-22,Routine Service,4102.07,Wear and tear inspection,30037
+71833,2026-05-05,Routine Service,14692.54,Scheduled service,30280
+71834,2026-08-14,Tyre Replacement,4184.11,Repair completed,30194
+71835,2026-03-27,Routine Service,4124.16,Repair completed,30081
+71836,2024-10-13,Routine Service,16861.75,Wear and tear inspection,30156
+71837,2026-01-06,Engine Repair,15689.34,Repair completed,30086
+71838,2025-11-12,Engine Repair,6143.4,Preventive maintenance,30179
+71839,2026-04-09,Oil Change,22964.4,Wear and tear inspection,30358
+71840,2025-11-03,Brake Inspection,2104.75,Preventive maintenance,30221
+71841,2026-10-31,Oil Change,1018.07,Scheduled service,30383
+71842,2026-02-16,Engine Repair,12610.08,Preventive maintenance,30167
+71843,2024-10-23,General Inspection,5284.3,Scheduled service,30042
+71844,2023-12-18,Brake Inspection,24919.64,Part replacement,30089
+71845,2025-01-23,Engine Repair,5974.03,Scheduled service,30205
+71846,2024-09-24,General Inspection,1945.66,Repair completed,30067
+71847,2025-06-04,Brake Inspection,22148.32,Wear and tear inspection,30076
+71848,2025-12-16,General Inspection,20585.05,Wear and tear inspection,30350
+71849,2026-09-20,General Inspection,2004.45,Part replacement,30372
+71850,2026-09-09,General Inspection,11878.86,Part replacement,30202
+71851,2025-10-29,Engine Repair,16961.76,Repair completed,30307
+71852,2025-11-17,General Inspection,17785.08,Scheduled service,30081
+71853,2025-03-07,Brake Inspection,24394.0,Wear and tear inspection,30156
+71854,2026-06-04,Engine Repair,8492.43,Part replacement,30288
+71855,2025-03-17,Routine Service,6581.57,Preventive maintenance,30244
+71856,2024-06-06,Tyre Replacement,23486.2,Preventive maintenance,30369
+71857,2026-10-19,Brake Inspection,16521.69,Wear and tear inspection,30383
+71858,2025-07-20,Oil Change,4213.3,Wear and tear inspection,30376
+71859,2026-10-17,Routine Service,8226.4,Part replacement,30388
+71860,2026-09-29,Engine Repair,11791.34,Preventive maintenance,30378
+71861,2026-01-23,General Inspection,2207.73,Scheduled service,30051
+71862,2025-02-15,Tyre Replacement,8382.46,Repair completed,30066
+71863,2024-04-18,Oil Change,14686.74,Scheduled service,30088
+71864,2024-03-21,General Inspection,16035.19,Repair completed,30379
+71865,2024-04-27,General Inspection,9091.33,Part replacement,30276
+71866,2026-09-14,Oil Change,20593.41,Scheduled service,30097
+71867,2026-07-18,Brake Inspection,22566.21,Wear and tear inspection,30355
+71868,2026-02-18,Tyre Replacement,3410.89,Wear and tear inspection,30289
+71869,2026-02-21,Tyre Replacement,7308.08,Repair completed,30123
+71870,2024-08-07,Engine Repair,19774.45,Repair completed,30206
+71871,2024-04-25,General Inspection,6535.75,Wear and tear inspection,30161
+71872,2024-07-20,Oil Change,19429.91,Wear and tear inspection,30391
+71873,2025-04-12,Routine Service,2978.33,Part replacement,30028
+71874,2026-04-21,Brake Inspection,6588.39,Preventive maintenance,30161
+71875,2026-08-18,Tyre Replacement,3259.6,Preventive maintenance,30037
+71876,2026-10-16,Engine Repair,7630.02,Wear and tear inspection,30035
+71877,2026-01-03,Brake Inspection,17818.73,Preventive maintenance,30145
+71878,2025-01-22,Oil Change,7458.28,Part replacement,30087
+71879,2025-04-19,Tyre Replacement,24176.78,Wear and tear inspection,30362
+71880,2026-02-16,Routine Service,5114.13,Preventive maintenance,30021
+71881,2025-02-16,Engine Repair,10664.07,Part replacement,30241
+71882,2026-05-10,Routine Service,3560.75,Part replacement,30296
+71883,2025-09-17,Brake Inspection,636.64,Preventive maintenance,30001
+71884,2026-03-21,Routine Service,10128.14,Scheduled service,30122
+71885,2026-01-23,Brake Inspection,4721.55,Part replacement,30397
+71886,2026-04-30,General Inspection,15780.77,Repair completed,30386
+71887,2026-04-19,Oil Change,2417.18,Repair completed,30286
+71888,2026-07-30,Routine Service,23001.84,Part replacement,30137
+71889,2024-05-12,Oil Change,16282.79,Repair completed,30312
+71890,2024-01-04,Tyre Replacement,23643.69,Preventive maintenance,30182
+71891,2024-05-31,Oil Change,23587.11,Scheduled service,30041
+71892,2023-11-25,General Inspection,18363.5,Scheduled service,30200
+71893,2024-01-17,General Inspection,21247.4,Scheduled service,30220
+71894,2026-09-19,Tyre Replacement,7357.91,Part replacement,30080
+71895,2026-09-06,Routine Service,7085.13,Wear and tear inspection,30180
+71896,2024-10-13,Brake Inspection,1952.01,Repair completed,30191
+71897,2024-03-21,Routine Service,3632.92,Preventive maintenance,30172
+71898,2024-09-06,Oil Change,7376.62,Repair completed,30208
+71899,2024-07-07,Brake Inspection,5295.16,Scheduled service,30089
+71900,2025-07-21,Engine Repair,14236.79,Repair completed,30220
+71901,2024-07-06,Tyre Replacement,22681.9,Part replacement,30297
+71902,2024-08-25,Oil Change,8872.75,Scheduled service,30055
+71903,2025-02-11,Routine Service,2288.76,Repair completed,30107
+71904,2026-05-12,Routine Service,24693.83,Preventive maintenance,30009
+71905,2024-06-23,Oil Change,17960.86,Preventive maintenance,30356
+71906,2024-10-26,Routine Service,9845.79,Part replacement,30173
+71907,2024-11-30,Brake Inspection,7680.29,Repair completed,30167
+71908,2026-10-03,General Inspection,8218.17,Repair completed,30333
+71909,2025-02-10,Routine Service,23902.78,Part replacement,30050
+71910,2024-08-09,Routine Service,5294.62,Part replacement,30220
+71911,2024-10-20,Oil Change,3161.6,Scheduled service,30063
+71912,2024-11-09,Routine Service,17446.8,Scheduled service,30322
+71913,2025-01-29,Tyre Replacement,1096.92,Preventive maintenance,30228
+71914,2024-04-28,Brake Inspection,19459.43,Part replacement,30057
+71915,2026-03-03,General Inspection,21247.69,Part replacement,30103
+71916,2024-03-30,Oil Change,11194.91,Wear and tear inspection,30346
+71917,2025-08-20,Brake Inspection,24770.26,Wear and tear inspection,30396
+71918,2026-01-07,Tyre Replacement,14731.91,Scheduled service,30020
+71919,2026-09-09,Oil Change,21545.0,Scheduled service,30210
+71920,2026-03-24,Engine Repair,2846.09,Scheduled service,30177
+71921,2026-04-12,Oil Change,14419.0,Part replacement,30098
+71922,2024-08-12,Oil Change,16341.04,Repair completed,30302
+71923,2026-10-03,Engine Repair,11284.18,Wear and tear inspection,30061
+71924,2024-06-05,Engine Repair,5466.61,Scheduled service,30156
+71925,2025-07-07,Engine Repair,7548.13,Scheduled service,30102
+71926,2025-10-11,Engine Repair,7353.17,Part replacement,30041
+71927,2026-05-13,General Inspection,24705.67,Part replacement,30298
+71928,2024-01-09,Brake Inspection,18947.54,Repair completed,30183
+71929,2026-04-29,General Inspection,24257.64,Scheduled service,30270
+71930,2025-11-28,General Inspection,2765.59,Part replacement,30172
+71931,2024-02-19,Routine Service,13837.26,Wear and tear inspection,30162
+71932,2024-12-23,Tyre Replacement,19295.72,Repair completed,30011
+71933,2025-07-25,Oil Change,14005.9,Part replacement,30287
+71934,2024-01-06,Brake Inspection,1939.31,Part replacement,30239
+71935,2026-11-21,Brake Inspection,21784.91,Repair completed,30022
+71936,2024-08-13,General Inspection,14210.36,Scheduled service,30188
+71937,2025-12-31,Routine Service,9270.12,Wear and tear inspection,30050
+71938,2025-03-19,Engine Repair,23731.37,Scheduled service,30064
+71939,2024-05-01,Brake Inspection,2216.07,Scheduled service,30260
+71940,2025-06-15,Engine Repair,19792.48,Preventive maintenance,30202
+71941,2026-05-07,General Inspection,20985.5,Preventive maintenance,30190
+71942,2024-09-12,Oil Change,10214.27,Wear and tear inspection,30033
+71943,2024-09-28,Tyre Replacement,8802.83,Preventive maintenance,30167
+71944,2025-10-23,Routine Service,8022.86,Preventive maintenance,30017
+71945,2025-04-03,Oil Change,3917.0,Wear and tear inspection,30099
+71946,2025-02-07,Oil Change,11848.96,Part replacement,30107
+71947,2024-07-20,Routine Service,11589.25,Wear and tear inspection,30043
+71948,2024-02-07,Brake Inspection,20659.27,Part replacement,30183
+71949,2026-09-12,Engine Repair,6795.06,Preventive maintenance,30399
+71950,2026-05-29,Brake Inspection,18731.5,Wear and tear inspection,30110
+71951,2025-12-09,Oil Change,14849.48,Part replacement,30022
+71952,2024-10-22,Oil Change,2525.56,Part replacement,30298
+71953,2024-12-31,Oil Change,8515.75,Part replacement,30034
+71954,2025-03-01,Engine Repair,8192.85,Scheduled service,30029
+71955,2026-05-24,General Inspection,7409.61,Preventive maintenance,30048
+71956,2024-04-27,Tyre Replacement,8359.74,Repair completed,30121
+71957,2026-02-13,Brake Inspection,23566.0,Preventive maintenance,30079
+71958,2026-10-10,Routine Service,22530.41,Wear and tear inspection,30220
+71959,2026-06-23,Routine Service,16583.15,Wear and tear inspection,30391
+71960,2024-12-27,General Inspection,12774.52,Scheduled service,30338
+71961,2025-07-18,Brake Inspection,23848.88,Preventive maintenance,30094
+71962,2023-12-22,Oil Change,9914.0,Preventive maintenance,30345
+71963,2024-03-07,Oil Change,2120.16,Part replacement,30169
+71964,2024-08-07,Engine Repair,6354.01,Part replacement,30081
+71965,2024-10-08,Routine Service,14402.05,Repair completed,30262
+71966,2024-07-18,Engine Repair,2722.66,Wear and tear inspection,30145
+71967,2025-10-19,Oil Change,6842.54,Part replacement,30230
+71968,2026-07-13,Tyre Replacement,18928.2,Preventive maintenance,30266
+71969,2026-10-31,Oil Change,13771.09,Wear and tear inspection,30323
+71970,2025-05-16,Engine Repair,2319.11,Scheduled service,30205
+71971,2024-03-19,Routine Service,24928.74,Wear and tear inspection,30265
+71972,2026-08-16,General Inspection,20745.76,Preventive maintenance,30094
+71973,2026-06-30,Routine Service,15500.51,Repair completed,30028
+71974,2024-04-09,Oil Change,6725.97,Preventive maintenance,30093
+71975,2024-01-14,Routine Service,5454.59,Preventive maintenance,30218
+71976,2024-01-23,Brake Inspection,2329.61,Preventive maintenance,30122
+71977,2024-12-15,General Inspection,22737.08,Preventive maintenance,30245
+71978,2024-02-14,Brake Inspection,11525.8,Repair completed,30372
+71979,2026-04-29,Brake Inspection,14877.94,Part replacement,30106
+71980,2025-03-22,Brake Inspection,20778.98,Part replacement,30357
+71981,2025-05-12,Engine Repair,1584.2,Scheduled service,30020
+71982,2025-07-07,Engine Repair,12826.03,Scheduled service,30088
+71983,2024-01-14,Oil Change,15402.86,Preventive maintenance,30336
+71984,2026-11-22,Engine Repair,21235.42,Repair completed,30301
+71985,2024-07-23,Brake Inspection,16932.66,Repair completed,30238
+71986,2025-09-05,General Inspection,3384.44,Preventive maintenance,30146
+71987,2024-08-26,Engine Repair,4914.61,Part replacement,30290
+71988,2025-11-06,Oil Change,11134.88,Repair completed,30119
+71989,2026-06-19,Brake Inspection,7363.29,Scheduled service,30149
+71990,2026-07-19,Brake Inspection,19641.42,Repair completed,30172
+71991,2026-10-20,General Inspection,6984.55,Preventive maintenance,30099
+71992,2025-06-18,Tyre Replacement,4730.3,Wear and tear inspection,30373
+71993,2024-05-31,Engine Repair,20856.52,Scheduled service,30216
+71994,2026-05-19,Engine Repair,16514.5,Repair completed,30151
+71995,2026-11-21,Routine Service,21591.24,Part replacement,30114
+71996,2026-11-21,Routine Service,24797.17,Wear and tear inspection,30336
+71997,2024-09-03,Engine Repair,23258.06,Part replacement,30270
+71998,2026-02-24,Oil Change,17021.28,Wear and tear inspection,30341
+71999,2025-06-15,General Inspection,11146.91,Scheduled service,30015
+72000,2026-07-08,General Inspection,18057.66,Scheduled service,30043

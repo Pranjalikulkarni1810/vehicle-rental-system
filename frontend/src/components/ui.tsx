@@ -126,8 +126,8 @@ export function Pager({ page, total, pageSize, onPage }: {
 export function SyntheticNotice() {
   return (
     <p className="mt-10 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
-      All machine-learning results on these pages come from models trained on <strong>synthetic data</strong> generated
-      by our own simulator. They show how the methods work; they are not real-world accuracy figures.
+      All machine-learning results on these pages come from models trained on the team dataset, which is{" "}
+      <strong>synthetic</strong> (randomly generated). They show how the methods work; they are not real-world accuracy figures.
     </p>
   );
 }

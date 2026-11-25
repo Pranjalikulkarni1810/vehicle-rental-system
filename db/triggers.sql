@@ -81,11 +81,15 @@ BEGIN
   END IF;
 END $$
 
+-- Legacy import: the teammates' dataset contains COMPLETED trips that break
+-- these driver rules (a driver on two trips at once, months over the hour
+-- cap). They are recorded history, so the importer loads them with the
+-- session variable @legacy_import = 1. Every new trip is always checked.
 DROP TRIGGER IF EXISTS trg_trip_driver_checks_ins $$
 CREATE TRIGGER trg_trip_driver_checks_ins BEFORE INSERT ON Trip
 FOR EACH ROW
 BEGIN
-  IF NEW.Driver_ID IS NOT NULL AND NEW.Status <> 'Cancelled' THEN
+  IF NEW.Driver_ID IS NOT NULL AND NEW.Status <> 'Cancelled' AND COALESCE(@legacy_import, 0) = 0 THEN
     CALL sp_check_driver_for_trip(NEW.Driver_ID, NEW.Booking_ID, NULL);
   END IF;
 END $$

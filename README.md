@@ -1,7 +1,9 @@
-# Intelligent Vehicle Rental System (Bengaluru)
+# Intelligent Vehicle Rental System
 
-A web platform for a vehicle rental company with 8 branches in Bengaluru, built for a
-**Database Management Systems** course project.
+A web platform for a vehicle rental company with 20 branches in 20 Indian cities, built for a
+**Database Management Systems** course project. It runs on the **team dataset** in `data/dataset/`
+(8 tables: 20 branches, 5,000 customers, 400 vehicles, 200 drivers, 50,000 bookings, 35,000 trips,
+2,000 maintenance records, 25,000 ratings).
 
 - **Customers** search, see a dynamic price with an explanation, book, cancel and rate trips.
 - **Branch staff** start and complete trips at the counter.
@@ -11,10 +13,11 @@ A web platform for a vehicle rental company with 8 branches in Bengaluru, built 
 - **Hybrid database**: MySQL 8.4 (normalized tables, views, functions, procedures, triggers, row locking)
   plus MongoDB 7 (comments with sentiment, quote events, lost demand, audit log, ML logs).
 
-> **Honesty notes.** All data is **synthetic**, produced by our own simulator (`backend/app/seed/generate.py`).
-> The ML metrics only show how well the models recover the patterns we put into that simulator; they are
-> **not real-world accuracy**. Branch coordinates are approximate, street addresses and phone numbers are
-> made up, every business constant is our own assumption, and **payment is a mock** (nothing is charged).
+> **Honesty notes.** The team dataset is **synthetic** (randomly generated), so the ML metrics are **not
+> real-world accuracy**, and because the data has few patterns the models are only about as good as simple
+> baselines (see [docs/ML.md](docs/ML.md)). Columns the application needs but the dataset does not have were
+> filled in a documented way (see "How the dataset is loaded" below). Branch coordinates are approximate city
+> centres, every business constant is our own assumption, and **payment is a mock** (nothing is charged).
 
 ---
 
@@ -70,7 +73,7 @@ scripts\run.ps1
 |---|---|
 | `make up` | starts MySQL 8.4 (port **3307**) and MongoDB 7 (port **27018**) in Docker |
 | `make setup` | creates `.env`, a Python virtual environment, installs Python and npm packages, creates all tables, views, functions, procedures and triggers |
-| `make seed` | generates ~18 months of synthetic history (≈19,000 bookings), trains the models, runs the nightly job, prepares the demo scenario and prints a report with sanity checks |
+| `make seed` | rebuilds the database, loads the team dataset from `data/dataset/` (≈20 seconds), trains the models, runs the nightly job, prepares the demo scenario and prints a report with sanity checks |
 | `make dev` | starts the API on http://localhost:8000 (docs at `/docs`) and the web app on http://localhost:5173 |
 
 Ports 3307/27018 are used instead of 3306/27017 so the containers never clash with a database you may
@@ -90,10 +93,10 @@ session to UTC itself. Then run the same commands without `make up`.
 |---|---|---|
 | Customer | `demo@rental.test` | `Demo@1234` |
 | Admin | `admin` | `Admin@1234` |
-| Branch staff (Indiranagar) | `staff_indiranagar` | `Staff@1234` |
+| Branch staff (Bengaluru Central Branch) | `staff_bengaluru` | `Staff@1234` |
 
 Customers log in at http://localhost:5173/login, staff and admins at http://localhost:5173/admin/login.
-The 1,200 synthetic customers have random passwords that nobody knows; they exist only as history.
+The 5,000 dataset customers have no known password (the dataset has none); they exist as history.
 
 The 10-minute evaluator script is in [docs/DEMO.md](docs/DEMO.md). Reset the demo at any time with
 `make demo-reset` (Windows: `scripts\demo_reset.ps1`). To rehearse all 7 steps automatically first, run
@@ -103,36 +106,57 @@ The 10-minute evaluator script is in [docs/DEMO.md](docs/DEMO.md). Reset the dem
 
 | Command | What it runs |
 |---|---|
-| `make test` | backend `pytest` (DB, unit, API, ML: 120 tests) + frontend `vitest` |
+| `make test` | backend `pytest` (DB, unit, API, ML: 121 tests) + frontend `vitest` |
 | `make e2e` | Playwright browser test: register → search → book → staff start/complete → rate (needs the API on :8000) |
-| `scripts/verify_all.sh` / `scripts\verify_all.ps1` | everything above on separate `*_verify` databases, plus seed, training, nightly job, demo rehearsal and an HTTP smoke test; prints a PASS/FAIL table |
+| `scripts/verify_all.sh` / `scripts\verify_all.ps1` | everything above on separate `*_verify` databases, plus a dataset import (last 120 days + future bookings), training, nightly job, demo rehearsal and an HTTP smoke test; prints a PASS/FAIL table |
 
 The database tests use throw-away databases (`vehicle_rental_test`, `vehicle_rental_logs_test`); they never
 touch your demo data. For the browser test run `npx playwright install chromium` once inside `frontend/`.
 
-## 5. Reference data (seeded; see `db/seed_policy.sql`)
+## 5. How the dataset is loaded (`backend/app/seed/import_dataset.py`)
 
-**Vehicle types** (`Vehicle_Type_Cost` table; operating cost and service reserve are our **assumptions**):
+Everything in the dataset is copied as is. The application needs a few columns the dataset does not have;
+each is filled in one documented way:
 
-| Type | Seats | Base ₹/km | Operating cost ₹/km | Service reserve ₹/km |
-|---|---|---|---|---|
-| Scooter | 2 | 4 | 1.5 | 0.4 |
-| Bike | 2 | 5 | 2.0 | 0.5 |
-| Hatchback | 5 | 9 | 4.0 | 0.8 |
-| Sedan | 5 | 11 | 4.8 | 0.9 |
-| SUV | 7 | 15 | 7.0 | 1.3 |
-| Jeep | 5 | 16 | 7.5 | 1.4 |
+| Dataset | Application | How it is filled |
+|---|---|---|
+| `BRANCH.Address` "12 Main Road, Bengaluru" | `Street` + `City` | street part only (the city is already in `City`); see the normalization |
+| no coordinates or capacities | `Latitude`, `Longitude`, capacities | approximate city-centre coordinates; 12 two-wheelers, 30 four-wheelers, 15 drivers per branch |
+| `VEHICLE.Base_Rate` (₹ per **day**) | `Per_KM_Price_Basic` | Base_Rate ÷ 80, so a day of up to 80 km costs exactly the day rate |
+| `VEHICLE.Seating_Cap` | `Vehicle_Type.Seating_Cap` | seats depend on the type (normalization: Type → Seating_Cap) |
+| no mileage, year, fuel | `Mileage_KM`, `Year_Mfg`, `Fuel_Type` | mileage = km of the vehicle's trips; year and fuel not recorded (NULL) |
+| no service schedule | `Next_Service_KM`, `Last_Service_Date` | the service clock starts at import (maintenance rows are kept as history) |
+| `DRIVER` without salary/phone, "On Leave" | `Monthly_Salary`, `Phone`, `Availability` | ₹22,000; NULL; OffDuty |
+| `CUSTOMER` without licence expiry or password | `Licence_Expiry`, `Password_Hash` | NULL (not checked); unusable password |
+| booking dates without time | `Start_Date`, `End_Date` | completed: the trip's real times; others: 09:00 IST |
+| Pending / Confirmed | Reserved | 4,067 future bookings that overlap an earlier booking of the same car are imported as **Cancelled** |
+| `RATING.Score` (one score) | car, driver and value scores | the one score is used for all three |
 
-**Branches** (coordinates approximate, addresses invented): Indiranagar, Koramangala, Whitefield,
-Electronic City, Jayanagar, Hebbal, Majestic (City Railway Station), Kempegowda Airport, with the
-capacities of the specification. All 35 business constants live in the `Policy` table.
+Two known problems of the dataset's **history** are kept as recorded and reported as warnings by
+`python -m app.seed.report`: drivers on two trips at once (25,704 pairs) and driver-months over the hour
+cap. They are loaded with the session flag `@legacy_import` (see `db/triggers.sql`); every new trip is
+checked by the triggers.
+
+**Vehicle types** (`Vehicle_Type` table; base rate = median day rate of the type ÷ 80; operating cost
+40 % and service reserve 8 % of it are our **assumptions**):
+
+| Type | Class | Seats | Base ₹/km | Operating cost ₹/km | Service reserve ₹/km |
+|---|---|---|---|---|---|
+| Two-Wheeler | TwoWheeler | 2 | 8.75 | 3.50 | 0.70 |
+| Hatchback | FourWheeler | 5 | 23.15 | 9.26 | 1.85 |
+| Sedan | FourWheeler | 5 | 30.00 | 12.00 | 2.40 |
+| MUV | FourWheeler | 7 | 40.55 | 16.22 | 3.24 |
+| SUV | FourWheeler | 7 | 44.30 | 17.72 | 3.54 |
+
+All 36 business constants live in the `Policy` table.
 
 ## 6. Project map
 
 | Folder | Contents |
 |---|---|
 | `db/` | `schema.sql`, `views.sql`, `routines.sql`, `triggers.sql`, `seed_policy.sql`, `queries_for_viva.sql` |
-| `backend/app/` | FastAPI app: `routers/`, `services/` (pricing, search, booking, drivers, rating rules), `ml/` (models), `seed/` (generator, demo), `jobs/` (nightly) |
+| `backend/app/` | FastAPI app: `routers/`, `services/` (pricing, search, booking, drivers, rating rules), `ml/` (models), `seed/` (dataset importer, demo scenario, report), `jobs/` (nightly) |
+| `data/dataset/` | the team dataset (8 CSV files), loaded by `python -m app.seed.import_dataset` |
 | `backend/tests/` | `db/` triggers + procedures + concurrency, `unit/`, `api/`, `ml/` |
 | `frontend/src/` | React app: `pages/customer`, `pages/admin`, `components`, `api/client.ts` |
 | `docs/` | decisions, ER diagram, normalization, API, ML, demo script, viva Q&A, acceptance checklist, final report |

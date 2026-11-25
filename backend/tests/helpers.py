@@ -65,14 +65,14 @@ def add_branch(name: str, lat: float, lng: float) -> int:
     )
 
 
-def add_vehicle(reg: str, vtype: str, branch: int, seats: int = 5, price: float = 11.0, mileage: int = 10000,
+def add_vehicle(reg: str, vtype: str, branch: int, price: float = 30.0, mileage: int = 10000,
                 next_service: int = 14000, year: int = 2022, condition: str = "Good",
                 last_service: date | None = None) -> int:
     return mysql.execute(
-        "INSERT INTO Vehicle (Reg_No, Type, Seating_Cap, Fuel_Type, Year_Mfg, Mileage_KM, Next_Service_KM, "
+        "INSERT INTO Vehicle (Reg_No, Type, Fuel_Type, Year_Mfg, Mileage_KM, Next_Service_KM, "
         "Last_Service_Date, Per_KM_Price_Basic, Vehicle_Condition, Branch_ID) "
-        "VALUES (:r, :t, :s, 'Petrol', :y, :m, :ns, :ls, :p, :c, :b)",
-        {"r": reg, "t": vtype, "s": seats, "y": year, "m": mileage, "ns": next_service,
+        "VALUES (:r, :t, 'Petrol', :y, :m, :ns, :ls, :p, :c, :b)",
+        {"r": reg, "t": vtype, "y": year, "m": mileage, "ns": next_service,
          "ls": last_service or (date.today() - timedelta(days=30)), "p": price, "c": condition, "b": branch},
     )
 
@@ -133,8 +133,8 @@ def seed_minimal() -> Seeded:
     s.branch_b = add_branch("Majestic (City Railway Station)", 12.9767, 77.5713)
     s.sedan1 = add_vehicle("KA03MK0001", "Sedan", s.branch_a)
     s.sedan2 = add_vehicle("KA03MK0002", "Sedan", s.branch_a)
-    s.scooter = add_vehicle("KA03MK0003", "Scooter", s.branch_a, seats=2, price=4.0)
-    s.suv_b = add_vehicle("KA03MK0004", "SUV", s.branch_b, seats=7, price=15.0)
+    s.scooter = add_vehicle("KA03MK0003", "Two-Wheeler", s.branch_a, price=8.75)
+    s.suv_b = add_vehicle("KA03MK0004", "SUV", s.branch_b, price=44.30)
     s.customer = add_customer("Asha Rao", "asha@test.in", "9811111111", "KA0120200001", date(2032, 1, 1))
     s.customer2 = add_customer("Ravi Kumar", "ravi@test.in", "9822222222", "KA0120200002", date(2032, 1, 1))
     s.driver1 = add_driver("Driver One", "DL-A-0001", s.branch_a)

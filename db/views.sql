@@ -4,15 +4,18 @@
 -- because they depend on other columns plus "today".
 -- =====================================================================
 
--- Vehicle + its derived service information and class.
+-- Vehicle + its type facts (seats, class) + derived service information.
+-- Age_Years is NULL when the year of manufacture was not recorded.
 CREATE OR REPLACE VIEW v_vehicle_status AS
 SELECT v.*,
+       vt.Seating_Cap,
+       vt.Vehicle_Class,
        YEAR(UTC_DATE()) - v.Year_Mfg                         AS Age_Years,
        v.Next_Service_KM - v.Mileage_KM                      AS KMs_To_Service,
        CAST(fn_policy_num('SERVICE_INTERVAL_DAYS') AS SIGNED)
-         - DATEDIFF(UTC_DATE(), v.Last_Service_Date)         AS Days_To_Service,
-       CASE WHEN v.Type IN ('Scooter','Bike') THEN 'TwoWheeler' ELSE 'FourWheeler' END AS Vehicle_Class
-  FROM Vehicle v;
+         - DATEDIFF(UTC_DATE(), v.Last_Service_Date)         AS Days_To_Service
+  FROM Vehicle v
+  JOIN Vehicle_Type vt ON vt.Type = v.Type;
 
 -- Per customer: completed trips, money spent, current loyalty discount.
 CREATE OR REPLACE VIEW v_customer_stats AS
@@ -66,7 +69,7 @@ WITH trips AS (
     FROM Trip t
     JOIN Booking b            ON b.Booking_ID = t.Booking_ID
     JOIN Vehicle v            ON v.Vehicle_ID = b.Vehicle_ID
-    JOIN Vehicle_Type_Cost vtc ON vtc.Type = v.Type
+    JOIN Vehicle_Type vtc ON vtc.Type = v.Type
    WHERE t.Status = 'Completed'
    GROUP BY Month, b.Pickup_Branch_ID
 ),

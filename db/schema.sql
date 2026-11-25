@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS Customer (
   Email          VARCHAR(120) NOT NULL,
   Password_Hash  VARCHAR(255) NOT NULL,
   Licence_No     VARCHAR(20)  NOT NULL,
-  Licence_Expiry DATE         NOT NULL,
+  Licence_Expiry DATE         NULL,          -- NULL = not recorded (the dataset has no expiry dates)
   Discount_Flag  BOOLEAN      NOT NULL DEFAULT 0,
   Created_At     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT uq_customer_email   UNIQUE (Email),
@@ -49,16 +49,34 @@ CREATE TABLE IF NOT EXISTS Customer (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
+-- Vehicle_Type: facts that belong to the TYPE, not to each vehicle.
+-- The normalization of the dataset found Type -> Seating_Cap (a transitive
+-- dependency in VEHICLE), so seats live here, together with the class and
+-- the per-type rates and cost assumptions. Pricing (Python) and the profit
+-- view (SQL) both read this table, so the numbers live in one place.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS Vehicle_Type (
+  Type                   VARCHAR(30) PRIMARY KEY,
+  Vehicle_Class          ENUM('TwoWheeler','FourWheeler') NOT NULL,
+  Seating_Cap            TINYINT NOT NULL,
+  Base_Rate              DECIMAL(8,2) NOT NULL,    -- market price per km for this type
+  Operating_Cost_Per_KM  DECIMAL(6,2) NOT NULL,
+  Service_Reserve_Per_KM DECIMAL(6,2) NOT NULL,
+  CONSTRAINT ck_vt_seats    CHECK (Seating_Cap BETWEEN 1 AND 12),
+  CONSTRAINT ck_vt_positive CHECK (Base_Rate > 0 AND Operating_Cost_Per_KM >= 0 AND Service_Reserve_Per_KM >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
 -- Core table 3: Vehicle
 -- Branch_ID = where the vehicle is now (or where it was last dropped).
+-- Seating capacity is not stored here: it depends on Type (see Vehicle_Type).
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS Vehicle (
   Vehicle_ID              INT AUTO_INCREMENT PRIMARY KEY,
   Reg_No                  VARCHAR(12) NOT NULL,
-  Type                    ENUM('Scooter','Bike','Sedan','Hatchback','SUV','Jeep') NOT NULL,
-  Seating_Cap             TINYINT NOT NULL,
-  Fuel_Type               ENUM('Petrol','Diesel','CNG','Electric') NOT NULL,
-  Year_Mfg                YEAR NOT NULL,
+  Type                    VARCHAR(30) NOT NULL,
+  Fuel_Type               ENUM('Petrol','Diesel','CNG','Electric') NULL,   -- NULL = not recorded
+  Year_Mfg                YEAR NULL,                                       -- NULL = not recorded
   Mileage_KM              INT NOT NULL,
   Next_Service_KM         INT NOT NULL,
   Last_Service_Date       DATE NOT NULL,
@@ -69,7 +87,7 @@ CREATE TABLE IF NOT EXISTS Vehicle (
   Branch_ID               INT NOT NULL,
   CONSTRAINT uq_vehicle_reg UNIQUE (Reg_No),
   CONSTRAINT fk_vehicle_branch FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID) ON DELETE RESTRICT,
-  CONSTRAINT ck_vehicle_seats   CHECK (Seating_Cap BETWEEN 1 AND 12),
+  CONSTRAINT fk_vehicle_type   FOREIGN KEY (Type) REFERENCES Vehicle_Type(Type) ON UPDATE CASCADE,
   CONSTRAINT ck_vehicle_mileage CHECK (Mileage_KM >= 0),
   CONSTRAINT ck_vehicle_price   CHECK (Per_KM_Price_Basic > 0),
   CONSTRAINT ck_vehicle_mult    CHECK (Rating_Price_Multiplier BETWEEN 0.500 AND 1.500)
@@ -81,7 +99,7 @@ CREATE TABLE IF NOT EXISTS Vehicle (
 CREATE TABLE IF NOT EXISTS Driver (
   Driver_ID       INT AUTO_INCREMENT PRIMARY KEY,
   Name            VARCHAR(80) NOT NULL,
-  Phone           VARCHAR(15) NOT NULL,
+  Phone           VARCHAR(15) NULL,          -- NULL = not recorded
   Licence_No      VARCHAR(20) NOT NULL,
   Availability    ENUM('Available','OnTrip','OffDuty') NOT NULL DEFAULT 'Available',
   Monthly_Salary  DECIMAL(9,2) NOT NULL,
@@ -201,17 +219,6 @@ CREATE TABLE IF NOT EXISTS Policy (
   Policy_Key   VARCHAR(60)  PRIMARY KEY,
   Policy_Value VARCHAR(255) NOT NULL,
   Description  VARCHAR(200) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Per-type rates and cost assumptions. Single source of truth for both
--- the SQL profit view and the Python pricing engine.
-CREATE TABLE IF NOT EXISTS Vehicle_Type_Cost (
-  Type                   ENUM('Scooter','Bike','Sedan','Hatchback','SUV','Jeep') PRIMARY KEY,
-  Default_Seats          TINYINT NOT NULL,
-  Base_Rate              DECIMAL(8,2) NOT NULL,
-  Operating_Cost_Per_KM  DECIMAL(6,2) NOT NULL,
-  Service_Reserve_Per_KM DECIMAL(6,2) NOT NULL,
-  CONSTRAINT ck_vtc_positive CHECK (Base_Rate > 0 AND Operating_Cost_Per_KM >= 0 AND Service_Reserve_Per_KM >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- One row per model training run (metrics stored as JSON).

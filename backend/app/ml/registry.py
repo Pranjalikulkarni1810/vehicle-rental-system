@@ -21,6 +21,10 @@ from app.config import settings
 from app.db import mongo, mysql
 
 log = logging.getLogger(__name__)
+
+
+class NotEnoughData(ValueError):
+    """The data needed to train a model does not exist (the app then uses the model's fallback)."""
 _models_dir: Path = settings.models_path
 _cache: dict[str, tuple[str, Any]] = {}  # name -> (version, object)
 _lock = threading.Lock()
@@ -40,6 +44,20 @@ def models_dir() -> Path:
 def clear_cache() -> None:
     with _lock:
         _cache.clear()
+
+
+def remove_all() -> list[str]:
+    """Delete every saved model (used when the data is replaced: old models describe old data)."""
+    import shutil
+
+    removed = []
+    for name in ("forecast", "conversion", "rating"):
+        folder = _models_dir / name
+        if folder.exists():
+            shutil.rmtree(folder)
+            removed.append(name)
+    clear_cache()
+    return removed
 
 
 def save(name: str, obj: Any, metrics: dict[str, Any], rows_used: int, params: dict[str, Any] | None = None,

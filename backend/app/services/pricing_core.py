@@ -52,7 +52,7 @@ class PriceInputs:
     condition: str               # Vehicle.Vehicle_Condition
     age_years: int
     rating_multiplier: float     # Vehicle.Rating_Price_Multiplier
-    operating_cost_per_km: float  # Vehicle_Type_Cost
+    operating_cost_per_km: float  # Vehicle_Type
     service_reserve_per_km: float
     pickup: int
     drop: int

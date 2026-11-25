@@ -1,16 +1,16 @@
 // "/" - the search form. On submit the request goes into the URL, so results can be reloaded or shared.
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
 import type { Branch, VehicleType } from "../../api/types";
 import { ErrorState, Spinner } from "../../components/ui";
 import { localInputToUtc, rupees, toLocalInput } from "../../lib/format";
-import { type SearchForm, searchSchema, suggestKm } from "../../lib/validation";
+import { type SearchForm, searchSchemaFor, suggestKm } from "../../lib/validation";
 
-const ICONS: Record<string, string> = { Scooter: "🛵", Bike: "🏍️", Hatchback: "🚗", Sedan: "🚘", SUV: "🚙", Jeep: "🛻" };
+const ICONS: Record<string, string> = { "Two-Wheeler": "🛵", Hatchback: "🚗", Sedan: "🚘", SUV: "🚙", MUV: "🚐" };
 const PRICE_MAX = 50000;
 
 function defaultTimes(): { start: string; end: string } {
@@ -25,15 +25,19 @@ export default function SearchPage() {
   const types = useQuery({ queryKey: ["vehicle-types"], queryFn: () => api.get<VehicleType[]>("/api/vehicle-types") });
   const [sameDrop, setSameDrop] = useState(true);
   const times = defaultTimes();
+  const twoWheelerTypes = useMemo(
+    () => new Set((types.data ?? []).filter((t) => t.vehicle_class === "TwoWheeler").map((t) => t.type)),
+    [types.data],
+  );
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<SearchForm>({
-    resolver: zodResolver(searchSchema),
+    resolver: zodResolver(searchSchemaFor(twoWheelerTypes)),
     defaultValues: { min_seats: 1, start: times.start, end: times.end, est_km: 100, driver_requested: false,
       max_price: PRICE_MAX, pickup_branch_id: 0, drop_branch_id: 0 },
   });
   const vehicleType = watch("vehicle_type");
   const pickup = watch("pickup_branch_id");
   const maxPrice = watch("max_price");
-  const twoWheeler = vehicleType === "Scooter" || vehicleType === "Bike";
+  const twoWheeler = Boolean(vehicleType && twoWheelerTypes.has(vehicleType));
 
   useEffect(() => {
     if (sameDrop) setValue("drop_branch_id", Number(pickup));
@@ -58,8 +62,8 @@ export default function SearchPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-3xl font-semibold text-slate-900">Rent a vehicle in Bengaluru</h1>
-      <p className="mt-2 text-slate-600">8 branches, from scooters to SUVs. Prices adjust to demand, and returning customers save more.</p>
+      <h1 className="text-3xl font-semibold text-slate-900">Rent a vehicle across India</h1>
+      <p className="mt-2 text-slate-600">20 branches in 20 cities, from two-wheelers to SUVs. Prices adjust to demand, and returning customers save more.</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="card mt-6 space-y-5" noValidate>
         <fieldset>

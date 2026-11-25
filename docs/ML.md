@@ -1,31 +1,42 @@
 # The smart layer: four models
 
-> **Everything here is trained and tested on SYNTHETIC data from our own simulator**
-> (`backend/app/seed/generate.py`). The metrics show how well each method recovers patterns that **we put
-> into the simulator**: weekday/holiday demand, the logistic booking curve, latent vehicle and driver
-> quality. They say nothing about real-world accuracy. The admin UI repeats this on every page.
+> **Everything here is trained and tested on the team dataset (`data/dataset/`), which is SYNTHETIC**
+> (randomly generated). Its bookings, trips and ratings are drawn at random, so there are almost no patterns
+> to learn: the models end up about as good as simple baselines, and that is the honest result. The metrics
+> say nothing about real-world accuracy. The admin UI repeats this on every page.
 
 Train everything and print the metrics table: `python -m app.ml.train --all` (in `backend/`).
 Artifacts: `models/<name>/<version>.joblib` + `models/<name>/latest.json`; each training also writes one
 `ML_Model_Run` row (MySQL) and one `ml_run_logs` document (MongoDB). Every random seed is fixed (42).
 Splits are always **by time** (older rows train, newer rows test), never random.
 
-## Metrics on the full seed (seed 42, 18 months, ≈19,000 bookings)
+## Metrics on the full team dataset (50,000 bookings, 25,000 ratings)
 
-| Model | Metric (time-based test split) | Model | Baseline |
-|---|---|---|---|
-| Forecast, two-wheelers | MAE requests/day (last 8 weeks) | 1.38 | 1.82 (same weekday last week) |
-| | WAPE | 52.0 % | 68.5 % |
-| Forecast, four-wheelers | MAE | 1.81 | 2.27 |
-| | WAPE | 45.1 % | 56.6 % |
-| Conversion (booking probability) | ROC-AUC (newest 20 % of quotes) | 0.853 | 0.5 = random |
-| | log-loss | 0.361 | |
-| Rating: car score | MAE (newest 20 % of ratings) | 0.519 | 0.583 (global mean) |
-| Rating: driver score | MAE | 0.543 | 0.614 |
-| Rating: value score | MAE | 0.513 | 0.882 |
+| Model | Metric (time-based test split) | Model | Baseline | Used in the app |
+|---|---|---|---|---|
+| Forecast, two-wheelers | MAE requests/day (last 8 weeks) | 0.524 | 0.498 (same weekday last week) | baseline |
+| | WAPE | 158.5 % | 150.8 % | |
+| Forecast, four-wheelers | MAE | 1.208 | 1.213 | model |
+| | WAPE | 95.3 % | 95.8 % | |
+| Conversion (booking probability) | ROC-AUC | **skipped** | | rule multiplier |
+| Rating: car score | MAE (newest 20 % of ratings) | 0.786 | 0.781 (global mean) | model (≈ mean) |
+| Rating: driver score | MAE | 0.786 | 0.781 | model (≈ mean) |
+| Rating: value score | MAE | 0.786 | 0.781 | model (≈ mean) |
 
-Training all three takes about 10 seconds on a laptop. The relocation optimizer has no training; it is
-solved each time.
+Why the numbers look like this:
+
+- **Forecast:** each branch gets only a few random bookings per day, so the WAPE is high for every method.
+  The two-wheeler model is slightly worse than the baseline, so it is saved with `use_baseline = true` and the
+  app uses the seasonal-naive rule. The four-wheeler model is a hair better and is used.
+- **Conversion:** the dataset has no record of prices shown to customers who then did *not* book, so there is
+  nothing to learn from. Training raises `NotEnoughData` and the run is recorded as **skipped**; pricing uses
+  the rule multiplier `m0`. Once customers search in the app, `quote_events` fill up and the model trains
+  (the tests prove this with generated quotes: `test_conversion_trains_and_is_price_sensitive`).
+- **Rating:** the dataset has one random score per trip (copied into car, driver and value score), so nothing
+  predicts it better than the average.
+
+Training takes well under a minute on a laptop. The relocation optimizer has no training; it is solved each
+time.
 
 ## 1. Demand forecast (`app/ml/forecast.py`)
 
@@ -40,7 +51,7 @@ solved each time.
   small non-negative integers.
 - **Evaluation:** train on everything except the last 8 weeks; test on those 8 weeks against "same weekday
   last week". If the model is not better on WAPE it is saved but marked `use_baseline = true`, and the
-  seasonal-naive rule is used instead. On our data the model wins for both classes.
+  seasonal-naive rule is used instead. On the team dataset this happens for two-wheelers.
 - **Honest caveat:** the test is one-day-ahead (lags are real past values). The live 7-day forecast is
   recursive (later days use earlier predictions), so days 2–7 are less accurate than the test metric.
 - **Output:** `Demand_Forecast` rows for today … today+6, then the nightly job turns them into
@@ -54,7 +65,7 @@ An integer program per class (two-wheelers, four-wheelers, drivers) and per day 
 solved in order, and the moves of day 1 are applied before day 2 is solved.
 
 ```
-minimise   Σ cost[i,j]·x[i,j]  +  1500 · Σ u[j]
+minimise   Σ cost[i,j]·x[i,j]  +  5000 · Σ u[j]
 subject to S[j] + Σ_i x[i,j] − Σ_l x[j,l] + u[j] ≥ Dm[j]        meet demand or pay the penalty
            Σ_l x[i,l] ≤ max(0, S[i] − Dm[i])                    never strip a branch below its own demand
            Σ_i x[i,j] − Σ_l x[j,l] ≤ max(0, Cap[j] − T[j])      never fill a branch above capacity
@@ -68,10 +79,19 @@ subject to S[j] + Σ_i x[i,j] − Σ_l x[j,l] + u[j] ≥ Dm[j]        meet deman
   (drivers: road km × ₹6 + hours × hourly wage). Empty trips are paid by the company.
 - Solved with `scipy.optimize.milp` (HiGHS). If it fails: greedy fallback (largest deficit first, nearest
   surplus first).
-- Moves are turned into concrete cars/drivers: physically at the source now, free all day, no later bookings,
-  not already in a plan, enough km before service. Each becomes a `Relocation_Plan` row with a reason
-  such as *"Kempegowda Airport expects 9 four-wheeler bookings on 21 Nov but has 2 free; Majestic has 13 spare"*.
-- Summary: `unmet_before`, `unmet_after`, `total_cost`, `estimated_value = (unmet_before − unmet_after) × 1500 − cost`.
+- The penalty for an unmet booking (`RELOCATION_UNMET_PENALTY`) is **₹5,000**. The 20 branches are in 20
+  different cities, so a move is a long drive (Pune → Mumbai, 156 km, costs about ₹8,000 with the driver's
+  wage); with the old ₹1,500 no move would ever pay off. ₹5,000 makes moves between nearby cities worthwhile
+  and keeps cross-country moves out.
+- Moves are turned into concrete cars/drivers: physically at the source now, free all day, not already in a
+  plan, enough km before service, and **its next booking at least `RELOCATION_MIN_FREE_DAYS` (3) days away**
+  (or starting at the destination). Every car in the dataset already has later bookings, so the car is
+  **lent**: `sp_execute_relocation` automatically adds an approved return move for the day before its next
+  booking, and search / `sp_create_booking` accept a lent car only if that return plan exists. Each move
+  becomes a `Relocation_Plan` row with a reason such as *"Mumbai Central Branch expects 9 four-wheeler
+  bookings on 26 Nov but has 2 free; Pune Central Branch has 8 spare"*.
+- Summary: `unmet_before`, `unmet_after`, `total_cost`, `estimated_value = (unmet_before − unmet_after) × 5000 − cost`.
+  In the demo scenario: Mumbai unmet 54 → 43 with 4 moves costing ₹31,888.
 - Tests check the constraints on a hand-made problem (`tests/ml/test_ml.py`), including a case where
   capacity binds and some demand must stay unmet.
 
@@ -86,10 +106,9 @@ subject to S[j] + Σ_i x[i,j] − Σ_l x[j,l] + u[j] ≥ Dm[j]        meet deman
   0.85–1.40, step 0.05) and keeps the one with the highest **expected profit = P(book) × (price − cost)**.
   The margin floor `price ≥ cost / (1 − 0.12)` is applied inside every candidate, so the chosen price can
   never be below it. `/admin/pricing` shows the whole table.
-- **Ground truth in the simulator:** `P(book) = sigmoid(2.2 − 3.0·(ratio − 1) − 0.15·one_way + 0.4·weekend + noise)`.
-  The extra "browsing" quotes (3–5 non-converted, more expensive quotes per booking, as the spec asks)
-  make the learned curve somewhat steeper than this formula.
-- **Fallback:** no model → the rule multiplier `m0` from `Price_Factor`.
+- **On the team dataset:** not trained (no quotes; see the metrics above). The tests add quotes generated with
+  a known logistic curve and check that the model learns a falling price curve.
+- **Fallback:** no model → the rule multiplier `m0` from `Price_Factor` (this is what the demo uses).
 
 ## 4. Rating models (`app/ml/rating_models.py`)
 
@@ -111,4 +130,6 @@ problem. Car average < 3.0 → `NeedsService`, vehicle to Maintenance, condition
 after a recent service → `RetireReview`. Value average < 3.0 → price multiplier −0.05 (floor 0.85),
 recovers at ≥ 3.8. Driver average < 3.0 → priority weight 0.5 (`ReducedTrips`), restored at ≥ 3.5; below
 2.5 over 10 ratings → `TerminationReview`. Every change goes to the audit log. On the seeded data the
-rules find all 9 planted problem cases (checked by `tests/ml/test_ml.py::test_planted_problems_are_flagged`).
+rules flag exactly the vehicles whose recent ratings are low (checked by
+`tests/ml/test_ml.py::test_rules_flag_exactly_the_low_rated_vehicles`). The dataset's random scores average
+about 3, so the demo adds a few tagged demo ratings to create clear cases (docs/DEMO.md).

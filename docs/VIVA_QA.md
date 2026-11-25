@@ -15,9 +15,11 @@ down the app still works in degraded mode. *(docs/ER.md, `app/db/mongo.py`)*
 To remove update, insertion and deletion anomalies. In BCNF every determinant is a candidate key, so each
 fact is stored once. Example: a branch address lives only in Branch, not in every booking. *(docs/NORMALIZATION.md)*
 
-**3. Show a BCNF violation you avoided.**
-`Type → Operating_Cost_Per_KM`. Storing the cost in Vehicle would give `Vehicle_ID → Type → cost`, where
-`Type` is not a key of Vehicle. So costs live in `Vehicle_Type_Cost(Type PK, …)`.
+**3. Show a normal-form violation you fixed.**
+In the team dataset VEHICLE stored `Seating_Cap`, but `Type → Seating_Cap` (every Sedan has 5 seats): a
+transitive dependency `Vehicle_ID → Type → Seating_Cap`, so the table was not in 3NF ("Sedan = 5 seats" was
+stored 102 times). Seats moved to `Vehicle_Type(Type PK, Seating_Cap, …)`. The second fix: `BRANCH.Address`
+repeated the city (1NF, non-atomic), so it now holds only the street. *(docs/NORMALIZATION.md)*
 
 **4. What are the candidate keys of Booking?**
 `Booking_ID` (surrogate) and `(Vehicle_ID, Start_Date)` (enforced by `UNIQUE`): one car cannot start two
@@ -115,7 +117,7 @@ Time-based splits only, and every lag or rolling feature uses `shift(1)` so a da
 future. Rating features use previous ratings only.
 
 **24. How is relocation optimized?**
-An integer program per class and day: minimise move cost + ₹1,500 per unmet booking, subject to meeting
+An integer program per class and day: minimise move cost + ₹5,000 per unmet booking, subject to meeting
 demand, never stripping a source below its own demand, and never exceeding capacity. Solved with
 `scipy.optimize.milp`, with a greedy fallback. *(app/ml/relocation.py)*
 
@@ -136,10 +138,13 @@ halved; very low over 10 ratings → termination review. Every change is audited
 VADER (a rule-based lexicon model) gives each comment a compound score from −1 to +1. The mean of a
 vehicle's last 10 comments is a rating-model feature.
 
-**29. What are the limits of synthetic data?**
-The models can only learn what the simulator contains, so a good metric means "the method recovers our
-assumptions", not "it works in Bengaluru". Real data would have noise, seasonality and customer behaviour we
-did not model. Branch coordinates are approximate and the cost numbers are assumptions.
+**29. Why are your ML metrics only as good as the baselines?**
+The team dataset is synthetic and random: bookings and ratings were drawn without patterns, so there is
+nothing for a model to learn beyond the average. We report that honestly (docs/ML.md): the two-wheeler
+forecast falls back to the baseline, the conversion model is skipped (the dataset has no record of prices
+shown to customers who did not book), and the rating models match the global mean. The tests show the same
+code does learn when a signal exists (generated quotes with a known price curve). Branch coordinates are
+approximate city centres and the cost numbers are assumptions.
 
 **30. Why time-based instead of random splits?**
 In deployment we predict the future from the past. A random split would let the model see later days while
@@ -165,6 +170,6 @@ Both can get quotes, but only one booking succeeds (row lock + overlap trigger).
 re-prices it: if the price moved more than 2% the customer must confirm (`PRICE_CHANGED`).
 
 **35. How did you test the system?**
-120 backend tests (every trigger and procedure error code, the concurrency test, pricing worked by hand, rules,
+121 backend tests (every trigger and procedure error code, the concurrency test, pricing worked by hand, rules,
 API flows, ML training and fallbacks, MILP constraints), 16 frontend unit tests, one Playwright browser test
 of the whole customer journey, an automatic rehearsal of the demo, and `scripts/verify_all` to run it all.

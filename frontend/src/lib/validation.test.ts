@@ -42,7 +42,7 @@ describe("search form rules", () => {
   });
 
   it("does not allow a driver with a two-wheeler", () => {
-    expect(searchSchema.safeParse({ ...base, vehicle_type: "Scooter", driver_requested: true }).success).toBe(false);
+    expect(searchSchema.safeParse({ ...base, vehicle_type: "Two-Wheeler", driver_requested: true }).success).toBe(false);
     expect(searchSchema.safeParse({ ...base, vehicle_type: "SUV", driver_requested: true }).success).toBe(true);
   });
 

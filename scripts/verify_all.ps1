@@ -33,9 +33,14 @@ function Smoke {
         if (-not $h.mysql) { throw "health check failed" }
         $start = (Get-Date).ToUniversalTime().AddDays(2).ToString("yyyy-MM-ddT05:00:00Z")
         $end = (Get-Date).ToUniversalTime().AddDays(3).ToString("yyyy-MM-ddT05:00:00Z")
-        $body = @{ vehicle_class = "FourWheeler"; pickup_branch_id = 7; drop_branch_id = 7; start = $start; end = $end; est_km = 120 } | ConvertTo-Json
-        $r = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8001/api/search" -ContentType "application/json" -Body $body
-        if ($r.results.Count -lt 1) { throw "search returned no vehicles" }
+        # try the branches in turn until one has a free car on that date (busy branches may have none)
+        $found = $false
+        foreach ($b in (Invoke-RestMethod "http://127.0.0.1:8001/api/branches")) {
+            $body = @{ vehicle_class = "FourWheeler"; pickup_branch_id = $b.id; drop_branch_id = $b.id; start = $start; end = $end; est_km = 120 } | ConvertTo-Json
+            $r = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8001/api/search" -ContentType "application/json" -Body $body
+            if ($r.results.Count -ge 1) { $found = $true; break }
+        }
+        if (-not $found) { throw "no branch returned a priced vehicle" }
         $global:LASTEXITCODE = 0
     } finally { Stop-Process -Id $api.Id -ErrorAction SilentlyContinue }
 }
@@ -48,7 +53,7 @@ function E2ETest {
 Step "docker containers up"         { docker compose up -d }
 Step "databases healthy"            { Wait-Healthy; $global:LASTEXITCODE = 0 }
 Step "create schema (verify DB)"    { Push-Location $Backend; & $Py -m app.db.init --drop; Pop-Location }
-Step "seed small data set"          { Push-Location $Backend; & $Py -m app.seed.generate --seed 42 --small; Pop-Location }
+Step "import team dataset (subset)" { Push-Location $Backend; & $Py -m app.seed.import_dataset --small; Pop-Location }
 Step "train ML models"              { Push-Location $Backend; & $Py -m app.ml.train --all; Pop-Location }
 Step "nightly job (7 steps)"        { Push-Location $Backend; & $Py -m app.jobs.nightly; Pop-Location }
 Step "seed report sanity checks"    { Push-Location $Backend; & $Py -m app.seed.report; Pop-Location }

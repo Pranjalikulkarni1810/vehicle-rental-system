@@ -15,7 +15,7 @@ export function CustomerLayout() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-            <img src="/favicon.svg" alt="" className="h-7 w-7" /> Vehicle Rental <span className="text-indigo-600">Bengaluru</span>
+            <img src="/favicon.svg" alt="" className="h-7 w-7" /> Vehicle Rental <span className="text-indigo-600">India</span>
           </Link>
           <nav className="flex flex-wrap items-center gap-1" aria-label="Main">
             <NavLink to="/" end className={navClass}>Search</NavLink>
@@ -36,7 +36,7 @@ export function CustomerLayout() {
         <Outlet />
       </main>
       <footer className="pb-6 text-center text-xs text-slate-400">
-        Demo project · prices in ₹ · times shown in Bengaluru time (IST) · payments are simulated
+        Demo project · prices in ₹ · times shown in Indian Standard Time (IST) · payments are simulated
       </footer>
     </div>
   );

@@ -45,8 +45,8 @@ export interface SearchResult {
     reg_no: string;
     type: string;
     seats: number;
-    fuel: string;
-    age_years: number;
+    fuel: string | null;      // not recorded for the team dataset's vehicles
+    age_years: number | null; // unknown when the year of manufacture is not recorded
     condition: string;
     km_to_service: number;
     vehicle_class: string;
@@ -73,7 +73,7 @@ export interface SearchResponse {
 export interface Quote {
   quote_ref: string | null;
   vehicle_id: number;
-  vehicle: { Type: string; Seating_Cap: number; Fuel_Type: string; Vehicle_Condition: string; Age_Years: number };
+  vehicle: { Type: string; Seating_Cap: number; Fuel_Type: string | null; Vehicle_Condition: string; Age_Years: number | null };
   price: number;
   price_breakdown: Breakdown;
   explanation: string | null;
