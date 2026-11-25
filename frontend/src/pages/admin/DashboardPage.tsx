@@ -56,7 +56,7 @@ export default function DashboardPage() {
               <h2 className="mb-3 font-semibold">Revenue and profit by month</h2>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={q.data.monthly}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} />
                   <XAxis dataKey="Month" fontSize={12} />
                   <YAxis tickFormatter={(v: number) => compactRupees(v)} fontSize={12} width={80} />
                   <Tooltip formatter={(v: number) => rupees(v)} />
@@ -70,7 +70,7 @@ export default function DashboardPage() {
               <h2 className="mb-3 font-semibold">Bookings by pickup branch</h2>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={q.data.bookings_by_branch.map((b) => ({ ...b, name: shortBranch(b.branch_name) }))}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} />
                   <XAxis dataKey="name" fontSize={12} />
                   <YAxis fontSize={12} />
                   <Tooltip />

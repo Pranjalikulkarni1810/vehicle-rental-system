@@ -121,3 +121,14 @@ The synthetic generator was replaced by the team's dataset (`data/dataset/`, 8 C
   `demo-reset` also undoes relocations executed since the last reset.
 - **Admin bookings list** is ordered by distance from now (`ABS(TIMESTAMPDIFF(...))`), because the dataset
   has thousands of future reservations and today's bookings were otherwise on a late page.
+
+## Front-end redesign (ROVE design system)
+- The UI follows the team's Stitch design "ROVE" (warm ivory, forest green, Crimson Pro / Commissioner /
+  Spline Sans Mono). `tailwind.config.js` remaps Tailwind's indigo/slate/emerald/amber/rose scales to that
+  palette, so every page changed from one place; the header, home page (hero + branch map from real
+  coordinates), auth pages and result cards were rebuilt in the editorial layout. Stock photos from the
+  design were not used (no external images).
+- Forms mark invalid fields with `aria-invalid` + `aria-describedby`, and show the server's refusal
+  (code and status) inside the form. The staff login now uses a zod schema like the other forms.
+- `frontend/e2e/validation-screenshots.mjs` re-creates the Component 8 screenshots in
+  `docs/screenshots/component8/` (PDF built by `make_pdf.py` there).

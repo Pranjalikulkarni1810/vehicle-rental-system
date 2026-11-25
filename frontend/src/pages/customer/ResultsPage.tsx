@@ -101,13 +101,14 @@ function Banners({ data }: { data: SearchResponse }) {
 function ResultCard({ r, onBook }: { r: SearchResult; onBook: () => void }) {
   const v = r.vehicle;
   return (
-    <article className="card flex flex-col gap-3" aria-label={`${v.type} ${v.reg_no}`}>
+    <article className="card card-hover flex flex-col gap-4" aria-label={`${v.type} ${v.reg_no}`}>
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="text-4xl" aria-hidden>{ICONS[v.type]}</span>
+        <div className="flex items-center gap-4">
+          <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-100 text-3xl" aria-hidden>{ICONS[v.type]}</span>
           <div>
-            <h2 className="font-semibold text-slate-900">{v.type} <span className="font-mono text-sm text-slate-500">{v.reg_no}</span></h2>
-            <p className="text-sm text-slate-600">
+            <h2 className="text-[22px] font-semibold leading-7 text-slate-900">{v.type}</h2>
+            <p className="font-mono text-xs text-slate-500">{v.reg_no}</p>
+            <p className="mt-0.5 text-sm text-slate-600">
               {v.seats} seats{v.fuel ? ` · ${v.fuel}` : ""}{v.age_years !== null ? ` · ${v.age_years} yr old` : ""}
             </p>
           </div>
@@ -119,12 +120,12 @@ function ResultCard({ r, onBook }: { r: SearchResult; onBook: () => void }) {
         {r.avg_car_score !== null && <> · car rated {r.avg_car_score.toFixed(1)} (based on {r.rating_count} reviews)</>}
         {r.driver_included && r.driver_name && <> · driver: {r.driver_name}</>}
       </p>
-      <div className="mt-auto flex items-end justify-between gap-3">
+      <div className="mt-auto flex items-end justify-between gap-3 border-t border-slate-200 pt-4">
         <div>
-          <p className="text-3xl font-semibold text-slate-900">{rupees(r.price)}</p>
+          <p className="font-headline text-[34px] font-medium leading-none text-slate-900">{rupees(r.price)}</p>
           <WhyThisPrice breakdown={r.price_breakdown} explanation={r.explanation} />
         </div>
-        <button className="btn-primary" onClick={onBook}>Book</button>
+        <button className="btn-primary px-6" onClick={onBook}>Book</button>
       </div>
     </article>
   );

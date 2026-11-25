@@ -2,20 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ROVE design system: warm ivory canvas, forest-green actions, serif headlines, hairline borders. */
+@layer base {
+  body { @apply bg-ivory font-sans text-slate-900 antialiased; }
+  h1, h2, h3 { @apply font-headline font-medium tracking-tight; }
+  ::selection { @apply bg-indigo-600 text-paper; }
+}
+
 /* Visible keyboard focus everywhere (accessibility). */
 :focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid #173f35;
   outline-offset: 2px;
 }
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-primary { @apply btn bg-indigo-600 text-white hover:bg-indigo-700; }
-  .btn-secondary { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-indigo-600 text-paper hover:bg-slate-900; }
+  .btn-secondary { @apply btn border border-slate-300 bg-paper text-slate-800 hover:border-indigo-600 hover:text-indigo-600; }
   .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-700; }
-  .card { @apply rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200; }
-  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500; }
-  .label { @apply mb-1 block text-sm font-medium text-slate-700; }
-  .field-error { @apply mt-1 text-xs text-rose-600; }
-  .th { @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
-  .td { @apply px-3 py-2 text-sm text-slate-700; }
+  .card { @apply rounded-xl border border-slate-200 bg-paper p-5; }
+  .card-hover { @apply transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-12px_rgba(37,43,42,0.25)]; }
+  .input { @apply w-full rounded-lg border border-slate-300 bg-paper px-3 py-2.5 text-sm text-slate-900 transition-colors focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-slate-100 disabled:text-slate-500 aria-[invalid=true]:border-rose-600 aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-rose-600; }
+  .label { @apply mb-1.5 block text-xs font-semibold tracking-wide text-slate-900; }
+  .field-error { @apply mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600; }
+  .field-error::before { content: "!"; @apply inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white; }
+  .eyebrow { @apply inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-amber-700; }
+  .eyebrow::before { content: ""; @apply h-0.5 w-6 bg-terracotta; }
+  .th { @apply px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500; }
+  .td { @apply px-3 py-2.5 text-sm text-slate-800; }
 }

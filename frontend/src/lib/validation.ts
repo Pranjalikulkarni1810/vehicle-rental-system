@@ -40,6 +40,12 @@ export const loginSchema = z.object({
 });
 export type LoginForm = z.infer<typeof loginSchema>;
 
+export const adminLoginSchema = z.object({
+  username: z.string().trim().min(3, "Enter your staff username").max(40),
+  password: z.string().min(1, "Required"),
+});
+export type AdminLoginForm = z.infer<typeof adminLoginSchema>;
+
 /** Search rules. Vehicle types come from the API, so the two-wheeler types are passed in. */
 export const searchSchemaFor = (twoWheelerTypes: ReadonlySet<string>) => z
   .object({

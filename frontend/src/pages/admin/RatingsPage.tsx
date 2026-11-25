@@ -76,7 +76,7 @@ export default function RatingsPage() {
             </div>
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={report.data.monthly}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} />
                 <XAxis dataKey="month" fontSize={11} /><YAxis domain={[1, 5]} fontSize={12} />
                 <Tooltip /><Legend />
                 <Line dataKey="car" name="Car" stroke={CHART.indigo} strokeWidth={2} dot={false} />
@@ -90,7 +90,7 @@ export default function RatingsPage() {
             <p className="mb-3 text-xs text-slate-500">Each dot is one recent rating. Predictions are model output, not facts. Bigger dots = more ratings at that point.</p>
             <ResponsiveContainer width="100%" height={260}>
               <ScatterChart>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} />
                 <XAxis type="number" dataKey="actual_car" name="Actual" domain={[0.5, 5.5]} ticks={[1, 2, 3, 4, 5]} fontSize={12} />
                 <YAxis type="number" dataKey="predicted_car" name="Predicted" domain={[1, 5]} fontSize={12} />
                 <ZAxis range={[20, 20]} />

@@ -7,7 +7,8 @@ export function useBranches() {
   return useQuery({ queryKey: ["branches"], queryFn: () => api.get<Branch[]>("/api/branches"), staleTime: 300_000 });
 }
 
-export const CHART = { indigo: "#4f46e5", emerald: "#059669", amber: "#d97706", rose: "#e11d48", slate: "#64748b" };
+// ROVE palette: forest green, terracotta, sand, success green, error red, neutral grey; grid = hairline
+export const CHART = { indigo: "#173F35", emerald: "#5B8F7B", amber: "#C47755", rose: "#BA1A1A", slate: "#B9A77D", grid: "#E2DACB" };
 
 export interface Vehicle {
   vehicle_id: number;

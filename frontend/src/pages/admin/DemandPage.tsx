@@ -53,7 +53,7 @@ export default function DemandPage() {
             <h2 className="mb-3 font-semibold">Last 28 days and next 7 days</h2>
             <ResponsiveContainer width="100%" height={320}>
               <LineChart data={rows}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} />
                 <XAxis dataKey="date" fontSize={11} /><YAxis fontSize={12} />
                 <Tooltip /><Legend />
                 <Line dataKey="actual" name="Actual requests" stroke={CHART.slate} strokeWidth={2} dot={false} connectNulls={false} />

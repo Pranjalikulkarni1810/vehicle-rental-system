@@ -39,12 +39,12 @@ const BADGE: Record<string, string> = {
   green: "bg-emerald-100 text-emerald-800",
   amber: "bg-amber-100 text-amber-800",
   red: "bg-rose-100 text-rose-800",
-  blue: "bg-indigo-100 text-indigo-800",
-  grey: "bg-slate-100 text-slate-700",
+  blue: "bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-200",
+  grey: "bg-slate-200/70 text-slate-700",
 };
 
 export function Badge({ children, color = "grey" }: { children: ReactNode; color?: keyof typeof BADGE }) {
-  return <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${BADGE[color]}`}>{children}</span>;
+  return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${BADGE[color]}`}>{children}</span>;
 }
 
 /** Colour + text, so the status never depends on colour alone. */
@@ -72,7 +72,7 @@ export function Modal({ title, open, onClose, children }: {
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4" onClick={onClose}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="card w-full max-w-md"
         onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between">
@@ -88,8 +88,8 @@ export function Modal({ title, open, onClose, children }: {
 export function StatCard({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <div className="card">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+      <p className="mt-2 font-headline text-[32px] font-medium leading-none text-slate-900">{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );
@@ -97,9 +97,9 @@ export function StatCard({ label, value, hint }: { label: string; value: ReactNo
 
 export function PageTitle({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-5">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
+        <h1 className="text-[36px] leading-[42px] text-slate-900">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
       {actions}

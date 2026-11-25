@@ -35,7 +35,7 @@ test("register, search, book, start, complete, rate", async ({ page }) => {
   await page.getByLabel(/^Password/).fill(password);
   await page.getByLabel("Driving licence number").fill(`KA01${n}9999`);
   await page.getByLabel("Licence valid until").fill("2034-12-31");
-  await page.getByRole("button", { name: "Register" }).click();
+  await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("link", { name: "My bookings" })).toBeVisible();
 
   // 2. search: Bengaluru, starting in 70 minutes (staff may start a trip up to 2 hours early)

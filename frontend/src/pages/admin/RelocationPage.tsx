@@ -66,7 +66,7 @@ export default function RelocationPage() {
           </div>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={chartRows}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} />
               <XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} allowDecimals={false} />
               <Tooltip /><Legend />
               <Bar dataKey="supply_before" name="Free now" fill={CHART.slate} />
