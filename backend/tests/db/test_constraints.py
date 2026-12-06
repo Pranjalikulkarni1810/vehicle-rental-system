@@ -66,9 +66,16 @@ def test_valid_customer_formats_pass(db: Seeded) -> None:
     add_customer("Api Style", "api@rental.test", "9876543210", "KA0120230001234", date(2032, 1, 1))
 
 
-def test_customer_phone_has_no_format_check(db: Seeded) -> None:
-    """Documented gap: imported phones are +91XXXXXXXXXX, the API stores 10 digits (REPORT_GAP E3)."""
-    mysql.execute("UPDATE Customer SET Phone = '+919811111111' WHERE Customer_ID = :c", {"c": db.customer})
+@pytest.mark.parametrize("phone", ["+919811111111", "+910123456789", "9811111111", "6000000000"])
+def test_customer_phone_accepts_both_forms(db: Seeded, phone: str) -> None:
+    """Dataset form (+91 followed by 10 digits) and API form (10 digits starting with 6-9) - REPORT_GAP E3b."""
+    mysql.execute("UPDATE Customer SET Phone = :p WHERE Customer_ID = :c", {"p": phone, "c": db.customer})
+
+
+@pytest.mark.parametrize("phone", ["5811111111", "981111111", "98111111111", "+91981111111", "+9198111111111",
+                                   "919811111111", "+44 9811111111", "98111-11111", "+91-9811111111"])
+def test_customer_phone_format_is_checked(db: Seeded, phone: str) -> None:
+    refused("UPDATE Customer SET Phone = :p WHERE Customer_ID = :c", {"p": phone, "c": db.customer}, CHECK_VIOLATED)
 
 
 # ---------------------------------------------------------------- D20: driver formats

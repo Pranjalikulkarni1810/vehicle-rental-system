@@ -86,7 +86,7 @@ make verify          # scripts/verify_all.sh: everything on separate *_verify da
 - `UNIQUE(Vehicle_ID, Start_Date)` also covers cancelled bookings: pick an unused start time when inserting.
 - Input rules live in three places that must stay identical: `backend/app/schemas/api.py` (pydantic),
   `frontend/src/lib/validation.ts` (zod) and the CHECK constraints in `db/schema.sql`. Add cases to
-  `shared/validation-cases.json` when a rule changes; both test suites read it. Customer phones have no CHECK
-  (imported `+91` format).
+  `shared/validation-cases.json` when a rule changes; both test suites read it. The customer phone CHECK
+  accepts both `+91` + 10 digits (imported) and 10 digits starting 6-9 (API).
 - Historical driver overlaps and monthly-cap excesses in the dataset are kept and only reported as warnings;
   triggers skip checks only while `@legacy_import = 1`.

@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS Customer (
   CONSTRAINT uq_customer_licence UNIQUE (Licence_No),
   CONSTRAINT uq_customer_phone   UNIQUE (Phone),
   -- Same formats as the API (app/schemas/api.py) and the browser (zod). 'c' = case-sensitive match.
-  -- No CHECK on Phone: the dataset stores +91XXXXXXXXXX while the API stores 10 digits (docs/REPORT_GAP.md E3).
+  -- Phone: the dataset stores +91 followed by 10 digits, the API stores 10 digits starting with 6-9; both are allowed.
+  CONSTRAINT ck_customer_phone   CHECK (REGEXP_LIKE(Phone, '^([+]91[0-9]{10}|[6-9][0-9]{9})$', 'c')),
   CONSTRAINT ck_customer_email   CHECK (REGEXP_LIKE(Email, '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$', 'c')),
   CONSTRAINT ck_customer_licence CHECK (REGEXP_LIKE(Licence_No, '^[A-Z]{2}[0-9A-Z-]{6,16}$', 'c'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

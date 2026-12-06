@@ -206,12 +206,13 @@ reference), so it cannot have a single foreign key; the rating-rule code is the 
 
 | Constraint | Rule |
 |---|---|
+| `ck_customer_phone` | `REGEXP_LIKE(Phone, '^([+]91[0-9]{10}|[6-9][0-9]{9})$', 'c')`: dataset form or API form |
 | `ck_customer_email` | `REGEXP_LIKE(Email, '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$', 'c')` |
 | `ck_customer_licence`, `ck_driver_licence` | `REGEXP_LIKE(Licence_No, '^[A-Z]{2}[0-9A-Z-]{6,16}$', 'c')` |
 | `ck_driver_phone` | `Phone IS NULL OR REGEXP_LIKE(Phone, '^[6-9][0-9]{9}$', 'c')` |
 
-Customer.Phone has no CHECK: the dataset stores `+91XXXXXXXXXX` and the API stores 10 digits (see API.md
-"Input rules"). Branch.Contact_No and Rating.Comment_Ref are UNIQUE (candidate keys; many NULL Comment_Refs
+Customer.Phone accepts two forms because the dataset stores `+91` followed by 10 digits while the API stores
+10 digits starting with 6–9 (see API.md "Input rules"). Branch.Contact_No and Rating.Comment_Ref are UNIQUE (candidate keys; many NULL Comment_Refs
 are allowed).
 
 ## Derived values (views, not columns)

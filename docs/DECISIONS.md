@@ -174,8 +174,9 @@ The synthetic generator was replaced by the team's dataset (`data/dataset/`, 8 C
   imported data had no duplicates (20 distinct contacts; all dataset Comment_Refs are NULL).
 - **CHECK constraints (E3, D20):** email and licence format for customers, phone (NULL allowed) and licence for
   drivers, with `REGEXP_LIKE(..., 'c')` (case-sensitive; the default collation is case-insensitive). Every
-  imported row passed before they were added. **Not added:** a customer phone CHECK, because all 5,001 stored
-  customer phones are `+91XXXXXXXXXX` (dataset format) while the API rule is 10 digits; the data was not changed.
+  imported row passed before they were added. Customer phone: all 5,001 stored phones are `+91` followed by 10
+  digits (dataset format) while the API stores 10 digits starting with 6–9, so `ck_customer_phone` accepts
+  **both** forms; the data was not changed, and new input through the browser and API is still 10 digits.
 - **One rule set:** pydantic validators are shared (`Phone`, `Licence`, `Contact`, name/street lengths) by
   registration, profile, drivers and branches; zod uses the same steps (trim, lower-case email, max 120, same
   regex) and `shared/validation-cases.json` is run against both.

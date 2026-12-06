@@ -89,7 +89,7 @@ constraints where the stored data allows it.
 | Field | Rule (after trimming) | MySQL |
 |---|---|---|
 | email | lower-cased, at most 120 characters, `^[^@\s]+@[^@\s]+\.[^@\s]+$` | `ck_customer_email` |
-| customer phone | spaces removed, `^[6-9]\d{9}$` | **no CHECK**: imported customers store `+91XXXXXXXXXX` |
+| customer phone | spaces removed, `^[6-9]\d{9}$` | `ck_customer_phone` accepts that form **or** `+91` followed by 10 digits (how the dataset stores phones) |
 | driver phone | spaces removed, `^[6-9]\d{9}$` | `ck_driver_phone` (NULL allowed: imported drivers have none) |
 | licence (customer and driver) | spaces removed, upper-cased, `^[A-Z]{2}[0-9A-Z-]{6,16}$` | `ck_customer_licence`, `ck_driver_licence` |
 | branch contact | spaces removed, `^\+?[0-9][0-9-]{5,13}$` | UNIQUE `uq_branch_contact` |

@@ -58,7 +58,8 @@ def _text(min_len: int, max_len: int) -> Callable[[str], str]:
     return check
 
 
-# The same rules are enforced by MySQL CHECK constraints (db/schema.sql), except the customer phone.
+# The same rules are enforced by MySQL CHECK constraints (db/schema.sql); for the customer phone MySQL also
+# accepts the dataset form +91 followed by 10 digits.
 Phone = Annotated[str, AfterValidator(_phone)]
 Licence = Annotated[str, AfterValidator(_licence)]
 Contact = Annotated[str, AfterValidator(_contact)]
