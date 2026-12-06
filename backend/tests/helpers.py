@@ -1,6 +1,7 @@
 """Helpers that build small, known data sets for the tests."""
 from __future__ import annotations
 
+import zlib
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from functools import lru_cache
@@ -57,11 +58,13 @@ def truncate_all() -> None:
 
 
 def add_branch(name: str, lat: float, lng: float) -> int:
+    # Contact_No is UNIQUE, so each test branch gets its own number (derived from the name)
+    contact = f"080-4{zlib.crc32(name.encode()) % 10_000_000:07d}"
     return mysql.execute(
         "INSERT INTO Branch (Branch_Name, City, Address, Latitude, Longitude, Contact_No, "
         "Capacity_TwoWheeler, Capacity_FourWheeler, Capacity_Driver) "
-        "VALUES (:n, 'Bengaluru', 'Test address', :lat, :lng, '080-40000000', 30, 40, 12)",
-        {"n": name, "lat": lat, "lng": lng},
+        "VALUES (:n, 'Bengaluru', 'Test address', :lat, :lng, :c, 30, 40, 12)",
+        {"n": name, "lat": lat, "lng": lng, "c": contact},
     )
 
 
