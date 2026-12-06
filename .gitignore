@@ -16,3 +16,4 @@ frontend/playwright-report/
 *.log
 .verify_*.log
 docs/report/
+*.tsbuildinfo

@@ -84,5 +84,9 @@ make verify          # scripts/verify_all.sh: everything on separate *_verify da
   window (tagged `Quote_Ref = 'DEMO-FREED'`, restored on reset). Never let the demo depend on cars being idle;
   `tests/seed/test_demo_dates.py` runs import + core-flow rehearsal with the clock moved 1 and 6 months ahead.
 - `UNIQUE(Vehicle_ID, Start_Date)` also covers cancelled bookings: pick an unused start time when inserting.
+- Input rules live in three places that must stay identical: `backend/app/schemas/api.py` (pydantic),
+  `frontend/src/lib/validation.ts` (zod) and the CHECK constraints in `db/schema.sql`. Add cases to
+  `shared/validation-cases.json` when a rule changes; both test suites read it. Customer phones have no CHECK
+  (imported `+91` format).
 - Historical driver overlaps and monthly-cap excesses in the dataset are kept and only reported as warnings;
   triggers skip checks only while `@legacy_import = 1`.

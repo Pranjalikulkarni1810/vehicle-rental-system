@@ -151,12 +151,33 @@ The synthetic generator was replaced by the team's dataset (`data/dataset/`, 8 C
   without driver) are touched; each is tagged `Quote_Ref = 'DEMO-FREED'` and the next reset restores exactly
   those rows (one transaction per row; a row whose slot was booked meanwhile stays tagged and is reported).
   Reset also removes all of the demo customer's bookings, ratings and their MongoDB comments.
-- **Rehearsal** (`python -m app.seed.demo_rehearsal`, 8 steps): registration validation and the three logins,
+- **Rehearsal** (`python -m app.seed.demo_rehearsal`, 9 steps): registration validation and the three logins,
   search with quote and driver, booking with driver, staff start/complete with the final bill, rating with a
   MongoDB comment, cancellation, branch-restricted staff (403 `WRONG_BRANCH`), and the SQL refusals
-  `VEHICLE_OVERLAP` / `RATING_NOT_ALLOWED`. Step 7 books a car at another branch for the demo customer
-  itself, so it does not depend on dataset reservations.
+  `VEHICLE_OVERLAP` / `RATING_NOT_ALLOWED`, and the profile update. Step 7 books a car at another branch for
+  the demo customer itself, so it does not depend on dataset reservations; it also edits a branch's contact
+  and puts it back.
 - `tests/seed/test_demo_dates.py` imports the dataset and runs scenario + rehearsal with the clock 1 and 6 months
   later (`time-machine` for Python, MySQL `SET timestamp` on every connection checkout).
 - Free past slots for inserted rows avoid any start already used, because `UNIQUE(Vehicle_ID, Start_Date)` also
   covers cancelled bookings (the no-show rule creates many such rows).
+
+## Report-gap fixes (Dec 2026, docs/REPORT_GAP.md)
+- **Branch management (D5):** `POST /api/admin/branches` and a wider `PATCH` (name, street, city, contact,
+  capacities) plus an admin Branches page. Latitude/longitude are set when a branch is created and are not editable
+  afterwards, because distances, relocation costs and one-way prices are computed from them.
+- **Profile update (DFD 1.4):** `PATCH /api/auth/me` for name, phone and email with the registration rules; the
+  model forbids other fields, so `licence_no` is read-only (422). The Profile form sends only changed fields and
+  shows imported `+91` phones without the prefix, so a customer can change their name without touching the phone.
+  `demo-reset` finds the demo customer by email or licence and restores name, phone and email.
+- **Candidate keys (A9):** `UNIQUE (Branch.Contact_No)` and `UNIQUE (Rating.Comment_Ref)` (NULLs allowed). The
+  imported data had no duplicates (20 distinct contacts; all dataset Comment_Refs are NULL).
+- **CHECK constraints (E3, D20):** email and licence format for customers, phone (NULL allowed) and licence for
+  drivers, with `REGEXP_LIKE(..., 'c')` (case-sensitive; the default collation is case-insensitive). Every
+  imported row passed before they were added. **Not added:** a customer phone CHECK, because all 5,001 stored
+  customer phones are `+91XXXXXXXXXX` (dataset format) while the API rule is 10 digits; the data was not changed.
+- **One rule set:** pydantic validators are shared (`Phone`, `Licence`, `Contact`, name/street lengths) by
+  registration, profile, drivers and branches; zod uses the same steps (trim, lower-case email, max 120, same
+  regex) and `shared/validation-cases.json` is run against both.
+- Test branches get distinct contact numbers (`tests/helpers.py`) because of the new UNIQUE key.
+

@@ -99,7 +99,7 @@ Customers log in at http://localhost:5173/login, staff and admins at http://loca
 The 5,000 dataset customers have no known password (the dataset has none); they exist as history.
 
 The 10-minute evaluator script is in [docs/DEMO.md](docs/DEMO.md). Reset the demo at any time with
-`make demo-reset` (Windows: `scripts\demo_reset.ps1`). To rehearse the core demo flow automatically first (8 steps), run
+`make demo-reset` (Windows: `scripts\demo_reset.ps1`). To rehearse the core demo flow automatically first (9 steps), run
 `scripts/demo_reset.sh --rehearse` (Windows: `scripts\demo_reset.ps1 -Rehearse`).
 
 ## 4. Tests

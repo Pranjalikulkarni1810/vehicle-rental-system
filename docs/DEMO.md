@@ -20,7 +20,7 @@ Demo scenario ready (core flow, see docs/DEMO.md):
   for 8 days by cancelling their dataset reservations in that window (tagged `DEMO-FREED`). The next reset
   restores exactly those reservations and removes everything the demo customer did.
 - Rehearse automatically first: `scripts/demo_reset.sh --rehearse` (Windows: `scripts\demo_reset.ps1 -Rehearse`)
-  runs the 8 steps below through the API, prints PASS/FAIL for each and resets again. Then start the app with
+  runs the steps below (9 checks) through the API, prints PASS/FAIL for each and resets again. Then start the app with
   `make dev`.
 - Use two browser windows: **customer** at http://localhost:5173 and **staff/admin** at
   http://localhost:5173/admin/login (use a private window for one of them, since both share one login token).
@@ -32,6 +32,8 @@ Demo scenario ready (core flow, see docs/DEMO.md):
 1. Customer → **Create account**: submit with a bad email, a 5-digit phone and a short password. Each field is
    marked and the server's `422 VALIDATION_ERROR` is shown. (Pydantic validates on the server too.)
 2. Log in with a wrong password (`401 BAD_CREDENTIALS`), then as `demo@rental.test` / `Demo@1234`.
+3. **Profile → Edit profile**: change the name, phone or email (same rules as registration; another customer's
+   email → `409 EMAIL_TAKEN`). The licence number is read-only. `make demo-reset` puts the demo profile back.
 
 ## 2. Search with a price quote (1 min)
 
@@ -69,9 +71,11 @@ Demo scenario ready (core flow, see docs/DEMO.md):
 
 1. Admin (`admin` / `Admin@1234`): **Fleet** (edit a vehicle's condition or retire it), **Drivers** (change a
    driver's status) and **Fleet → Log service** on a car (`sp_log_service` writes a `Maintenance` row and resets
-   the service clock). Adding vehicles or drivers and editing branches have no screen yet: show them in the API
-   docs at http://localhost:8000/docs (`POST /api/admin/vehicles`, `POST /api/admin/drivers`,
-   `PATCH /api/admin/branches/{id}`) with the admin token.
+   the service clock). **Branches**: add a branch, or edit a branch's name, street, city, contact number and
+   capacities; a contact number already used by another branch is refused (`409 CONTACT_TAKEN`, backed by a
+   UNIQUE constraint). Adding vehicles or drivers has no screen yet: show `POST /api/admin/vehicles` and
+   `POST /api/admin/drivers` in the API docs at http://localhost:8000/docs with the admin token. A branch added
+   in the demo stays until the next `make seed`.
 2. Staff (`staff_bengaluru`) only sees Bengaluru bookings; starting a trip of another branch through the API is
    refused with `403 WRONG_BRANCH`.
 
