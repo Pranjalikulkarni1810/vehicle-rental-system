@@ -3,7 +3,7 @@
 The team dataset has future reservations for almost every car (up to Jan 2027), so a demo
 that only looked for "idle" cars broke once the real date moved into that window. These tests
 move the clock (Python via time-machine, MySQL via SET timestamp on every connection), import
-the dataset at that date, set up the demo and run the full 7-step rehearsal.
+the dataset at that date, set up the demo and run the core-flow rehearsal.
 """
 from __future__ import annotations
 
@@ -58,14 +58,11 @@ def test_demo_sets_up_and_rehearses_at_a_later_date(days_later: int, db_follows_
                             "AND Start_Date < UTC_TIMESTAMP()") == 0
 
         first = sd.run()
-        assert len(first["stockout"]["short_free"]) == 2
-        assert first["stockout"]["spare_free"] >= 3
+        assert len(first["cars"]) == sd.DEMO_CARS
         chosen = freed_ids()
 
         second = sd.run()  # same cars and the same freed reservations on every run
-        for key in ("bad_sedan", "overpriced_hatchback"):
-            assert second[key]["vehicle_id"] == first[key]["vehicle_id"]
-        assert second["stockout"]["short_free"] == first["stockout"]["short_free"]
+        assert second["cars"] == first["cars"]
         assert freed_ids() == chosen
 
         sd.reset()  # puts back exactly the rows it cancelled

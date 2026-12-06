@@ -119,19 +119,10 @@ The synthetic generator was replaced by the team's dataset (`data/dataset/`, 8 C
 - **ML without signal:** training raises `NotEnoughData` when there is nothing to learn (no quote events for
   the conversion model) and the run is recorded as *skipped*; the app then uses the rule fallback. All
   trained models are deleted on import, so a model from earlier data is never used.
-- **Demo scenario** (`app.seed.scenario_demo`): Mumbai = stock-out, Pune = spare cars, Bengaluru = customer,
-  staff and ratings. The dataset's ratings are random, so the demo adds a few ratings tagged
-  `DEMO-SCENARIO` (removed on every reset) to create the bad car, over-priced hatchback and poor driver.
-- **Demo makes its own room (date-independent):** the dataset has reservations for almost every car, so once the
-  real date reached them (Dec 2026) no Bengaluru sedan was free and the demo stopped. The scenario now picks its
-  cars deterministically (previous run's car first, then lowest Vehicle_ID) and cancels the dataset reservations of
-  those cars in the demo window: Bengaluru demo cars for 8 days, the 2 Mumbai cars up to the quiet day, up to 9 Pune
-  four-wheelers until they can be lent. Only plain imported reservations (Reserved, no Quote_Ref, Scheduled trip
-  without driver) are touched; each is tagged `Quote_Ref = 'DEMO-FREED'` and the next reset restores exactly those
-  rows (one transaction per row; a row whose slot was booked meanwhile stays tagged and is reported).
-  `tests/seed/test_demo_dates.py` imports the dataset and runs the full rehearsal with the clock 1 and 6 months
-  later (`time-machine` + MySQL `SET timestamp`).
-  `demo-reset` also undoes relocations executed since the last reset.
+- **Demo scenario** (`app.seed.scenario_demo`, superseded by the scope cut below): Mumbai = stock-out,
+  Pune = spare cars, Bengaluru = customer, staff and ratings. The dataset's ratings are random, so the demo
+  added a few ratings tagged `DEMO-SCENARIO` to create the bad car, over-priced hatchback and poor driver.
+  `demo-reset` also undid relocations executed since the last reset.
 - **Admin bookings list** is ordered by distance from now (`ABS(TIMESTAMPDIFF(...))`), because the dataset
   has thousands of future reservations and today's bookings were otherwise on a late page.
 
@@ -145,3 +136,27 @@ The synthetic generator was replaced by the team's dataset (`data/dataset/`, 8 C
   (code and status) inside the form. The staff login now uses a zod schema like the other forms.
 - `frontend/e2e/validation-screenshots.mjs` re-creates the Component 8 screenshots in
   `docs/screenshots/component8/` (PDF built by `make_pdf.py` there).
+
+## Scope cut: core DBMS demo (Dec 2026)
+- For now only the core DBMS features are demoed (CLAUDE.md "Current scope"). The ML and recommendation
+  features (forecast, relocation, dynamic/ML pricing, rating models, rating rules, nightly job) are out of scope:
+  their code is unchanged and still runs with its fallbacks, but the demo no longer shows them.
+- **Demo scenario** now prepares only the core flow at Bengaluru: `demo@rental.test` with no bookings and 2
+  four-wheelers that are free for the next 8 days. The Mumbai stock-out, relocation, price factors and the
+  rating-rule cars/driver were removed from the scenario (their code paths are not deleted from the app).
+- **Demo makes its own room (date-independent):** the dataset has reservations for almost every car, so once the
+  real date reached them (Dec 2026) no Bengaluru sedan was free and `make seed` stopped. The scenario picks its
+  cars deterministically (previous run's cars first, then lowest Vehicle_ID) and cancels the dataset reservations
+  of those cars in the 8-day window. Only plain imported reservations (Reserved, no Quote_Ref, Scheduled trip
+  without driver) are touched; each is tagged `Quote_Ref = 'DEMO-FREED'` and the next reset restores exactly
+  those rows (one transaction per row; a row whose slot was booked meanwhile stays tagged and is reported).
+  Reset also removes all of the demo customer's bookings, ratings and their MongoDB comments.
+- **Rehearsal** (`python -m app.seed.demo_rehearsal`, 8 steps): registration validation and the three logins,
+  search with quote and driver, booking with driver, staff start/complete with the final bill, rating with a
+  MongoDB comment, cancellation, branch-restricted staff (403 `WRONG_BRANCH`), and the SQL refusals
+  `VEHICLE_OVERLAP` / `RATING_NOT_ALLOWED`. Step 7 books a car at another branch for the demo customer
+  itself, so it does not depend on dataset reservations.
+- `tests/seed/test_demo_dates.py` imports the dataset and runs scenario + rehearsal with the clock 1 and 6 months
+  later (`time-machine` for Python, MySQL `SET timestamp` on every connection checkout).
+- Free past slots for inserted rows avoid any start already used, because `UNIQUE(Vehicle_ID, Start_Date)` also
+  covers cancelled bookings (the no-show rule creates many such rows).

@@ -1,5 +1,21 @@
 # CLAUDE.md
 
+## Current scope (read first)
+
+For now only the **core DBMS features** are being demoed. The **ML and recommendation features are out of
+scope**: demand forecast, relocation optimizer, ML/dynamic pricing (price factors, conversion model), rating
+models, the rating rules they drive (auto-maintenance, price cuts, driver priority) and the nightly job.
+
+- Do not fix, test, improve or refactor them, and leave their code alone. Keep their **fallbacks** working
+  (the app must run with an empty `models/` folder). If an ML test fails, report it; do not fix it.
+- Core features (in scope): customer registration and login with validation; vehicle search with a price
+  quote (rule-based pricing is fine); booking with the overlap check; optional driver assignment; staff
+  starting and completing a trip with the final bill; cancelling a booking; rating after a completed trip
+  with the comment saved in MongoDB; admin management of vehicles, branches, drivers and maintenance;
+  branch-restricted staff access; and the MySQL constraints, triggers, procedures and views behind these.
+- The demo (`app/seed/scenario_demo.py`, `app/seed/demo_rehearsal.py`, `docs/DEMO.md`) covers only that
+  core flow.
+
 Intelligent Vehicle Rental System ("ROVE"): a DBMS course project. FastAPI + MySQL 8.4 + MongoDB 7 backend,
 React/Vite frontend, four ML models. It runs on the team dataset in `data/dataset/` (8 CSV files, synthetic).
 The project report is in `docs/report/*.pdf`. Decisions the spec left open are logged in `docs/DECISIONS.md`:
@@ -66,7 +82,7 @@ make verify          # scripts/verify_all.sh: everything on separate *_verify da
 - The dataset has future bookings (to Jan 2027). The importer cancels reservations whose start has passed
   (no-shows), and `scenario_demo.py` frees its own demo cars by cancelling their reservations in the demo
   window (tagged `Quote_Ref = 'DEMO-FREED'`, restored on reset). Never let the demo depend on cars being idle;
-  `tests/seed/test_demo_dates.py` runs import + rehearsal with the clock moved 1 and 6 months ahead.
+  `tests/seed/test_demo_dates.py` runs import + core-flow rehearsal with the clock moved 1 and 6 months ahead.
 - `UNIQUE(Vehicle_ID, Start_Date)` also covers cancelled bookings: pick an unused start time when inserting.
 - Historical driver overlaps and monthly-cap excesses in the dataset are kept and only reported as warnings;
   triggers skip checks only while `@legacy_import = 1`.

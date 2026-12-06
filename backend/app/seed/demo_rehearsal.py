@@ -1,4 +1,4 @@
-"""Automatic rehearsal of docs/DEMO.md: runs all 7 demo steps through the real API,
+"""Automatic rehearsal of docs/DEMO.md (core flow only): runs every demo step through the real API,
 checks what the audience should see, then resets the scenario.
 
     python -m app.seed.demo_rehearsal         (exit code 1 if a step does not behave)
@@ -12,12 +12,14 @@ from typing import Any
 
 os.environ.setdefault("SCHEDULER_ENABLED", "false")
 
+from bson import ObjectId  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.db import mysql  # noqa: E402
+from app.db import mongo, mysql  # noqa: E402
 from app.db.mysql import DbRuleError, call_proc  # noqa: E402
 from app.main import app  # noqa: E402
 from app.seed import scenario_demo as sd  # noqa: E402
+from app.util import now_utc  # noqa: E402
 
 client = TestClient(app)
 results: list[tuple[str, bool, str]] = []
@@ -38,130 +40,144 @@ def iso(dt: datetime) -> str:
     return dt.replace(tzinfo=timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def search(headers: dict[str, str], **body: Any) -> dict[str, Any]:
-    r = client.post("/api/search", headers=headers, json=body)
+def search(headers: dict[str, str], home: int, start: datetime, hours: int, driver: bool = False) -> list[Any]:
+    r = client.post("/api/search", headers=headers, json={
+        "vehicle_class": "FourWheeler", "pickup_branch_id": home, "drop_branch_id": home, "start": iso(start),
+        "end": iso(start + timedelta(hours=hours)), "est_km": 60, "driver_requested": driver})
     r.raise_for_status()
-    return r.json()
+    return list(r.json()["results"])
 
 
-def branch_search(headers: dict[str, str], day: str, branch: int) -> dict[str, Any]:
-    d = datetime.fromisoformat(day).date()
-    return search(headers, vehicle_class="FourWheeler", pickup_branch_id=branch, drop_branch_id=branch,
-                  start=iso(sd.local(d, 10)), end=iso(sd.local(d, 18)), est_km=120)
+def book(headers: dict[str, str], result: dict[str, Any], driver: bool = False) -> dict[str, Any]:
+    # like the web app (BookPage), repeat the driver choice of the search
+    r = client.post("/api/bookings", headers=headers, json={"quote_ref": result["quote_ref"],
+                                                            "vehicle_id": result["vehicle"]["id"],
+                                                            "driver_requested": driver})
+    r.raise_for_status()
+    return dict(r.json())
+
+
+def demo_car(results_: list[Any], cars: set[int]) -> dict[str, Any] | None:
+    return next((r for r in results_ if r["vehicle"]["id"] in cars), None)
 
 
 def main() -> int:
     s = sd.run()
+    home = s["branches"]["home"]
+    cars = {c["vehicle_id"] for c in s["cars"]}
+
+    # 1 registration validation and the three logins
+    bad = client.post("/api/auth/register", json={"name": "X", "phone": "12345", "email": "not-an-email",
+                                                   "password": "short", "licence_no": "", "licence_expiry": "2020-01-01"})
+    wrong = client.post("/api/auth/login", json={"email": sd.DEMO_EMAIL, "password": "Wrong@1234"})
+    cust = login("/api/auth/login", email=sd.DEMO_EMAIL, password=sd.DEMO_PASSWORD)
     admin = login("/api/auth/admin/login", username="admin", password="Admin@1234")
     staff = login("/api/auth/admin/login", username="staff_bengaluru", password="Staff@1234")
-    cust = login("/api/auth/login", email=sd.DEMO_EMAIL, password=sd.DEMO_PASSWORD)
+    fields = {f["field"] for f in bad.json().get("error", {}).get("fields", [])}
+    check("1 register + login", bad.status_code == 422 and {"email", "phone", "password"} <= fields
+          and wrong.status_code == 401,
+          f"invalid registration -> {bad.status_code} on {sorted(fields)}; wrong password -> {wrong.status_code}; "
+          "customer, admin and staff logins OK")
 
-    # 1 stock-out and relocation
-    short, home = s["branches"]["short"], s["branches"]["home"]
-    before = branch_search(cust, s["demo_day"], short)["results"]
-    gen = client.post("/api/admin/relocation-plans/generate", headers=admin, json={}).json()
-    plans = [p for p in client.get("/api/admin/relocation-plans", headers=admin).json()["items"]
-             if p["status"] == "Proposed" and p["to_branch_id"] == short and p["resource_type"] == "Vehicle"]
-    for p in plans:
-        client.post(f"/api/admin/relocation-plans/{p['plan_id']}/approve", headers=admin).raise_for_status()
-        client.post(f"/api/admin/relocation-plans/{p['plan_id']}/execute", headers=admin).raise_for_status()
-    after = branch_search(cust, s["demo_day"], short)["results"]
-    # "2 free" is for the whole day; a car busy only early in the morning can still show for 10:00-18:00
-    check("1 relocation", len(before) <= 3 and len(plans) > 0 and len(after) == len(before) + len(plans),
-          f"{sd.STOCKOUT_CITY} results {len(before)} -> {len(after)} after {len(plans)} executed moves "
-          f"(unmet {gen['unmet_before']} -> {gen['unmet_after']}, cost Rs {gen['total_cost']})")
+    # 2 search with a price quote and a driver
+    start = now_utc() + timedelta(minutes=70)
+    res = search(cust, home, start, 3, driver=True)
+    pick = demo_car(res, cars)
+    check("2 search + quote", pick is not None and pick["price"] > 0 and bool(pick["quote_ref"])
+          and bool(pick.get("driver_name")),
+          f"{len(res)} results; demo car {pick['vehicle']['id'] if pick else '?'} at Rs {pick['price'] if pick else '?'} "
+          f"with driver {pick.get('driver_name') if pick else '?'}")
+    if pick is None:
+        return finish()
 
-    # 2 dynamic price: the same vehicle on a busy and a quiet day
-    busy = {r["vehicle"]["id"]: r for r in after}
-    quiet = {r["vehicle"]["id"]: r for r in branch_search(cust, s["quiet_day"], short)["results"]}
-    common = sorted(set(busy) & set(quiet))
-    if common:
-        b, q = busy[common[0]], quiet[common[0]]
-        check("2 dynamic price", b["price"] > q["price"],
-              f"vehicle {common[0]}: busy day Rs {b['price']} (x{b['price_breakdown']['demand_multiplier']}) vs "
-              f"quiet day Rs {q['price']} (x{q['price_breakdown']['demand_multiplier']})")
-    else:
-        check("2 dynamic price", False, "no vehicle available on both days")
+    # 3 booking with driver (sp_create_booking, overlap check, driver assigned)
+    bk = book(cust, pick, driver=True)
+    check("3 book with driver", bk["status"] == "Reserved" and bk["driver_id"] is not None,
+          f"booking {bk['booking_id']} {bk['status']}, trip {bk['trip_id']}, driver {bk['driver_name']}")
 
-    # 3 loyalty: 2 trips -> book, start, complete a third -> 3 % next time
-    stats = client.get("/api/me/stats", headers=cust).json()
-    start = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0) + timedelta(minutes=70)
-    res = search(cust, vehicle_class="FourWheeler", pickup_branch_id=home, drop_branch_id=home,
-                 start=iso(start), end=iso(start + timedelta(hours=3)), est_km=60)["results"]
-    pick = next(r for r in res if r["vehicle"]["id"] != s["bad_sedan"]["vehicle_id"])
-    bk = client.post("/api/bookings", headers=cust, json={"quote_ref": pick["quote_ref"],
-                                                          "vehicle_id": pick["vehicle"]["id"]}).json()
+    # 4 staff start and complete with the final bill (sp_start_trip / sp_complete_trip)
     odo = int(mysql.scalar("SELECT Mileage_KM FROM Vehicle WHERE Vehicle_ID = :v", {"v": pick["vehicle"]["id"]}))
-    client.post(f"/api/admin/trips/{bk['trip_id']}/start", headers=staff, json={"odometer": odo}).raise_for_status()
-    client.post(f"/api/admin/trips/{bk['trip_id']}/complete", headers=staff,
-                json={"end_odometer": odo + 55, "drop_branch_id": home}).raise_for_status()
-    stats2 = client.get("/api/me/stats", headers=cust).json()
-    again = search(cust, vehicle_class="FourWheeler", pickup_branch_id=home, drop_branch_id=home,
-                   start=iso(start + timedelta(days=2)), end=iso(start + timedelta(days=2, hours=5)), est_km=60)
-    check("3 loyalty", stats["previous_trips"] == 2 and stats["loyalty_discount"] == 0
-          and stats2["previous_trips"] == 3 and abs(again["loyalty_rate"] - 0.03) < 1e-9,
-          f"trips {stats['previous_trips']} -> {stats2['previous_trips']}, discount now {again['loyalty_rate']:.0%}")
+    st = client.post(f"/api/admin/trips/{bk['trip_id']}/start", headers=staff, json={"odometer": odo})
+    done = client.post(f"/api/admin/trips/{bk['trip_id']}/complete", headers=staff,
+                       json={"end_odometer": odo + 55, "drop_branch_id": home})
+    out = done.json() if done.status_code == 200 else {}
+    check("4 start + complete", st.status_code == 200 and done.status_code == 200 and out.get("status") == "Completed"
+          and float(out.get("final_price") or 0) > 0,
+          f"start {st.status_code}, complete {done.status_code}: {out.get('distance_km')} km, "
+          f"final bill Rs {out.get('final_price')}")
 
-    # 4 bad vehicle: two low ratings -> Maintenance, hidden, flagged; service brings it back
-    vid = s["bad_sedan"]["vehicle_id"]
-    status = []
-    for trip in s["bad_sedan"]["demo_trip_ids"]:
-        client.post("/api/ratings", headers=cust, json={"trip_id": trip, "car_score": 1, "value_score": 3,
-                                                        "comment": "Brakes felt weak and the car was dirty."}
-                    ).raise_for_status()
-        status.append(mysql.scalar("SELECT Status FROM Vehicle WHERE Vehicle_ID = :v", {"v": vid}))
-    sedans = search(cust, vehicle_type="Sedan", pickup_branch_id=home, drop_branch_id=home,
-                    start=iso(start + timedelta(days=3)), end=iso(start + timedelta(days=3, hours=6)), est_km=50)
-    hidden = vid not in [r["vehicle"]["id"] for r in sedans["results"]]
-    flag = mysql.scalar("SELECT COUNT(*) FROM Entity_Flag WHERE Entity_ID = :v AND Entity_Type = 'Vehicle' "
-                        "AND Flag_Type = 'NeedsService' AND Status = 'Open'", {"v": vid})
-    client.post("/api/admin/maintenance", headers=admin, json={"vehicle_id": vid, "service_type": "Repair",
-                                                               "cost": 4200}).raise_for_status()
-    back = mysql.scalar("SELECT Status FROM Vehicle WHERE Vehicle_ID = :v", {"v": vid})
-    check("4 bad vehicle", status == ["Available", "Maintenance"] and hidden and flag == 1 and back == "Available",
-          f"status after each rating {status}, hidden from search={hidden}, open flag={flag}, after service={back}")
+    # 5 rating with a comment stored in MongoDB
+    rt = client.post("/api/ratings", headers=cust, json={"trip_id": bk["trip_id"], "car_score": 5, "driver_score": 4,
+                                                          "value_score": 4, "comment": "Clean car, polite driver."})
+    rj = rt.json() if rt.status_code == 201 else {}
+    db = mongo.get_db()
+    doc = db.rating_comments.find_one({"_id": ObjectId(rj["comment_ref"])}) if db is not None and rj.get("comment_ref") \
+        else None
+    in_mysql = mysql.scalar("SELECT Comment_Ref FROM Rating WHERE Rating_ID = :r", {"r": rj.get("rating_id")})
+    check("5 rate + comment", rt.status_code == 201 and doc is not None and doc["rating_id"] == rj["rating_id"]
+          and in_mysql == rj["comment_ref"],
+          f"rating {rj.get('rating_id')} in MySQL, comment {rj.get('comment_ref')} in MongoDB "
+          f"(sentiment {doc['sentiment']['label'] if doc else '?'})")
 
-    # 5 over-priced hatchback: one rule run cuts 0.05, the next does not cut again
-    hv = (s["overpriced_hatchback"] or {}).get("vehicle_id")
-    if hv:
-        from app.services import rating_rules
+    # 6 cancel a booking
+    later = search(cust, home, start + timedelta(days=2), 5)
+    pick2 = demo_car(later, cars)
+    cancelled: dict[str, Any] = {}
+    if pick2:
+        bk2 = book(cust, pick2)
+        c = client.post(f"/api/bookings/{bk2['booking_id']}/cancel", headers=cust)
+        cancelled = c.json() if c.status_code == 200 else {}
+    check("6 cancel", cancelled.get("status") == "Cancelled",
+          f"booking {cancelled.get('booking_id')} -> {cancelled.get('status')} (fee Rs {cancelled.get('cancellation_fee')})")
 
-        rating_rules.run_vehicle(hv)
-        m1 = float(mysql.scalar("SELECT Rating_Price_Multiplier FROM Vehicle WHERE Vehicle_ID = :v", {"v": hv}))
-        rating_rules.run_vehicle(hv)
-        m2 = float(mysql.scalar("SELECT Rating_Price_Multiplier FROM Vehicle WHERE Vehicle_ID = :v", {"v": hv}))
-        check("5 over-priced", abs(m1 - 0.95) < 1e-9 and m2 == m1, f"multiplier 1.000 -> {m1:.3f} -> {m2:.3f}")
+    # 7 branch-restricted staff
+    # a booking of the demo customer at another branch (removed again by the reset)
+    b0 = start + timedelta(days=1)
+    b1 = b0 + timedelta(hours=4)
+    car = mysql.fetch_one(
+        "SELECT v.Vehicle_ID, v.Branch_ID FROM v_vehicle_status v WHERE v.Status = 'Available' AND v.Branch_ID <> :h "
+        "AND NOT EXISTS (SELECT 1 FROM Booking k WHERE k.Vehicle_ID = v.Vehicle_ID AND k.Status IN ('Reserved','Active') "
+        "                AND k.Start_Date < :e AND k.End_Date > :s) "
+        "AND NOT EXISTS (SELECT 1 FROM Booking k WHERE k.Vehicle_ID = v.Vehicle_ID AND k.Start_Date = :s) "
+        "ORDER BY v.Vehicle_ID LIMIT 1", {"h": home, "s": b0, "e": b1})
+    other = None
+    if car:
+        bid = call_proc("sp_create_booking", [s["demo_customer"]["customer_id"], car["Vehicle_ID"], car["Branch_ID"],
+                                              car["Branch_ID"], b0, b1, 40, False, None, 800, None], 1)[0]
+        other = mysql.fetch_one("SELECT t.Trip_ID, b.Pickup_Branch_ID FROM Trip t JOIN Booking b "
+                                "ON b.Booking_ID = t.Booking_ID WHERE b.Booking_ID = :b", {"b": bid})
+    st2 = client.post(f"/api/admin/trips/{other['Trip_ID']}/start", headers=staff, json={"odometer": 0}) if other \
+        else None
+    lst = client.get("/api/admin/bookings", headers=staff, params={"branch_id": other["Pickup_Branch_ID"]}) if other \
+        else None
+    adm = client.get("/api/admin/bookings", headers=admin, params={"branch_id": other["Pickup_Branch_ID"]}) if other \
+        else None
+    codes = [x.status_code if x is not None else None for x in (st2, lst, adm)]
+    check("7 staff branch", codes == [403, 403, 200] and st2 is not None
+          and st2.json()["error"]["code"] == "WRONG_BRANCH",
+          f"staff start/list at another branch -> {codes[0]}/{codes[1]}, admin list -> {codes[2]}")
 
-    # 6 driver: the poorly rated driver is not chosen
-    poor = s["poor_driver"]
-    withd = search(cust, vehicle_class="FourWheeler", pickup_branch_id=home, drop_branch_id=home,
-                   start=iso(start + timedelta(days=4)), end=iso(start + timedelta(days=4, hours=8)), est_km=80,
-                   driver_requested=True)
-    chosen = withd["results"][0]["driver_name"] if withd["results"] else None
-    check("6 driver", poor is not None and chosen is not None and chosen != poor["Name"],
-          f"{poor['Name'] if poor else '?'} has priority {poor['Priority_Weight'] if poor else '?'}; chosen: {chosen}")
-
-    # 7 integrity in SQL: double booking and rating an unfinished trip
-    d7 = datetime.fromisoformat(s["demo_day"]).date() + timedelta(days=2)
-    t0, t1 = sd.local(d7, 9), sd.local(d7, 15)
-    free = search(cust, vehicle_class="FourWheeler", pickup_branch_id=short, drop_branch_id=short,
-                  start=iso(t0), end=iso(t1), est_km=50)["results"]
-    codes = []
-    if free:  # the first booking succeeds, the identical second one must be refused
-        try:
-            for _ in range(2):
-                call_proc("sp_create_booking", [s["demo_customer"]["customer_id"], free[0]["vehicle"]["id"], short,
-                                                short, t0, t1, 50, False, None, 900, None], 1)
-        except DbRuleError as exc:
-            codes.append(exc.code)
+    # 8 integrity in SQL: double booking and rating an unfinished trip
+    t0 = start + timedelta(days=3)
+    t1 = t0 + timedelta(hours=6)
+    errs: list[str] = []
+    try:
+        for _ in range(2):  # the first booking succeeds, the identical second one must be refused
+            call_proc("sp_create_booking", [s["demo_customer"]["customer_id"], min(cars), home, home, t0, t1, 50,
+                                            False, None, 900, None], 1)
+    except DbRuleError as exc:
+        errs.append(exc.code)
     try:
         mysql.execute("INSERT INTO Rating (Trip_ID, Customer_ID, Car_Score, Value_Score) "
                       "SELECT t.Trip_ID, b.Customer_ID, 5, 5 FROM Trip t JOIN Booking b ON b.Booking_ID = t.Booking_ID "
                       "WHERE t.Status = 'Scheduled' LIMIT 1")
     except DbRuleError as exc:
-        codes.append(exc.code)
-    check("7 integrity", codes == ["VEHICLE_OVERLAP", "RATING_NOT_ALLOWED"], f"database refused with {codes}")
+        errs.append(exc.code)
+    check("8 integrity", errs == ["VEHICLE_OVERLAP", "RATING_NOT_ALLOWED"], f"database refused with {errs}")
+    return finish()
 
+
+def finish() -> int:
     sd.run()  # leave the scenario fresh for the real demo
     failed = [n for n, ok, _ in results if not ok]
     print("Demo rehearsal: " + ("ALL STEPS PASS" if not failed else f"FAILED: {', '.join(failed)}"))
