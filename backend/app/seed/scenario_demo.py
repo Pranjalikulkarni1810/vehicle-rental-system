@@ -17,6 +17,14 @@ It prepares, on top of the team dataset:
 The team dataset's scores are random (no vehicle or driver is clearly bad), so parts 4-6
 add a few demo ratings. Everything the scenario inserts is tagged Quote_Ref = 'DEMO-SCENARIO'
 and is removed on re-run.
+
+Making room: the dataset has future reservations for almost every car, so whatever the date,
+the demo cars would be busy. The scenario therefore picks its cars the same way every run
+(lowest Vehicle_ID that qualifies, the previous run's car first) and CANCELS the dataset
+reservations of those cars that fall in the demo window. Only plain imported reservations are
+touched (Reserved, no quote, trip Scheduled without a driver); each one is tagged
+Quote_Ref = 'DEMO-FREED', and the next reset puts exactly those rows back to Reserved /
+Scheduled with Quote_Ref NULL. A car whose blocking booking is anything else is skipped.
 """
 from __future__ import annotations
 
@@ -27,12 +35,15 @@ from typing import Any
 from sqlalchemy import text
 
 from app.db import mongo, mysql
+from app.db.mysql import DbRuleError
 from app.ml import relocation
 from app.security import hash_password
 from app.services import policy, rating_rules
 from app.util import IST, now_utc, ser
 
 TAG = "DEMO-SCENARIO"
+FREED = "DEMO-FREED"  # Quote_Ref of dataset reservations cancelled to make room for the demo
+SPARE_CARS = 9        # four-wheelers made lendable at the spare branch (7 for the stock-out + its own 2)
 DEMO_EMAIL, DEMO_PASSWORD = "demo@rental.test", "Demo@1234"
 STOCKOUT_CITY, SPARE_CITY, HOME_CITY = "Mumbai", "Pune", "Bengaluru"
 
@@ -51,7 +62,7 @@ def local(day: date, hour: int) -> datetime:
 
 
 def today_local() -> date:
-    return datetime.now(timezone.utc).astimezone(IST).date()
+    return now_utc().replace(tzinfo=timezone.utc).astimezone(IST).date()
 
 
 # ------------------------------------------------------------------ reset
@@ -61,8 +72,34 @@ def previous_demo() -> dict[str, Any]:
     return (doc or {}).get("demo") or {}
 
 
-def reset() -> None:
-    """Undo the scenario AND whatever a rehearsal did with it, so every run starts the same."""
+def reset() -> list[int]:
+    """Undo the scenario AND whatever a rehearsal did with it, so every run starts the same.
+
+    Returns the freed reservations that could NOT be restored (see restore_freed)."""
+    undo_scenario()
+    return restore_freed()
+
+
+def restore_freed() -> list[int]:
+    """Put every reservation the demo cancelled (Quote_Ref = FREED) back exactly as imported.
+
+    One transaction per row: if someone booked the freed slot in the meantime, the overlap
+    trigger refuses that row, which then stays cancelled and tagged (retried on the next reset)."""
+    kept: list[int] = []
+    for row in mysql.fetch_all("SELECT Booking_ID FROM Booking WHERE Quote_Ref = :f ORDER BY Booking_ID",
+                               {"f": FREED}):
+        bid = int(row["Booking_ID"])
+        try:
+            with mysql.connect() as c:
+                mysql.execute("UPDATE Booking SET Status = 'Reserved', Quote_Ref = NULL WHERE Booking_ID = :b",
+                              {"b": bid}, conn=c)
+                mysql.execute("UPDATE Trip SET Status = 'Scheduled' WHERE Booking_ID = :b", {"b": bid}, conn=c)
+        except DbRuleError:
+            kept.append(bid)
+    return kept
+
+
+def undo_scenario() -> None:
     prev = previous_demo()
     since = datetime.fromisoformat(str(prev["created_at"]).rstrip("Z")) if prev.get("created_at") else None
     with mysql.connect() as c:
@@ -119,6 +156,49 @@ def demo_customer() -> int:
         {"e": DEMO_EMAIL, "h": h})
 
 
+# ------------------------------------------------------------------ making room
+def make_free(vehicle: int, start: datetime, end: datetime) -> bool:
+    """Cancel (and tag) the vehicle's reservations overlapping [start, end).
+
+    Returns False, changing nothing, if a blocking booking is not a plain imported reservation
+    (already started, booked through the app, or with a driver assigned)."""
+    rows = mysql.fetch_all(
+        "SELECT b.Booking_ID, b.Status, b.Quote_Ref, t.Status AS Trip_Status, t.Driver_ID FROM Booking b "
+        "LEFT JOIN Trip t ON t.Booking_ID = b.Booking_ID WHERE b.Vehicle_ID = :v "
+        "AND b.Status IN ('Reserved','Active') AND b.Start_Date < :e AND b.End_Date > :s",
+        {"v": vehicle, "s": start, "e": end})
+    if any(r["Status"] != "Reserved" or r["Quote_Ref"] is not None or r["Trip_Status"] != "Scheduled"
+           or r["Driver_ID"] is not None for r in rows):
+        return False
+    if rows:
+        params = {f"b{i}": r["Booking_ID"] for i, r in enumerate(rows)}
+        inlist = ", ".join(":" + k for k in params)
+        with mysql.connect() as c:
+            mysql.execute(f"UPDATE Booking SET Status = 'Cancelled', Quote_Ref = :f WHERE Booking_ID IN ({inlist})",
+                          {**params, "f": FREED}, conn=c)
+            mysql.execute(f"UPDATE Trip SET Status = 'Cancelled' WHERE Booking_ID IN ({inlist})", params, conn=c)
+    return True
+
+
+def pick_and_free(candidates: list[dict[str, Any]], n: int, start: datetime, end: datetime,
+                  prefer: list[int] | None = None) -> list[dict[str, Any]]:
+    """The first n candidates (preferred ids first, then by Vehicle_ID) that can be made free."""
+    order = {vid: i for i, vid in enumerate(prefer or [])}
+    picked: list[dict[str, Any]] = []
+    for v in sorted(candidates, key=lambda x: (order.get(x["Vehicle_ID"], len(order)), x["Vehicle_ID"])):
+        if len(picked) == n:
+            break
+        if make_free(int(v["Vehicle_ID"]), start, end):
+            picked.append(v)
+    return picked
+
+
+def demo_week() -> tuple[datetime, datetime]:
+    """Window kept free for the Bengaluru demo cars (the rehearsal books up to 4 days ahead)."""
+    now = now_utc()
+    return now, now + timedelta(days=8)
+
+
 # ------------------------------------------------------------------ helpers
 def insert_trip(customer: int, vehicle: int, branch: int, start: datetime, end: datetime, status: str,
                 price: float = 2500.0, driver: int | None = None) -> int:
@@ -146,8 +226,10 @@ def free_slots(vehicle: int, count: int, driver: int | None = None) -> list[tupl
     for back in range(3, 400):
         day = today_local() - timedelta(days=back)
         s, e = local(day, 9), local(day, 18)
-        busy = mysql.scalar("SELECT COUNT(*) FROM Booking WHERE Vehicle_ID = :v AND Status <> 'Cancelled' "
-                            "AND Start_Date < :e AND End_Date > :s", {"v": vehicle, "s": s, "e": e})
+        # UNIQUE(Vehicle_ID, Start_Date) also covers cancelled bookings, so the exact start must be unused
+        busy = mysql.scalar("SELECT COUNT(*) FROM Booking WHERE Vehicle_ID = :v AND ((Status <> 'Cancelled' "
+                            "AND Start_Date < :e AND End_Date > :s) OR Start_Date = :s)",
+                            {"v": vehicle, "s": s, "e": e})
         if driver and not busy:
             busy = mysql.scalar("SELECT COUNT(*) FROM Trip t JOIN Booking b ON b.Booking_ID = t.Booking_ID "
                                 "WHERE t.Driver_ID = :d AND t.Status <> 'Cancelled' AND b.Start_Date < :e "
@@ -159,13 +241,12 @@ def free_slots(vehicle: int, count: int, driver: int | None = None) -> list[tupl
     return slots
 
 
-def idle_vehicles(where: str, params: dict[str, Any]) -> list[dict[str, Any]]:
-    """Available vehicles free for the next 7 days, without an open service flag (safe to use in the demo)."""
+def service_ready_vehicles(where: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+    """Available vehicles far from their next service, without an open service flag (safe to use in the demo).
+
+    Whether they are booked is handled by pick_and_free."""
     return mysql.fetch_all(
         f"SELECT v.* FROM v_vehicle_status v WHERE v.Status = 'Available' AND {where} AND v.KMs_To_Service > 600 "
-        # free for the demo week (the dataset has future reservations for most cars further ahead)
-        "AND NOT EXISTS (SELECT 1 FROM Booking b WHERE b.Vehicle_ID = v.Vehicle_ID AND b.Status IN ('Reserved','Active') "
-        "                AND b.Start_Date < UTC_TIMESTAMP() + INTERVAL 7 DAY) "
         "AND NOT EXISTS (SELECT 1 FROM Entity_Flag f WHERE f.Entity_Type = 'Vehicle' AND f.Entity_ID = v.Vehicle_ID "
         "                AND f.Status = 'Open' AND f.Flag_Type IN ('NeedsService','RetireReview')) "
         "ORDER BY v.Vehicle_ID", params)
@@ -201,15 +282,15 @@ def add_ratings(vehicle: int, branch: int, scores: list[tuple[int, int, int | No
 def bad_sedan(demo_cust: int, home: int) -> dict[str, Any]:
     """Part 4: a sedan whose last 8 car scores average 3.25, plus 2 unrated trips of the demo customer."""
     prev_id = (previous_demo().get("bad_sedan") or {}).get("vehicle_id")
-    candidates = idle_vehicles("v.Type = 'Sedan' AND v.Branch_ID = :b", {"b": home})
-    candidates.sort(key=lambda v: (v["Vehicle_ID"] != prev_id, v["Vehicle_ID"]))  # same car every run
-    for v in candidates:
-        # a closed NeedsService flag would start a "fresh" rating window and hide the 8 ratings below
-        if not mysql.scalar("SELECT COUNT(*) FROM Entity_Flag WHERE Entity_Type = 'Vehicle' AND Entity_ID = :v "
-                            "AND Flag_Type IN ('NeedsService','RetireReview')", {"v": v["Vehicle_ID"]}):
-            break
-    else:
+    # a closed NeedsService flag would start a "fresh" rating window and hide the 8 ratings below
+    candidates = [v for v in service_ready_vehicles("v.Type = 'Sedan' AND v.Branch_ID = :b", {"b": home})
+                  if not mysql.scalar("SELECT COUNT(*) FROM Entity_Flag WHERE Entity_Type = 'Vehicle' "
+                                      "AND Entity_ID = :v AND Flag_Type IN ('NeedsService','RetireReview')",
+                                      {"v": v["Vehicle_ID"]})]
+    picked = pick_and_free(candidates, 1, *demo_week(), prefer=[prev_id] if prev_id else None)
+    if not picked:
         raise RuntimeError("No suitable sedan for the demo")
+    v = picked[0]
     vid = int(v["Vehicle_ID"])
     add_ratings(vid, home, [(c, 4, None) for c in (3, 4, 3, 4, 3, 3, 3, 3)])
     demo_trips = [insert_trip(demo_cust, vid, home, s, e, "Completed", 2600) for s, e in free_slots(vid, 2)]
@@ -218,8 +299,14 @@ def bad_sedan(demo_cust: int, home: int) -> dict[str, Any]:
 
 def overpriced_hatchback(home: int, exclude: set[int]) -> dict[str, Any]:
     """Part 5: a hatchback whose last ratings say "poor value"; the next rule run cuts its price."""
-    v = next(x for x in branch_vehicles("v.Type = 'Hatchback' AND v.Branch_ID = :b", {"b": home})
-             if x["Vehicle_ID"] not in exclude)
+    prev_id = (previous_demo().get("overpriced_hatchback") or {}).get("vehicle_id")
+    candidates = [x for x in branch_vehicles("v.Type = 'Hatchback' AND v.Branch_ID = :b", {"b": home})
+                  if x["Vehicle_ID"] not in exclude]
+    # free this week too, so the rehearsal's Bengaluru searches always find a car
+    picked = pick_and_free(candidates, 1, *demo_week(), prefer=[prev_id] if prev_id else None)
+    if not picked:
+        raise RuntimeError("No suitable hatchback for the demo")
+    v = picked[0]
     vid = int(v["Vehicle_ID"])
     mysql.execute("UPDATE Vehicle SET Rating_Price_Multiplier = 1.000 WHERE Vehicle_ID = :v", {"v": vid})
     mysql.execute("DELETE FROM Entity_Flag WHERE Entity_Type = 'Vehicle' AND Entity_ID = :v "
@@ -235,17 +322,38 @@ def poor_driver(home: int, exclude: set[int]) -> dict[str, Any] | None:
     if driver is None:
         return None
     did = int(driver["Driver_ID"])
-    car = next(x for x in branch_vehicles("v.Vehicle_Class = 'FourWheeler' AND v.Branch_ID = :b", {"b": home})
-               if x["Vehicle_ID"] not in exclude)
+    candidates = [x for x in branch_vehicles("v.Vehicle_Class = 'FourWheeler' AND v.Branch_ID = :b", {"b": home})
+                  if x["Vehicle_ID"] not in exclude]
+    picked = pick_and_free(candidates, 1, *demo_week())
+    if not picked:
+        raise RuntimeError("No four-wheeler for the poor-driver demo")
+    car = picked[0]
     add_ratings(int(car["Vehicle_ID"]), home, [(4, 4, s) for s in (2, 1, 2, 2, 1, 2, 2, 2)], driver=did)
     rating_rules.run_driver(did)
     return mysql.fetch_one("SELECT d.Driver_ID, d.Name, d.Priority_Weight, b.Branch_Name FROM Driver d JOIN Branch b "
                            "ON b.Branch_ID = d.Branch_ID WHERE d.Driver_ID = :d", {"d": did})
 
 
-def stockout(demo_day: date, short: int, spare: int) -> dict[str, Any]:
+def stockout(demo_day: date, quiet_day: date, short: int, spare: int) -> dict[str, Any]:
     """Part 1: only 2 free four-wheelers (sedans) at the short branch on the demo day; the spare branch has plenty."""
     s, e = local(demo_day, 7), local(demo_day, 21)
+    now = now_utc()
+    prev = previous_demo().get("stockout") or {}
+
+    def four_wheelers(branch: int) -> list[dict[str, Any]]:
+        return branch_vehicles("v.Vehicle_Class = 'FourWheeler' AND v.Branch_ID = :b", {"b": branch})
+
+    # the 2 cars left at the short branch stay free up to the quiet day (dynamic-price and integrity steps)
+    short_cars = sorted(four_wheelers(short), key=lambda v: (v["Type"] != "Sedan", v["Vehicle_ID"]))
+    prev_short = [int(x["vehicle_id"]) for x in prev.get("short_free", [])]
+    short_picked = [int(v["Vehicle_ID"]) for v in
+                    pick_and_free(short_cars, 2, now, local(quiet_day + timedelta(days=1), 0),
+                                  prefer=prev_short + [int(v["Vehicle_ID"]) for v in short_cars])]
+    # spare branch: cars that can be LENT (no booking until RELOCATION_MIN_FREE_DAYS after the planning window)
+    lend_until = local(demo_day + timedelta(days=policy.integer("RELOCATION_LOOKAHEAD_DAYS")
+                                            + policy.integer("RELOCATION_MIN_FREE_DAYS") + 1), 0)
+    spare_ids = pick_and_free(four_wheelers(spare), SPARE_CARS, now, lend_until,
+                              prefer=[int(x) for x in prev.get("spare_freed", [])])
 
     def free_at(branch: int) -> list[dict[str, Any]]:
         return [u for u in relocation.vehicle_units("FourWheeler", demo_day) if u["branch"] == branch
@@ -255,13 +363,16 @@ def stockout(demo_day: date, short: int, spare: int) -> dict[str, Any]:
         return str(mysql.scalar("SELECT Type FROM Vehicle WHERE Vehicle_ID = :v", {"v": vid}))
 
     units = free_at(short)
-    keep = [u["id"] for u in sorted(units, key=lambda u: (vtype(u["id"]) != "Sedan", u["id"]))[:2]]  # sedans first
+    # keep the cars freed above, topped up (sedans first) if fewer than 2 could be freed
+    ranked = sorted(units, key=lambda u: (int(u["id"]) not in short_picked, vtype(u["id"]) != "Sedan", u["id"]))
+    keep = [u["id"] for u in ranked[:2]]
     blocker = other_customers(1)[0]
     for u in units:
         if u["id"] not in keep:  # "already reserved by other customers" for the demo day
             insert_trip(blocker, int(u["id"]), short, s, e, "Reserved")
     return {"short_free": [{"vehicle_id": k, "type": vtype(k)} for k in keep],
-            "short_blocked": len(units) - len(keep), "spare_free": len(free_at(spare))}
+            "short_blocked": len(units) - len(keep), "spare_free": len(free_at(spare)),
+            "spare_freed": [int(v["Vehicle_ID"]) for v in spare_ids]}
 
 
 def balanced_forecasts(day: date, overrides: dict[tuple[int, str], float]) -> None:
@@ -290,7 +401,7 @@ def set_price_factor(branch: int, cls: str, day: date, util: float, mult: float)
 
 def run() -> dict[str, Any]:
     policy.clear_cache()
-    reset()
+    not_restored = reset()
     started = now_utc()
     short, spare, home = branch_of(STOCKOUT_CITY), branch_of(SPARE_CITY), branch_of(HOME_CITY)
     demo_day = today_local() + timedelta(days=1)
@@ -299,7 +410,7 @@ def run() -> dict[str, Any]:
     sedan = bad_sedan(cust, home)
     hatch = overpriced_hatchback(home, {sedan["vehicle_id"]})
     driver = poor_driver(home, {sedan["vehicle_id"], hatch["vehicle_id"]})
-    stock = stockout(demo_day, short, spare)
+    stock = stockout(demo_day, quiet_day, short, spare)
     # Short branch: forecast 7 -> plan for ceil(7 x 1.15) = 9 but only 2 free; spare branch needs 2.
     balanced_forecasts(demo_day, {(short, "FourWheeler"): 7.0, (spare, "FourWheeler"): 1.7})
     # Day 2 is quiet at both, so the optimizer does not send the cars straight back.
@@ -313,6 +424,8 @@ def run() -> dict[str, Any]:
         "branches": {"short": short, "spare": spare, "home": home},
         "demo_customer": {"email": DEMO_EMAIL, "password": DEMO_PASSWORD, "customer_id": cust},
         "bad_sedan": sedan, "stockout": stock, "overpriced_hatchback": hatch, "poor_driver": driver,
+        "freed_reservations": int(mysql.scalar("SELECT COUNT(*) FROM Booking WHERE Quote_Ref = :f", {"f": FREED})),
+        "not_restored": not_restored,
     }
     db = mongo.get_db()
     if db is not None:
@@ -330,6 +443,10 @@ def main() -> None:
     print(f"  {STOCKOUT_CITY} four-wheelers free     : {free} ({s['stockout']['short_blocked']} others already "
           f"reserved); {SPARE_CITY} has {s['stockout']['spare_free']} free")
     print(f"  over-priced hatchback             : {s['overpriced_hatchback']['reg_no']} (multiplier reset to 1.000)")
+    print(f"  dataset reservations freed        : {s['freed_reservations']} (tagged {FREED}, restored on reset)")
+    if s["not_restored"]:
+        print(f"  WARNING: {len(s['not_restored'])} freed reservations could not be restored because their slot "
+              f"was booked meanwhile: {s['not_restored']}")
     if s["poor_driver"]:
         d = s["poor_driver"]
         print(f"  poor driver                       : {d['Name']} at {d['Branch_Name']}, priority {d['Priority_Weight']}")

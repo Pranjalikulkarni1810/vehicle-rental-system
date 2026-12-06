@@ -102,6 +102,6 @@ Policy, Relocation_Plan, Demand_Forecast, Price_Factor, Entity_Flag, ML_Model_Ru
 
 Rules that compare **different rows** need triggers or procedures. In the dataset: 9,569 pairs of live
 bookings of the same car overlap and 25,704 pairs of trips share a driver at the same time. The importer
-cancels 4,067 overlapping **future** bookings; past driver overlaps are kept as recorded history (loaded
+cancels overlapping **future** bookings (3,248 on a 2026-12-07 import; past-start reservations become no-shows first); past driver overlaps are kept as recorded history (loaded
 with `@legacy_import`) and reported as warnings. For every **new** booking and trip, `sp_create_booking`
 (`SELECT … FOR UPDATE`) and the trip triggers refuse overlaps.

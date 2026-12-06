@@ -18,6 +18,8 @@ Demo scenario ready (see docs/DEMO.md):
 - The **demo day is tomorrow** (the relocation planner looks 2 days ahead). The quiet day is 3 days later.
 - The dataset's ratings are random, so there is no naturally "bad" car or driver. demo-reset adds a few
   demo ratings (tagged `DEMO-SCENARIO`, removed again on the next reset) to show the rules.
+  It also cancels the dataset reservations of the demo cars during the demo window (tagged `DEMO-FREED`);
+  the next reset restores exactly those reservations.
 - Rehearse automatically first: `scripts/demo_reset.sh --rehearse` (Windows: `scripts\demo_reset.ps1 -Rehearse`)
   runs all 7 steps through the API, prints PASS/FAIL for each and resets again. Then start the app with `make dev`.
 - Use two browser windows: **customer** at http://localhost:5173 and **admin** at

@@ -102,7 +102,11 @@ The synthetic generator was replaced by the team's dataset (`data/dataset/`, 8 C
   as 0.
 - **Prices:** `VEHICLE.Base_Rate` is a day rate; `Per_KM_Price_Basic = Base_Rate ÷ 80`. Type base rate =
   median of the type ÷ 80; operating cost 40 % and service reserve 8 % of it (assumptions).
-- **Overlapping future bookings** (4,067) are imported as Cancelled so the overlap rule holds for live data.
+- **Overlapping future bookings** are imported as Cancelled so the overlap rule holds for live data
+  (4,067 originally; 3,248 since the no-show rule below, on an import of 2026-12-07).
+- **No-shows:** a Pending/Confirmed booking whose start is already in the past at import time never became a trip
+  (the dataset was generated earlier), so it is imported as Cancelled/Refunded before the overlap check
+  (1,336 on 2026-12-07; the count depends on the import date). Without this, stale reservations kept cars "busy".
   **Historical driver overlaps** (25,704 pairs) and monthly-cap excesses are kept as recorded: the trip
   trigger skips its checks only while the session variable `@legacy_import = 1` is set by the importer, and
   `app.seed.report` lists them as warnings (not failures).
@@ -118,6 +122,15 @@ The synthetic generator was replaced by the team's dataset (`data/dataset/`, 8 C
 - **Demo scenario** (`app.seed.scenario_demo`): Mumbai = stock-out, Pune = spare cars, Bengaluru = customer,
   staff and ratings. The dataset's ratings are random, so the demo adds a few ratings tagged
   `DEMO-SCENARIO` (removed on every reset) to create the bad car, over-priced hatchback and poor driver.
+- **Demo makes its own room (date-independent):** the dataset has reservations for almost every car, so once the
+  real date reached them (Dec 2026) no Bengaluru sedan was free and the demo stopped. The scenario now picks its
+  cars deterministically (previous run's car first, then lowest Vehicle_ID) and cancels the dataset reservations of
+  those cars in the demo window: Bengaluru demo cars for 8 days, the 2 Mumbai cars up to the quiet day, up to 9 Pune
+  four-wheelers until they can be lent. Only plain imported reservations (Reserved, no Quote_Ref, Scheduled trip
+  without driver) are touched; each is tagged `Quote_Ref = 'DEMO-FREED'` and the next reset restores exactly those
+  rows (one transaction per row; a row whose slot was booked meanwhile stays tagged and is reported).
+  `tests/seed/test_demo_dates.py` imports the dataset and runs the full rehearsal with the clock 1 and 6 months
+  later (`time-machine` + MySQL `SET timestamp`).
   `demo-reset` also undoes relocations executed since the last reset.
 - **Admin bookings list** is ordered by distance from now (`ABS(TIMESTAMPDIFF(...))`), because the dataset
   has thousands of future reservations and today's bookings were otherwise on a late page.

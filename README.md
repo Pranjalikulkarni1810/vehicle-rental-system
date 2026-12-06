@@ -129,7 +129,8 @@ each is filled in one documented way:
 | `DRIVER` without salary/phone, "On Leave" | `Monthly_Salary`, `Phone`, `Availability` | ₹22,000; NULL; OffDuty |
 | `CUSTOMER` without licence expiry or password | `Licence_Expiry`, `Password_Hash` | NULL (not checked); unusable password |
 | booking dates without time | `Start_Date`, `End_Date` | completed: the trip's real times; others: 09:00 IST |
-| Pending / Confirmed | Reserved | 4,067 future bookings that overlap an earlier booking of the same car are imported as **Cancelled** |
+| Pending / Confirmed | Reserved | future bookings that overlap an earlier booking of the same car are imported as **Cancelled** (3,248 when imported on 2026-12-07) |
+| Pending / Confirmed whose start date has already passed | Cancelled (no-show) | the dataset was generated earlier, so these reservations never became trips; imported as **Cancelled** with payment Refunded. 1,336 bookings when imported on 2026-12-07; the number grows as the import date moves into the dataset's future bookings (it runs to 2027-01-24), and the overlap count above shrinks because no-shows no longer block later bookings |
 | `RATING.Score` (one score) | car, driver and value scores | the one score is used for all three |
 
 Two known problems of the dataset's **history** are kept as recorded and reported as warnings by
