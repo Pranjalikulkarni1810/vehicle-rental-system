@@ -15,6 +15,7 @@ from app.db.mysql import DbRuleError, call_proc
 from app.errors import ApiError, from_db_code
 from app.ml import rating_models
 from app.schemas.api import (
+    BranchCreateIn,
     BranchPatchIn,
     DriverCreateIn,
     DriverPatchIn,
@@ -185,18 +186,47 @@ def admin_branches(_: CurrentUser = Depends(require_admin)) -> list[dict[str, An
     return ser([{k.lower(): v for k, v in r.items()} for r in rows])
 
 
+BRANCH_COLUMNS = {"branch_name": "Branch_Name", "city": "City", "address": "Address", "contact_no": "Contact_No",
+                  "latitude": "Latitude", "longitude": "Longitude", "capacity_twowheeler": "Capacity_TwoWheeler",
+                  "capacity_fourwheeler": "Capacity_FourWheeler", "capacity_driver": "Capacity_Driver"}
+
+
+def _branch_unique(name: str | None, contact: str | None, branch_id: int | None = None) -> None:
+    """Friendly 409s for the two UNIQUE columns (the index still decides if two admins race)."""
+    for col, value, code, msg in (("Branch_Name", name, "BRANCH_EXISTS", "A branch with this name already exists."),
+                                  ("Contact_No", contact, "CONTACT_TAKEN", "Another branch has this contact number.")):
+        if value is not None and mysql.scalar(
+                f"SELECT COUNT(*) FROM Branch WHERE {col} = :v AND Branch_ID <> :b", {"v": value, "b": branch_id or 0}):
+            raise ApiError(409, code, msg)
+
+
+@router.post("/branches", status_code=201)
+def create_branch(body: BranchCreateIn, user: CurrentUser = Depends(require_admin)) -> dict[str, Any]:
+    _branch_unique(body.branch_name, body.contact_no)
+    values = {BRANCH_COLUMNS[k]: v for k, v in body.model_dump().items()}
+    cols = ", ".join(values)
+    try:
+        bid = mysql.execute(f"INSERT INTO Branch ({cols}) VALUES ({', '.join(':' + c for c in values)})", values)
+    except IntegrityError as exc:
+        raise ApiError(409, "BRANCH_EXISTS", "Branch name or contact number is already used.") from exc
+    audit.log("branch_created", "Branch", bid, actor_type="admin", actor_id=user.id, after=body.model_dump())
+    return ser(mysql.fetch_one("SELECT * FROM Branch WHERE Branch_ID = :b", {"b": bid}))
+
+
 @router.patch("/branches/{branch_id}")
 def update_branch(branch_id: int, body: BranchPatchIn, user: CurrentUser = Depends(require_admin)) -> dict[str, Any]:
-    changes = {"Capacity_TwoWheeler": body.capacity_twowheeler, "Capacity_FourWheeler": body.capacity_fourwheeler,
-               "Capacity_Driver": body.capacity_driver}
-    changes = {k: v for k, v in changes.items() if v is not None}
+    changes = {BRANCH_COLUMNS[k]: v for k, v in body.model_dump().items() if v is not None}
     before = mysql.fetch_one("SELECT * FROM Branch WHERE Branch_ID = :b", {"b": branch_id})
     if before is None:
         raise from_db_code("BRANCH_NOT_FOUND")
     if not changes:
         raise ApiError(422, "NOTHING_TO_UPDATE", "No fields to update.")
+    _branch_unique(body.branch_name, body.contact_no, branch_id)
     sets = ", ".join(f"{col} = :{col}" for col in changes)
-    mysql.execute(f"UPDATE Branch SET {sets} WHERE Branch_ID = :bid", {**changes, "bid": branch_id})
+    try:
+        mysql.execute(f"UPDATE Branch SET {sets} WHERE Branch_ID = :bid", {**changes, "bid": branch_id})
+    except IntegrityError as exc:
+        raise ApiError(409, "BRANCH_EXISTS", "Branch name or contact number is already used.") from exc
     audit.log("branch_updated", "Branch", branch_id, actor_type="admin", actor_id=user.id,
               before={k: before[k] for k in changes}, after=changes)
     return ser(mysql.fetch_one("SELECT * FROM Branch WHERE Branch_ID = :b", {"b": branch_id}))

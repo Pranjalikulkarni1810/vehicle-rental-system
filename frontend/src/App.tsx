@@ -14,6 +14,7 @@ import SearchPage from "./pages/customer/SearchPage";
 const Dashboard = lazy(() => import("./pages/admin/DashboardPage"));
 const Fleet = lazy(() => import("./pages/admin/FleetPage"));
 const Drivers = lazy(() => import("./pages/admin/DriversPage"));
+const Branches = lazy(() => import("./pages/admin/BranchesPage"));
 const AdminBookings = lazy(() => import("./pages/admin/AdminBookingsPage"));
 const Relocation = lazy(() => import("./pages/admin/RelocationPage"));
 const Demand = lazy(() => import("./pages/admin/DemandPage"));
@@ -44,6 +45,7 @@ export default function App() {
             <Route index element={<Dashboard />} />
             <Route path="fleet" element={<Fleet />} />
             <Route path="drivers" element={<Drivers />} />
+            <Route path="branches" element={<Branches />} />
             <Route path="relocation" element={<Relocation />} />
             <Route path="demand" element={<Demand />} />
             <Route path="ratings" element={<Ratings />} />

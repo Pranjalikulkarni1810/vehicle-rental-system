@@ -1,5 +1,9 @@
 import { localInputToUtc } from "./format";
-import { registerSchema, searchSchema, suggestKm } from "./validation";
+import type { ZodTypeAny } from "zod";
+import cases from "../../../shared/validation-cases.json";
+import {
+  branchSchema, contactRule, emailRule, licenceRule, phoneRule, profileSchema, registerSchema, searchSchema, suggestKm,
+} from "./validation";
 
 const nextYear = `${new Date().getFullYear() + 1}-06-30`;
 const good = { name: "Asha Rao", phone: "9876543210", email: "asha@example.in", password: "Secret123",
@@ -53,5 +57,54 @@ describe("search form rules", () => {
 
   it("converts Bengaluru local time to UTC", () => {
     expect(localInputToUtc("2030-01-01T10:00")).toBe("2030-01-01T04:30:00.000Z");
+  });
+});
+
+// The same cases are run against pydantic in backend/tests/unit/test_validation_parity.py.
+describe("zod rules give the same answers as the server (shared/validation-cases.json)", () => {
+  const rules: Record<string, ZodTypeAny> = { email: emailRule, phone: phoneRule, licence: licenceRule, contact: contactRule };
+  const table = cases as unknown as Record<string, { valid: [string, string][]; invalid: string[] }>;
+  for (const [name, rule] of Object.entries(rules)) {
+    it.each(table[name].valid)(`${name}: accepts %j as %j`, (raw, expected) => {
+      const r = rule.safeParse(raw);
+      expect(r.success).toBe(true);
+      if (r.success) expect(r.data).toBe(expected);
+    });
+    it.each(table[name].invalid.map((v) => [v]))(`${name}: refuses %j`, (raw) => {
+      expect(rule.safeParse(raw).success).toBe(false);
+    });
+  }
+});
+
+describe("profile form (PATCH /api/auth/me)", () => {
+  it("accepts and normalises name, phone and email", () => {
+    const r = profileSchema.safeParse({ name: "  Asha   Rao ", phone: "98765 43210", email: " Asha@Example.IN" });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data).toEqual({ name: "Asha Rao", phone: "9876543210", email: "asha@example.in" });
+  });
+  it("rejects a one-letter name and an imported +91 phone", () => {
+    expect(profileSchema.safeParse({ name: "A", phone: "9876543210", email: "a@b.in" }).success).toBe(false);
+    expect(profileSchema.safeParse({ name: "Asha", phone: "+919876543210", email: "a@b.in" }).success).toBe(false);
+  });
+});
+
+describe("branch form", () => {
+  const good = { branch_name: "Goa Central Branch", city: "Panaji", address: "5 MG Road", contact_no: "+91-7000000021",
+    latitude: "15.49", longitude: "73.83", capacity_twowheeler: 12, capacity_fourwheeler: 30, capacity_driver: 15 };
+  it("accepts a valid branch and turns the coordinates into numbers", () => {
+    const r = branchSchema.safeParse(good);
+    expect(r.success).toBe(true);
+    if (r.success) expect([r.data.latitude, r.data.longitude]).toEqual([15.49, 73.83]);
+  });
+  it.each([
+    ["latitude", "", "Required"],
+    ["latitude", "95", "Between -90 and 90"],
+    ["longitude", "-181", "Between -180 and 180"],
+    ["contact_no", "abc", "Digits and dashes"],
+    ["branch_name", "X", "At least 3 characters"],
+  ])("rejects bad %s %j", (field, value, message) => {
+    const r = branchSchema.safeParse({ ...good, [field]: value });
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues.map((i) => i.message).join(" ")).toContain(message);
   });
 });

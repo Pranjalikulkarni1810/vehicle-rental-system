@@ -8,9 +8,10 @@ interface AuthState {
   loading: boolean;
   login: (res: AuthResponse) => void;
   logout: () => void;
+  setUser: (u: User) => void;
 }
 
-const Ctx = createContext<AuthState>({ user: null, loading: true, login: () => {}, logout: () => {} });
+const Ctx = createContext<AuthState>({ user: null, loading: true, login: () => {}, logout: () => {}, setUser: () => {} });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -34,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
-  return <Ctx.Provider value={{ user, loading, login, logout }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, loading, login, logout, setUser }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth(): AuthState {
