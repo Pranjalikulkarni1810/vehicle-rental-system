@@ -33,6 +33,9 @@ from app.util import IST, now_utc, ser
 TAG = "DEMO-SCENARIO"  # rows inserted by older versions of the scenario (still cleaned up on reset)
 FREED = "DEMO-FREED"   # Quote_Ref of dataset reservations cancelled to make room for the demo
 DEMO_EMAIL, DEMO_PASSWORD = "demo@rental.test", "Demo@1234"
+DEMO_NAME, DEMO_PHONE, DEMO_LICENCE = "Demo Customer", "+919999900001", "DL-00-000000-DEMO1"
+# the licence cannot be edited (PATCH /api/auth/me), so it finds the demo customer even after a profile change
+DEMO_MATCH = "(c.Email = :e OR c.Licence_No = :l)"
 HOME_CITY = "Bengaluru"
 DEMO_CARS = 2   # free four-wheelers at the home branch
 DEMO_DAYS = 8   # how long they stay free (the rehearsal books up to 4 days ahead)
@@ -75,7 +78,8 @@ def undo_bookings() -> None:
         rows = mysql.fetch_all(
             "SELECT b.Booking_ID, b.Vehicle_ID, t.Trip_ID, t.Start_Odometer, t.End_Odometer, t.Status AS Trip_Status "
             "FROM Booking b JOIN Trip t ON t.Booking_ID = b.Booking_ID LEFT JOIN Customer c "
-            "ON c.Customer_ID = b.Customer_ID WHERE b.Quote_Ref = :t OR c.Email = :e", {"t": TAG, "e": DEMO_EMAIL},
+            f"ON c.Customer_ID = b.Customer_ID WHERE b.Quote_Ref = :t OR {DEMO_MATCH}",
+            {"t": TAG, "e": DEMO_EMAIL, "l": DEMO_LICENCE},
             conn=c)
         if not rows:
             return
@@ -117,16 +121,19 @@ def restore_freed() -> list[int]:
 
 
 def demo_customer() -> int:
-    row = mysql.fetch_one("SELECT Customer_ID FROM Customer WHERE Email = :e", {"e": DEMO_EMAIL})
+    """The demo account, with name, phone and email put back in case the demo edited the profile."""
+    ids = mysql.fetch_all(f"SELECT c.Customer_ID FROM Customer c WHERE {DEMO_MATCH} ORDER BY c.Customer_ID",
+                          {"e": DEMO_EMAIL, "l": DEMO_LICENCE})
     h = hash_password(DEMO_PASSWORD)
-    if row:
-        mysql.execute("UPDATE Customer SET Password_Hash = :h, Licence_Expiry = '2033-12-31', Discount_Flag = 0 "
-                      "WHERE Customer_ID = :c", {"h": h, "c": row["Customer_ID"]})
-        return int(row["Customer_ID"])
+    params = {"n": DEMO_NAME, "p": DEMO_PHONE, "e": DEMO_EMAIL, "h": h, "l": DEMO_LICENCE}
+    if ids:
+        cid = int(ids[0]["Customer_ID"])
+        mysql.execute("UPDATE Customer SET Name = :n, Phone = :p, Email = :e, Password_Hash = :h, "
+                      "Licence_Expiry = '2033-12-31', Discount_Flag = 0 WHERE Customer_ID = :c", {**params, "c": cid})
+        return cid
     return mysql.execute(
         "INSERT INTO Customer (Name, Phone, Email, Password_Hash, Licence_No, Licence_Expiry, Created_At) "
-        "VALUES ('Demo Customer', '+919999900001', :e, :h, 'DL-00-000000-DEMO1', '2033-12-31', UTC_TIMESTAMP())",
-        {"e": DEMO_EMAIL, "h": h})
+        "VALUES (:n, :p, :e, :h, :l, '2033-12-31', UTC_TIMESTAMP())", params)
 
 
 # ------------------------------------------------------------------ making room

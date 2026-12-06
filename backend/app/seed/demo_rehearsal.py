@@ -152,10 +152,16 @@ def main() -> int:
         else None
     adm = client.get("/api/admin/bookings", headers=admin, params={"branch_id": other["Pickup_Branch_ID"]}) if other \
         else None
+    old = mysql.scalar("SELECT Contact_No FROM Branch WHERE Branch_ID = :b", {"b": home})
+    edit = client.patch(f"/api/admin/branches/{home}", headers=admin, json={"contact_no": "+91-7999999999"})
+    back = client.patch(f"/api/admin/branches/{home}", headers=admin, json={"contact_no": old})
+    staff_edit = client.patch(f"/api/admin/branches/{home}", headers=staff, json={"contact_no": "+91-7999999998"})
     codes = [x.status_code if x is not None else None for x in (st2, lst, adm)]
-    check("7 staff branch", codes == [403, 403, 200] and st2 is not None
+    codes += [edit.status_code, back.status_code, staff_edit.status_code]
+    check("7 staff branch", codes == [403, 403, 200, 200, 200, 403] and st2 is not None
           and st2.json()["error"]["code"] == "WRONG_BRANCH",
-          f"staff start/list at another branch -> {codes[0]}/{codes[1]}, admin list -> {codes[2]}")
+          f"staff start/list at another branch -> {codes[0]}/{codes[1]}, admin list -> {codes[2]}; "
+          f"admin edits branch contact -> {codes[3]} (restored {codes[4]}), staff edit -> {codes[5]}")
 
     # 8 integrity in SQL: double booking and rating an unfinished trip
     t0 = start + timedelta(days=3)
@@ -174,11 +180,25 @@ def main() -> int:
     except DbRuleError as exc:
         errs.append(exc.code)
     check("8 integrity", errs == ["VEHICLE_OVERLAP", "RATING_NOT_ALLOWED"], f"database refused with {errs}")
+
+    # 9 profile update (PATCH /api/auth/me): same rules as registration, licence read-only, reset restores it
+    p1 = client.patch("/api/auth/me", headers=cust, json={"name": "Demo Customer Edited", "email": "demo.edit@rental.test"})
+    clash = client.patch("/api/auth/me", headers=cust, json={"email": "customer1@example.com"})
+    lic = client.patch("/api/auth/me", headers=cust, json={"licence_no": "KA0199999999"})
+    relogin = client.post("/api/auth/login", json={"email": "demo.edit@rental.test", "password": sd.DEMO_PASSWORD})
+    check("9 profile", p1.status_code == 200 and p1.json()["name"] == "Demo Customer Edited"
+          and clash.status_code == 409 and lic.status_code == 422 and relogin.status_code == 200,
+          f"edit -> {p1.status_code}, taken email -> {clash.status_code} "
+          f"{clash.json().get('error', {}).get('code')}, licence change -> {lic.status_code}, "
+          f"login with new email -> {relogin.status_code}")
     return finish()
 
 
 def finish() -> int:
-    sd.run()  # leave the scenario fresh for the real demo
+    sd.run()  # leave the scenario fresh for the real demo (also undoes the profile edit of step 9)
+    row = mysql.fetch_one("SELECT Name, Email FROM Customer WHERE Licence_No = :l", {"l": sd.DEMO_LICENCE})
+    check("reset", row is not None and (row["Name"], row["Email"]) == (sd.DEMO_NAME, sd.DEMO_EMAIL),
+          f"demo customer after reset: {row['Name'] if row else '?'} <{row['Email'] if row else '?'}>")
     failed = [n for n, ok, _ in results if not ok]
     print("Demo rehearsal: " + ("ALL STEPS PASS" if not failed else f"FAILED: {', '.join(failed)}"))
     return 1 if failed else 0
