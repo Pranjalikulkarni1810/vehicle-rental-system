@@ -74,7 +74,7 @@ In the app, `Vehicle_Type` also holds the other facts that belong to a type (`Ve
 ## 6. Final tables in the application
 
 ```
-Branch(Branch_ID PK, Branch_Name UK, City, Address /*street*/, Latitude, Longitude, Contact_No,
+Branch(Branch_ID PK, Branch_Name UK, City, Address /*street*/, Latitude, Longitude, Contact_No UK,
        Capacity_TwoWheeler, Capacity_FourWheeler, Capacity_Driver)
 Customer(Customer_ID PK, Name, Phone UK, Email UK, Password_Hash, Licence_No UK, Licence_Expiry NULL,
          Discount_Flag, Created_At)
@@ -89,7 +89,7 @@ Booking(Booking_ID PK, Customer_ID FK, Vehicle_ID FK, Pickup_Branch_ID FK, Drop_
         UK(Vehicle_ID, Start_Date))
 Trip(Trip_ID PK, Booking_ID FK UK, Driver_ID FK NULL, Status, Start_Time, End_Time, Start_Odometer,
      End_Odometer, Distance_KM, Final_Price)
-Rating(Rating_ID PK, Trip_ID FK UK, Customer_ID FK, Car_Score, Driver_Score NULL, Value_Score, Comment_Ref,
+Rating(Rating_ID PK, Trip_ID FK UK, Customer_ID FK, Car_Score, Driver_Score NULL, Value_Score, Comment_Ref UK NULL,
        Created_At)
 Maintenance(Maint_ID PK, Vehicle_ID FK, Service_Date, Service_Type, Cost, Odometer_At_Service, Remarks)
 ```
@@ -98,10 +98,14 @@ Columns the application needs beyond the dataset (coordinates, capacities, odome
 filled by the importer in one documented way each (README §5). Support tables (also BCNF): Admin_User,
 Policy, Relocation_Plan, Demand_Forecast, Price_Factor, Entity_Flag, ML_Model_Run.
 
+Every candidate key is declared: Branch_Name and Contact_No (Branch); Email, Phone, Licence_No (Customer); Reg_No
+(Vehicle); Licence_No (Driver); (Vehicle_ID, Start_Date) (Booking); Booking_ID (Trip); Trip_ID and Comment_Ref
+(Rating). Format CHECK constraints are listed in ER.md.
+
 ## 7. What normalization cannot fix
 
 Rules that compare **different rows** need triggers or procedures. In the dataset: 9,569 pairs of live
 bookings of the same car overlap and 25,704 pairs of trips share a driver at the same time. The importer
-cancels 4,067 overlapping **future** bookings; past driver overlaps are kept as recorded history (loaded
+cancels overlapping **future** bookings (3,248 on a 2026-12-07 import; past-start reservations become no-shows first); past driver overlaps are kept as recorded history (loaded
 with `@legacy_import`) and reported as warnings. For every **new** booking and trip, `sp_create_booking`
 (`SELECT … FOR UPDATE`) and the trip triggers refuse overlaps.

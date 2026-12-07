@@ -8,8 +8,9 @@ from sqlalchemy.exc import IntegrityError
 
 from app.db import mysql
 from app.errors import ApiError
-from app.schemas.api import AdminLoginIn, LoginIn, RegisterIn
-from app.security import CurrentUser, create_token, current_user, hash_password, verify_password
+from app.schemas.api import AdminLoginIn, LoginIn, ProfilePatchIn, RegisterIn
+from app.security import CurrentUser, create_token, current_user, hash_password, require_customer, verify_password
+from app.services import audit
 from app.util import ser
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -48,7 +49,7 @@ def register(body: RegisterIn) -> dict[str, Any]:
         cid = mysql.execute(
             "INSERT INTO Customer (Name, Phone, Email, Password_Hash, Licence_No, Licence_Expiry) "
             "VALUES (:n, :p, :e, :h, :l, :x)",
-            {"n": body.name.strip(), "p": body.phone, "e": body.email.lower(), "h": hash_password(body.password),
+            {"n": body.name, "p": body.phone, "e": body.email.lower(), "h": hash_password(body.password),
              "l": body.licence_no, "x": body.licence_expiry})
     except IntegrityError as exc:  # a parallel registration won the race
         raise ApiError(409, "ALREADY_REGISTERED", "Email, phone or licence is already registered.") from exc
@@ -78,3 +79,24 @@ def admin_login(body: AdminLoginIn) -> dict[str, Any]:
 @router.get("/me")
 def me(user: CurrentUser = Depends(current_user)) -> dict[str, Any]:
     return customer_profile(user.id) if user.role == "customer" else staff_profile(user.id)
+
+
+@router.patch("/me")
+def update_me(body: ProfilePatchIn, user: CurrentUser = Depends(require_customer)) -> dict[str, Any]:
+    """A customer changes their name, phone or email (same rules as registration; the licence is read-only)."""
+    changes = {col: v for col, v in (("Name", body.name), ("Phone", body.phone), ("Email", body.email))
+               if v is not None}
+    if not changes:
+        raise ApiError(422, "NOTHING_TO_UPDATE", "No fields to update.")
+    for col, code, msg in (("Email", "EMAIL_TAKEN", "This email is already registered."),
+                           ("Phone", "PHONE_TAKEN", "This phone number is already registered.")):
+        if col in changes and mysql.scalar(f"SELECT COUNT(*) FROM Customer WHERE {col} = :v AND Customer_ID <> :c",
+                                           {"v": changes[col], "c": user.id}):
+            raise ApiError(409, code, msg)
+    sets = ", ".join(f"{col} = :{col}" for col in changes)
+    try:
+        mysql.execute(f"UPDATE Customer SET {sets} WHERE Customer_ID = :cid", {**changes, "cid": user.id})
+    except IntegrityError as exc:  # a parallel change won the race
+        raise ApiError(409, "ALREADY_REGISTERED", "Email or phone is already registered.") from exc
+    audit.log("profile_updated", "Customer", user.id, actor_type="customer", actor_id=user.id, after=changes)
+    return customer_profile(user.id)

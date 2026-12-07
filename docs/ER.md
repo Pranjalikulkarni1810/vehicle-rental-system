@@ -37,7 +37,7 @@ erDiagram
         varchar Address
         decimal Latitude
         decimal Longitude
-        varchar Contact_No
+        varchar Contact_No UK
         int Capacity_TwoWheeler
         int Capacity_FourWheeler
         int Capacity_Driver
@@ -115,7 +115,7 @@ erDiagram
         tinyint Car_Score
         tinyint Driver_Score "nullable"
         tinyint Value_Score
-        varchar Comment_Ref "Mongo id"
+        varchar Comment_Ref UK "Mongo id, nullable"
         datetime Created_At
     }
     Maintenance {
@@ -201,6 +201,19 @@ erDiagram
 
 `Entity_Flag.Entity_ID` points to a Vehicle **or** a Driver depending on `Entity_Type` (a polymorphic
 reference), so it cannot have a single foreign key; the rating-rule code is the only writer.
+
+## Format checks (CHECK constraints)
+
+| Constraint | Rule |
+|---|---|
+| `ck_customer_phone` | `REGEXP_LIKE(Phone, '^([+]91[0-9]{10}|[6-9][0-9]{9})$', 'c')`: dataset form or API form |
+| `ck_customer_email` | `REGEXP_LIKE(Email, '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$', 'c')` |
+| `ck_customer_licence`, `ck_driver_licence` | `REGEXP_LIKE(Licence_No, '^[A-Z]{2}[0-9A-Z-]{6,16}$', 'c')` |
+| `ck_driver_phone` | `Phone IS NULL OR REGEXP_LIKE(Phone, '^[6-9][0-9]{9}$', 'c')` |
+
+Customer.Phone accepts two forms because the dataset stores `+91` followed by 10 digits while the API stores
+10 digits starting with 6–9 (see API.md "Input rules"). Branch.Contact_No and Rating.Comment_Ref are UNIQUE (candidate keys; many NULL Comment_Refs
+are allowed).
 
 ## Derived values (views, not columns)
 

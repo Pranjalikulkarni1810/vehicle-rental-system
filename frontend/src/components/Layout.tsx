@@ -72,6 +72,7 @@ const ADMIN_MENU: { to: string; label: string; end?: boolean }[] = [
   { to: "/admin/bookings", label: "Bookings & trips" },
   { to: "/admin/fleet", label: "Fleet" },
   { to: "/admin/drivers", label: "Drivers" },
+  { to: "/admin/branches", label: "Branches" },
   { to: "/admin/relocation", label: "Relocation" },
   { to: "/admin/demand", label: "Demand forecast" },
   { to: "/admin/ratings", label: "Ratings & flags" },

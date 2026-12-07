@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS Branch (
   Capacity_FourWheeler INT NOT NULL,
   Capacity_Driver      INT NOT NULL,
   CONSTRAINT uq_branch_name UNIQUE (Branch_Name),
+  CONSTRAINT uq_branch_contact UNIQUE (Contact_No),   -- candidate key (report Table 5.3)
   CONSTRAINT ck_branch_caps CHECK (Capacity_TwoWheeler >= 0 AND Capacity_FourWheeler >= 0 AND Capacity_Driver >= 0),
   CONSTRAINT ck_branch_lat  CHECK (Latitude BETWEEN -90 AND 90),
   CONSTRAINT ck_branch_lng  CHECK (Longitude BETWEEN -180 AND 180)
@@ -45,7 +46,12 @@ CREATE TABLE IF NOT EXISTS Customer (
   Created_At     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT uq_customer_email   UNIQUE (Email),
   CONSTRAINT uq_customer_licence UNIQUE (Licence_No),
-  CONSTRAINT uq_customer_phone   UNIQUE (Phone)
+  CONSTRAINT uq_customer_phone   UNIQUE (Phone),
+  -- Same formats as the API (app/schemas/api.py) and the browser (zod). 'c' = case-sensitive match.
+  -- Phone: the dataset stores +91 followed by 10 digits, the API stores 10 digits starting with 6-9; both are allowed.
+  CONSTRAINT ck_customer_phone   CHECK (REGEXP_LIKE(Phone, '^([+]91[0-9]{10}|[6-9][0-9]{9})$', 'c')),
+  CONSTRAINT ck_customer_email   CHECK (REGEXP_LIKE(Email, '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$', 'c')),
+  CONSTRAINT ck_customer_licence CHECK (REGEXP_LIKE(Licence_No, '^[A-Z]{2}[0-9A-Z-]{6,16}$', 'c'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
@@ -110,7 +116,10 @@ CREATE TABLE IF NOT EXISTS Driver (
   CONSTRAINT uq_driver_licence UNIQUE (Licence_No),
   CONSTRAINT fk_driver_branch FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID) ON DELETE RESTRICT,
   CONSTRAINT ck_driver_salary CHECK (Monthly_Salary > 0),
-  CONSTRAINT ck_driver_weight CHECK (Priority_Weight BETWEEN 0 AND 2)
+  CONSTRAINT ck_driver_weight CHECK (Priority_Weight BETWEEN 0 AND 2),
+  -- Same formats as the API; Phone is NULL for imported drivers (not recorded in the dataset).
+  CONSTRAINT ck_driver_phone   CHECK (Phone IS NULL OR REGEXP_LIKE(Phone, '^[6-9][0-9]{9}$', 'c')),
+  CONSTRAINT ck_driver_licence CHECK (REGEXP_LIKE(Licence_No, '^[A-Z]{2}[0-9A-Z-]{6,16}$', 'c'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------
@@ -175,6 +184,7 @@ CREATE TABLE IF NOT EXISTS Rating (
   Comment_Ref  VARCHAR(24) NULL,
   Created_At   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT uq_rating_trip UNIQUE (Trip_ID),
+  CONSTRAINT uq_rating_comment UNIQUE (Comment_Ref),  -- candidate key (FD13); many NULLs are allowed
   CONSTRAINT fk_rating_trip     FOREIGN KEY (Trip_ID)     REFERENCES Trip(Trip_ID)         ON DELETE RESTRICT,
   CONSTRAINT fk_rating_customer FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID) ON DELETE RESTRICT,
   CONSTRAINT ck_rating_car    CHECK (Car_Score BETWEEN 1 AND 5),

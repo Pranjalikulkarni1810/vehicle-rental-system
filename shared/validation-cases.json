@@ -1,0 +1,101 @@
+{
+  "_comment": "Shared by backend/tests/unit/test_validation_parity.py and frontend/src/lib/validation.test.ts: the zod and pydantic rules must give the same answer for every case.",
+  "email": {
+    "valid": [
+      [
+        "demo@rental.test",
+        "demo@rental.test"
+      ],
+      [
+        "  Someone@Rental.Test ",
+        "someone@rental.test"
+      ],
+      [
+        "a.b+c@x.co.in",
+        "a.b+c@x.co.in"
+      ],
+      [
+        "user@sub.example.com",
+        "user@sub.example.com"
+      ],
+      [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@abcde.in",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@abcde.in"
+      ]
+    ],
+    "invalid": [
+      "not-an-email",
+      "a@b",
+      "a b@c.in",
+      "@c.in",
+      "a@@b.in",
+      "",
+      "a@b.",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax@abcdefghij.in"
+    ]
+  },
+  "phone": {
+    "valid": [
+      [
+        "9876543210",
+        "9876543210"
+      ],
+      [
+        " 98765 43210 ",
+        "9876543210"
+      ],
+      [
+        "6000000000",
+        "6000000000"
+      ]
+    ],
+    "invalid": [
+      "12345",
+      "5876543210",
+      "98765432101",
+      "+919876543210",
+      "98765-43210",
+      ""
+    ]
+  },
+  "licence": {
+    "valid": [
+      [
+        "ka01 2020 0012345",
+        "KA0120200012345"
+      ],
+      [
+        "DL-45-356787-00001",
+        "DL-45-356787-00001"
+      ],
+      [
+        "DRV-931896-0001",
+        "DRV-931896-0001"
+      ]
+    ],
+    "invalid": [
+      "K1234567",
+      "KA01",
+      "KA01_2020_0001",
+      "12-3456789"
+    ]
+  },
+  "contact": {
+    "valid": [
+      [
+        "+91-7000000001",
+        "+91-7000000001"
+      ],
+      [
+        "080 4000 0000",
+        "08040000000"
+      ]
+    ],
+    "invalid": [
+      "abc",
+      "12",
+      "+91-70000000001234",
+      "-9100000000"
+    ]
+  }
+}

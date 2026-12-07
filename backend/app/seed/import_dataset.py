@@ -16,8 +16,10 @@ application needs, so each gap is filled in a stated, repeatable way:
   * Driver: salary 22,000 (not recorded), phone NULL, "On Leave" -> OffDuty.
   * Customer: licence expiry not recorded (NULL); password unknown (unusable hash).
   * Booking: dates have no time -> 09:00 Bengaluru time; completed bookings use the
-    trip's real start and end. Pending/Confirmed -> Reserved. Future bookings that
-    overlap an earlier booking of the same car are imported as Cancelled.
+    trip's real start and end. Pending/Confirmed -> Reserved. A Reserved booking whose
+    start has already passed at import time never became a trip, so it is imported as
+    a Cancelled no-show. Future bookings that overlap an earlier booking of the same
+    car are imported as Cancelled.
   * Trip: every completed trip had a driver; odometers are rebuilt per vehicle.
     Past trips that break our driver rules are loaded as history (@legacy_import).
   * Rating: the single Score is used for the car, driver and value scores.
@@ -84,6 +86,11 @@ def now_utc() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
 
 
+def is_no_show(status: str, start: datetime, now: datetime) -> bool:
+    """A reservation whose pickup time has passed without a trip (the dataset was generated earlier)."""
+    return status == "Reserved" and start < now
+
+
 # ------------------------------------------------------------------ building rows
 def branches(raw: list[dict[str, str]]) -> list[dict[str, Any]]:
     out = []
@@ -102,6 +109,8 @@ def bookings_and_trips(raw_b: list[dict[str, str]], raw_t: list[dict[str, str]],
                        report: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     trip_of = {r["Booking_ID"]: r for r in raw_t}
     bookings: list[dict[str, Any]] = []
+    now = now_utc()
+    no_shows = 0
     for r in raw_b:
         status = STATUS_MAP[r["Status"]]
         trip = trip_of.get(r["Booking_ID"])
@@ -111,12 +120,17 @@ def bookings_and_trips(raw_b: list[dict[str, str]], raw_t: list[dict[str, str]],
         else:
             start, end = local_to_utc(r["Start_Date"]), local_to_utc(r["End_Date"])
             est_km = 100.0 * max(1, (end - start).days)  # assumption: 100 km per day
+            if is_no_show(status, start, now):
+                status = "Cancelled"
+                no_shows += 1
         bookings.append({
             "Booking_ID": int(r["Booking_ID"]), "Customer_ID": int(r["Customer_ID"]), "Vehicle_ID": int(r["Vehicle_ID"]),
             "Pickup_Branch_ID": int(r["Pickup_Branch_ID"]), "Drop_Branch_ID": int(r["Dropoff_Branch_ID"]),
             "Start_Date": start, "End_Date": end, "Est_KM": round(est_km, 1), "Driver_Requested": trip is not None,
             "Est_Price": float(r["Est_Price"]), "Quote_Ref": None, "Status": status,
             "Payment_Status": PAYMENT_MAP[status], "Created_At": start - timedelta(days=2), "_trip": trip})
+
+    report["past_reservations_cancelled_as_no_show"] = no_shows
 
     # A car cannot be reserved twice for overlapping dates: keep the earlier booking, cancel the later.
     live: dict[int, list[tuple[datetime, datetime]]] = defaultdict(list)
@@ -139,7 +153,7 @@ def bookings_and_trips(raw_b: list[dict[str, str]], raw_t: list[dict[str, str]],
     # because in this application every booking has exactly one Trip row.
     odometer: dict[int, float] = defaultdict(float)
     trips: list[dict[str, Any]] = []
-    next_id = max(int(t["Trip_ID"]) for t in raw_t) + 1
+    next_id = max((int(t["Trip_ID"]) for t in raw_t), default=0) + 1
     for b in sorted(bookings, key=lambda x: (x["Start_Date"], x["Booking_ID"])):
         t = b.pop("_trip")
         if t is not None:
@@ -310,6 +324,8 @@ def main() -> None:
         print(f"  {table:12s} {n:>7,}" + (f"   (dataset: {src:,})" if src is not None else ""))
     print(f"  future bookings cancelled because they overlapped an earlier booking of the same car: "
           f"{rep['future_bookings_cancelled_for_overlap']:,}")
+    print(f"  reservations whose start had already passed, imported as Cancelled no-shows: "
+          f"{rep['past_reservations_cancelled_as_no_show']:,}")
 
 
 if __name__ == "__main__":
