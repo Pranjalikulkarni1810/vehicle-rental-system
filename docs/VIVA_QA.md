@@ -83,7 +83,10 @@ relocation; we use live bookings only, because completed trips already update `V
 regression test. *(db/routines.sql, docs/DECISIONS.md)*
 
 **16. How do you stop a one-way trip from stranding a later customer?**
-Search and `sp_create_booking` require that the car's next booking (if any) starts at this trip's drop branch.
+Search and `sp_create_booking` require that the car's next booking (if any) starts at this trip's drop branch,
+or at/after 18:00 the day after the trip ends (`fn_return_ready_by`). In that case the booking inserts an
+Approved return `Relocation_Plan`, and the quote already counts that move's cost (road km × (running cost +
+driver travel)), so the price always covers it.
 
 **17. Show a correlated subquery / window function / CTE.**
 `db/queries_for_viva.sql`: Q4 correlated subquery, Q6 `RANK() OVER (PARTITION BY branch)`, Q7 CTE, Q8
@@ -94,7 +97,7 @@ recursive CTE, Q18 `LAG`. All 20 queries are run by `tests/db/test_viva_queries.
 **18. How is a price computed?**
 Base = km rate × billed km (at least 80 km/day) → duration factor → condition, age, rating and one-way
 factors → × demand multiplier → minus loyalty → plus driver charge → never below cost / 0.88 → rounded up
-to ₹10. A test re-does a worked example by hand. *(app/services/pricing_core.py, tests/unit/test_pricing.py)*
+to ₹10. For a one-way trip the cost includes driving the car back, so long one-way trips hit that floor. A test re-does a worked example by hand. *(app/services/pricing_core.py, tests/unit/test_pricing.py)*
 
 **19. What is the "profit model"?**
 A logistic regression predicts P(book) from the price ratio and context. For each candidate multiplier we

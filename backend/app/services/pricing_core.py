@@ -33,6 +33,7 @@ class PricePolicy:
     mult_min: float
     mult_max: float
     mult_step: float
+    driver_travel_per_km: float  # paid to the person who drives a car back between branches
 
     @classmethod
     def from_values(cls, get: Callable[[str], float]) -> PricePolicy:
@@ -43,6 +44,7 @@ class PricePolicy:
             oneway_base=get("ONE_WAY_BASE_PREMIUM"), oneway_per_km=get("ONE_WAY_DISTANCE_PREMIUM_PER_KM"),
             oneway_reloc_discount=get("ONE_WAY_RELOCATION_DISCOUNT"), mult_min=get("DEMAND_MULT_MIN"),
             mult_max=get("DEMAND_MULT_MAX"), mult_step=get("DEMAND_MULT_STEP"),
+            driver_travel_per_km=get("DRIVER_TRAVEL_COST_PER_KM"),
         )
 
 
@@ -66,6 +68,9 @@ class PriceInputs:
     demand_multiplier_rule: float  # m0 from Price_Factor (1.00 if missing)
     relocation_helps: bool = False  # drop branch short AND pickup branch has spare stock
     pickup_name: str = "the pickup branch"
+    # km of the move that brings the car back after a one-way trip: drop -> where its next booking
+    # starts (0 if that is the drop branch). None = unknown, assume back to the pickup (road_km).
+    return_km: float | None = None
 
 
 @dataclass
@@ -107,6 +112,20 @@ def oneway_factor(inp: PriceInputs, pol: PricePolicy) -> float:
     return 1 + min(0.25, pol.oneway_base + pol.oneway_per_km * inp.road_km)
 
 
+def return_move_cost(inp: PriceInputs, pol: PricePolicy) -> float:
+    """What bringing the car back after a one-way trip costs us.
+
+    Same formula as the return move sp_create_booking plans: road km x (running cost + driver travel).
+    When the trip moves a car to a branch that is short of cars we would not bring it back, so only
+    half the running cost is counted, as before."""
+    if inp.pickup == inp.drop:
+        return 0.0
+    if inp.relocation_helps:
+        return inp.road_km * inp.operating_cost_per_km * 0.5
+    km = inp.road_km if inp.return_km is None else inp.return_km
+    return km * (inp.operating_cost_per_km + pol.driver_travel_per_km)
+
+
 def round_up_10(x: float) -> float:
     return float(math.ceil(round(x, 6) / 10.0) * 10)
 
@@ -142,7 +161,7 @@ def compute(inp: PriceInputs, pol: PricePolicy, m: float) -> PriceResult:
     price_before_floor = vehicle_part + driver_charge - loyalty_discount      # step 11
 
     driver_cost = (inp.driver_monthly_salary / 26) * days if inp.driver_requested else 0.0   # step 12
-    relocation_share = inp.road_km * inp.operating_cost_per_km * 0.5 if inp.pickup != inp.drop else 0.0
+    relocation_share = return_move_cost(inp, pol)
     running_cost = (inp.operating_cost_per_km + inp.service_reserve_per_km) * billed_km
     cost = running_cost + driver_cost + relocation_share
 
@@ -219,6 +238,9 @@ def explain(inp: PriceInputs, m: float, ow_f: float, floor_applied: bool) -> str
     if inp.pickup != inp.drop:
         if ow_f < 1:
             parts.append(f"this one-way trip gets {round((1 - ow_f) * 100)}% off because it helps us rebalance our fleet")
+        elif floor_applied:
+            parts.append(f"one-way: the price includes driving the vehicle back to {inp.pickup_name}")
+            floor_applied = False  # already explained
         else:
             parts.append(f"one-way trips cost {round((ow_f - 1) * 100)}% more to cover bringing the vehicle back")
     if inp.loyalty_rate > 0:

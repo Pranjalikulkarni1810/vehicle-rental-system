@@ -21,7 +21,8 @@ from app.services.pricing_core import (
 # The default Policy values from db/seed_policy.sql
 POL = PricePolicy(min_km_per_day=80, margin_floor=0.12, avg_speed=30, driver_charge_per_day=1200,
                   driver_extra_hour=150, max_driver_hours_per_day=10, oneway_base=0.10, oneway_per_km=0.002,
-                  oneway_reloc_discount=0.92, mult_min=0.85, mult_max=1.40, mult_step=0.05)
+                  oneway_reloc_discount=0.92, mult_min=0.85, mult_max=1.40, mult_step=0.05,
+                  driver_travel_per_km=6)
 START = datetime(2026, 12, 1, 4, 30)
 
 
@@ -112,9 +113,31 @@ def test_driver_charge_and_extra_hours() -> None:
     assert r.breakdown["driver_cost"] == pytest.approx(1000)  # 26000 / 26 x 1 day
 
 
-def test_one_way_adds_relocation_share_to_cost() -> None:
+def test_one_way_adds_the_return_move_to_cost() -> None:
+    # same as the planned return move: 20 km x (4.8 running + 6 driver travel)
     r = compute(sedan(drop=2, road_km=20), POL, 1.0)
+    assert r.breakdown["relocation_share"] == pytest.approx(20 * (4.8 + 6))
+    # the car's next booking starts 50 km from the drop branch: that is the move we pay for
+    r = compute(sedan(drop=2, road_km=20, return_km=50), POL, 1.0)
+    assert r.breakdown["relocation_share"] == pytest.approx(50 * (4.8 + 6))
+    # ... or right at the drop branch: no move at all
+    assert compute(sedan(drop=2, road_km=20, return_km=0), POL, 1.0).breakdown["relocation_share"] == 0
+    # a trip that rebalances the fleet is not driven back: half the running cost, as before
+    r = compute(sedan(drop=2, road_km=20, relocation_helps=True), POL, 1.0)
     assert r.breakdown["relocation_share"] == pytest.approx(20 * 4.8 * 0.5)
+
+
+@pytest.mark.parametrize("road_km", [50, 300, 630, 1500])
+@pytest.mark.parametrize("days,est_km", [(1, 60), (1, 300), (3, 200)])
+def test_one_way_price_always_covers_the_return(road_km: float, days: int, est_km: float) -> None:
+    """Regression: Chennai -> Hyderabad (630 km) was quoted Rs 4,790 while its return move cost Rs 10,221."""
+    inp = sedan(drop=2, road_km=road_km, end=START + timedelta(days=days), est_km=est_km)
+    for m in multiplier_grid(1.0, POL):
+        r = compute(inp, POL, m)
+        assert r.price >= road_km * (4.8 + 6) / (1 - POL.margin_floor)
+        assert r.expected_margin >= POL.margin_floor - 0.01
+    r = compute(inp, POL, 1.0)
+    assert ("driving the vehicle back" in r.explanation) == r.breakdown["floor_applied"]
 
 
 def test_condition_and_age_factors() -> None:

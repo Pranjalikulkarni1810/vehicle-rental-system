@@ -9,7 +9,15 @@ from fastapi.testclient import TestClient
 
 from app.db import mongo, mysql
 from app.main import app
-from tests.helpers import ADMIN_PASSWORD, CUSTOMER_PASSWORD, STAFF_PASSWORD, Seeded, db_now, insert_booking
+from tests.helpers import (
+    ADMIN_PASSWORD,
+    CUSTOMER_PASSWORD,
+    STAFF_PASSWORD,
+    Seeded,
+    add_branch,
+    db_now,
+    insert_booking,
+)
 
 client = TestClient(app)
 
@@ -145,6 +153,26 @@ def test_one_way_search_needs_a_free_day_before_the_next_booking(db: Seeded) -> 
                    start + timedelta(days=4))
     r = client.post("/api/search", json=search_body(db, start, drop_branch_id=db.branch_b))
     assert [x["vehicle"]["id"] for x in r.json()["results"]] == [db.sedan2]
+
+
+def test_one_way_price_covers_the_planned_return(db: Seeded) -> None:
+    """Regression: a one-way quote used to be lower than the return move the booking then planned."""
+    c = customer(db)
+    far = add_branch("Chennai Central", 13.0827, 80.2707)  # ~330 km by road from the test branches
+    start = db_now().replace(hour=4, minute=0, second=0, microsecond=0) + timedelta(days=1)
+    insert_booking(db.customer, db.sedan2, db.branch_a, db.branch_a, start + timedelta(days=3),
+                   start + timedelta(days=4))
+    insert_booking(db.customer, db.sedan1, db.branch_a, db.branch_a, start + timedelta(days=3, hours=1),
+                   start + timedelta(days=4))
+    r = client.post("/api/search", headers=c, json=search_body(db, start, hours=6, est_km=20,
+                                                               drop_branch_id=far))
+    pick = r.json()["results"][0]
+    bk = client.post("/api/bookings", headers=c, json={"quote_ref": pick["quote_ref"], "vehicle_id": pick["vehicle"]["id"],
+                                                       "driver_requested": False})
+    assert bk.status_code == 201, bk.text
+    plan = mysql.fetch_one("SELECT Cost FROM Relocation_Plan WHERE Booking_ID = :b", {"b": bk.json()["booking_id"]})
+    assert plan is not None
+    assert bk.json()["est_price"] > float(plan["Cost"])
 
 
 def test_search_hides_vehicle_in_maintenance(db: Seeded) -> None:

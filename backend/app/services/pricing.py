@@ -75,6 +75,19 @@ def relocation_helps(pickup: int, drop: int, cls: str, start: datetime) -> bool:
     return drop_free < drop_need * safety and pick_free > pick_need * safety + 1
 
 
+def return_km(vehicle_id: int | None, req: TripRequest) -> float | None:
+    """Road km of the return move a one-way booking would get (sp_create_booking step 9 plans it from the
+    drop branch to where the car's next booking starts). 0 if that booking starts at the drop branch;
+    None (= assume back to the pickup) if the car has no later booking or is unknown."""
+    if req.pickup == req.drop or vehicle_id is None:
+        return None
+    nxt = mysql.scalar("SELECT Pickup_Branch_ID FROM Booking WHERE Vehicle_ID = :v AND Status IN ('Reserved','Active') "
+                       "AND Start_Date >= :e ORDER BY Start_Date LIMIT 1", {"v": vehicle_id, "e": req.end})
+    if nxt is None:
+        return None
+    return 0.0 if int(nxt) == req.drop else geo.road_km(req.drop, int(nxt))
+
+
 def branch_avg_salary(branch: int) -> float:
     avg = mysql.scalar("SELECT AVG(Monthly_Salary) FROM Driver WHERE Branch_ID = :b AND Status = 'Active'",
                        {"b": branch})
@@ -104,6 +117,7 @@ def build_inputs(vehicle: dict[str, Any], req: TripRequest, loyalty_rate: float,
         if req.driver_requested else 0.0,
         loyalty_rate=loyalty_rate, demand_multiplier_rule=rule_multiplier(req.pickup, cls, req.start),
         relocation_helps=relocation_helps(req.pickup, req.drop, cls, req.start), pickup_name=branch_name(req.pickup),
+        return_km=return_km(int(vehicle["Vehicle_ID"]) if vehicle.get("Vehicle_ID") is not None else None, req),
     )
 
 
