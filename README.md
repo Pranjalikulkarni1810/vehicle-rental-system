@@ -93,9 +93,11 @@ session to UTC itself. Then run the same commands without `make up`.
 |---|---|---|
 | Customer | `demo@rental.test` | `Demo@1234` |
 | Admin | `admin` | `Admin@1234` |
-| Branch staff (Bengaluru Central Branch) | `staff_bengaluru` | `Staff@1234` |
+| Branch staff, one per branch | `staff_<city>`, e.g. `staff_bengaluru`, `staff_chennai`, `staff_thiruvananthapuram` | `Staff@1234` |
 
 Customers log in at http://localhost:5173/login, staff and admins at http://localhost:5173/admin/login.
+Each staff login sees and runs trips only for its own branch. Branches added later through the admin
+screen get no staff login.
 The 5,000 dataset customers have no known password (the dataset has none); they exist as history.
 
 The 10-minute evaluator script is in [docs/DEMO.md](docs/DEMO.md). Reset the demo at any time with

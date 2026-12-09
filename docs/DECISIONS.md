@@ -184,3 +184,4 @@ The synthetic generator was replaced by the team's dataset (`data/dataset/`, 8 C
 
 
 - Import thins the dataset's future reservations: per month it cancels (Refunded) future Reserved bookings, chosen by a fixed hash of Booking_ID, until their vehicle-hours are at most `FUTURE_BOOKED_SHARE` = 35 % of the fleet (about the share of past months; the dataset had ~67 % for December 2026, so most searches found nothing). Counted in the import report as `future_bookings_cancelled_to_free_cars`.
+- Import seeds one branch-staff login per branch, `staff_<city>` (letters/digits of the city; `_<Branch_ID>` added if a city has two branches), all with the demo password `Staff@1234`. `staff_bengaluru` keeps Admin_ID 2. Branches added later through the admin screen get no login.

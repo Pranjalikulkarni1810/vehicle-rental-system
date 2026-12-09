@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import secrets
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -50,7 +51,8 @@ DEFAULT_SALARY = 22000.0
 JOINED_ON = date(2023, 11, 1)  # the dataset starts on 2023-11-25
 STATUS_MAP = {"Pending": "Reserved", "Confirmed": "Reserved", "Completed": "Completed", "Cancelled": "Cancelled"}
 PAYMENT_MAP = {"Reserved": "Pending", "Completed": "Paid", "Cancelled": "Refunded"}
-DEMO_PASSWORDS = {"admin": "Admin@1234", "staff_bengaluru": "Staff@1234"}
+STAFF_PASSWORD = "Staff@1234"  # every staff_<city> login
+DEMO_PASSWORDS = {"admin": "Admin@1234", "staff_bengaluru": STAFF_PASSWORD}
 # The dataset's future reservations fill about two thirds of the fleet (past months: about 35-40 %),
 # which leaves almost nothing to search for. Future reservations are thinned to this share of
 # vehicle-hours per month (assumption, close to the historical share); see thin_future().
@@ -317,17 +319,36 @@ def insert(table: str, rows: list[dict[str, Any]], legacy: bool = False, chunk: 
                 c.execute(text("SET @legacy_import = 0"))
 
 
+def staff_username(city: str) -> str:
+    """'Thiruvananthapuram' -> 'staff_thiruvananthapuram' (letters and digits only)."""
+    return "staff_" + re.sub(r"[^a-z0-9]", "", city.lower())
+
+
+def admin_users(branch_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The admin plus one branch-staff login per branch (all with the documented demo password).
+
+    staff_bengaluru keeps Admin_ID 2, as before; the others follow in Branch_ID order."""
+    rows: list[dict[str, Any]] = [{"Admin_ID": 1, "Username": "admin", "Password_Hash": hash_password(DEMO_PASSWORDS["admin"]),
+                                   "Role": "Admin", "Branch_ID": None}]
+    staff_hash = hash_password(STAFF_PASSWORD)  # one bcrypt hash for the shared demo password keeps the import fast
+    ordered = sorted(branch_rows, key=lambda b: (b["City"] != "Bengaluru", b["Branch_ID"]))
+    seen: set[str] = set()
+    for b in ordered:
+        name = staff_username(b["City"])
+        if name in seen:  # two branches in one city: add the branch id
+            name = f"{name}_{b['Branch_ID']}"
+        seen.add(name)
+        rows.append({"Admin_ID": len(rows) + 1, "Username": name, "Password_Hash": staff_hash,
+                     "Role": "BranchStaff", "Branch_ID": b["Branch_ID"]})
+    return rows
+
+
 def write(data: Imported) -> None:
     wipe()
     data.report["old_models_removed"] = registry.remove_all()  # they were trained on the previous data
     t = data.tables
     insert("Branch", t["Branch"])
-    staff_branch = next(b["Branch_ID"] for b in t["Branch"] if b["City"] == "Bengaluru")
-    insert("Admin_User", [
-        {"Admin_ID": 1, "Username": "admin", "Password_Hash": hash_password(DEMO_PASSWORDS["admin"]), "Role": "Admin",
-         "Branch_ID": None},
-        {"Admin_ID": 2, "Username": "staff_bengaluru", "Password_Hash": hash_password(DEMO_PASSWORDS["staff_bengaluru"]),
-         "Role": "BranchStaff", "Branch_ID": staff_branch}])
+    insert("Admin_User", admin_users(t["Branch"]))
     for name in ("Customer", "Vehicle", "Driver", "Booking"):
         insert(name, t[name])
     insert("Trip", t["Trip"], legacy=True)

@@ -41,7 +41,7 @@ Other targets: `make db` (re-apply `db/*.sql`, safe to re-run), `make train`, `m
 Windows uses `scripts/*.ps1` instead of make. Keep the `.sh` and `.ps1` scripts in step.
 
 Demo logins: customer `demo@rental.test` / `Demo@1234`; admin `admin` / `Admin@1234`;
-staff `staff_bengaluru` / `Staff@1234`.
+staff `staff_<city>` / `Staff@1234` for every branch (e.g. `staff_bengaluru`, `staff_chennai`).
 
 ## Tests and checks
 
