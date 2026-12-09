@@ -31,11 +31,11 @@ export function CustomerLayout() {
         <div className="mx-auto flex min-h-[72px] max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" aria-label="ROVE home"><Logo /></Link>
           <nav className="flex flex-wrap items-center gap-x-6 gap-y-2" aria-label="Main">
-            <NavLink to="/" end className={navClass}>Find a vehicle</NavLink>
+            {isCustomer && <NavLink to="/" end className={navClass}>Find a vehicle</NavLink>}
             {isCustomer && <NavLink to="/bookings" className={navClass}>My bookings</NavLink>}
             {isCustomer && <NavLink to="/profile" className={navClass}>Profile</NavLink>}
             {isCustomer ? (
-              <button className="btn-secondary" onClick={() => { logout(); navigate("/"); }}>Log out</button>
+              <button className="btn-secondary" onClick={() => { logout(); navigate("/login"); }}>Log out</button>
             ) : (
               <>
                 <NavLink to="/login" className={navClass}>Log in</NavLink>

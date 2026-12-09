@@ -170,10 +170,22 @@ export default function SearchPage() {
           </div>
           <div className="lg:col-span-2">
             <label className="label" htmlFor="drop">Drop branch</label>
-            <select id="drop" className="input" disabled={sameDrop} {...register("drop_branch_id")} {...invalid("drop_branch_id")}>
-              <option value={0}>Choose…</option>
-              {branches.data!.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-            </select>
+            {/* A disabled field is left out of the form values, so while "Same as pickup" is on the shown
+                box is display-only and a hidden input carries the pickup branch as the drop branch. */}
+            {sameDrop ? (
+              <>
+                <select id="drop" className="input" disabled value={pickup}>
+                  <option value={0}>Choose…</option>
+                  {branches.data!.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                </select>
+                <input type="hidden" {...register("drop_branch_id")} />
+              </>
+            ) : (
+              <select id="drop" className="input" {...register("drop_branch_id")} {...invalid("drop_branch_id")}>
+                <option value={0}>Choose…</option>
+                {branches.data!.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+              </select>
+            )}
             <label className="mt-2 flex items-center gap-2 text-xs text-slate-700">
               <input type="checkbox" className="accent-indigo-600" checked={sameDrop} onChange={(e) => setSameDrop(e.target.checked)} /> Same as pickup
             </label>

@@ -27,11 +27,12 @@ export default function App() {
     <Suspense fallback={<Spinner />}>
       <Routes>
         <Route element={<CustomerLayout />}>
-          <Route path="/" element={<SearchPage />} />
-          <Route path="/results" element={<ResultsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          {/* customers log in (or register) first; search and results come after */}
           <Route element={<RequireCustomer />}>
+            <Route path="/" element={<SearchPage />} />
+            <Route path="/results" element={<ResultsPage />} />
             <Route path="/book/:quoteRef" element={<BookPage />} />
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/rate/:tripId" element={<RatePage />} />
