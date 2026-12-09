@@ -94,6 +94,15 @@ export default function BookPage() {
           <label className="label mt-3" htmlFor="card-no">Card number (any 16 digits)</label>
           <input id="card-no" className="input font-mono" inputMode="numeric" autoComplete="off" value={card}
             onChange={(e) => setCard(maskCard(e.target.value))} placeholder="4242 4242 4242 4242" />
+          {(() => {
+            // say why the Pay button is still disabled instead of leaving it greyed out silently
+            const digits = card.replace(/\D/g, "").length;
+            const missing = [cardName.trim().length > 1 ? "" : "enter the name on the card",
+              digits === 16 ? "" : `enter all 16 card digits (${digits} so far)`].filter(Boolean);
+            return missing.length > 0 && (card || cardName)
+              ? <p className="mt-2 text-xs font-semibold text-rose-700" role="status">To pay, {missing.join(" and ")}.</p>
+              : null;
+          })()}
           <p className="mt-2 text-xs text-amber-800">The card number never leaves your browser.</p>
         </fieldset>
 
