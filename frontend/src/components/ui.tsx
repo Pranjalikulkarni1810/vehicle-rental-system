@@ -1,4 +1,5 @@
 // Small building blocks used by every page: loading, empty and error states, badges, modal, stat card.
+import { createPortal } from "react-dom";
 import { type ReactNode, useEffect, useRef } from "react";
 import { RoadLoader, VehicleIcon } from "./VehicleIcon";
 
@@ -69,7 +70,8 @@ export function Modal({ title, open, onClose, children }: {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // rendered into <body>, so a card that clips or animates its content cannot hide or move the dialog
+  return createPortal(
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-indigo-950/50 p-4 backdrop-blur-sm" onClick={onClose}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="card w-full max-w-md animate-pop"
         onClick={(e) => e.stopPropagation()}>
@@ -79,7 +81,8 @@ export function Modal({ title, open, onClose, children }: {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

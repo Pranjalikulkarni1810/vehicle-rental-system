@@ -10,6 +10,7 @@ import { api } from "../../api/client";
 import type { Branch, VehicleType } from "../../api/types";
 import { VehicleIcon } from "../../components/VehicleIcon";
 import { ErrorState, Spinner } from "../../components/ui";
+import { INDIA, SRI_LANKA, placeLabels } from "../../lib/indiaMap";
 import { localInputToUtc, rupees, toLocalInput } from "../../lib/format";
 import { type SearchForm, searchSchemaFor, suggestKm } from "../../lib/validation";
 
@@ -55,29 +56,42 @@ function duration(startLocal: string, endLocal: string): string {
 const pretty = (local: string) =>
   local ? new Date(local).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "-";
 
-/** Branches at their real coordinates. Click a city to choose it; the route animates between the two. */
+/** Branches at their real coordinates on an outline of India. Click a city to choose it; the route animates. */
 function BranchMap({ branches, pickup, drop, roundTrip, onPick }: {
   branches: Branch[]; pickup: number; drop: number; roundTrip: boolean; onPick: (id: number) => void;
 }) {
   const [hover, setHover] = useState<number | null>(null);
-  const W = 520, H = 420, pad = 30, padRight = 110;
-  const lats = branches.map((b) => b.lat), lngs = branches.map((b) => b.lng);
-  const [minLat, maxLat, minLng, maxLng] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
-  const x = (lng: number) => pad + ((lng - minLng) / (maxLng - minLng || 1)) * (W - pad - padRight);
-  const y = (lat: number) => pad + ((maxLat - lat) / (maxLat - minLat || 1)) * (H - 2 * pad);
+  // equirectangular projection; longitudes shrunk by cos(22°) so the country keeps its real shape
+  const LNG0 = 67.6, LAT1 = 36.2, SCALE = 17.2, KX = 0.93, W = 520, H = 540;
+  const x = (lng: number) => 10 + (lng - LNG0) * KX * SCALE;
+  const y = (lat: number) => 10 + (LAT1 - lat) * SCALE;
+  const outline = (pts: [number, number][]) => pts.map(([lng, lat], i) => `${i ? "L" : "M"}${x(lng).toFixed(1)} ${y(lat).toFixed(1)}`).join(" ") + "Z";
+  const labels = useMemo(
+    () => placeLabels(branches.map((b) => ({ id: b.id, x: x(b.lng), y: y(b.lat), text: b.city })), W, H, 6.6),
+    [branches],
+  );
   const p = branches.find((b) => b.id === pickup), d = branches.find((b) => b.id === drop);
   const route = p && d && p.id !== d.id
-    ? `M${x(p.lng)} ${y(p.lat)} Q ${(x(p.lng) + x(d.lng)) / 2 + 40} ${(y(p.lat) + y(d.lat)) / 2 - 50} ${x(d.lng)} ${y(d.lat)}`
+    ? `M${x(p.lng)} ${y(p.lat)} Q ${(x(p.lng) + x(d.lng)) / 2 + 30} ${(y(p.lat) + y(d.lat)) / 2 - 40} ${x(d.lng)} ${y(d.lat)}`
     : null;
   return (
     <figure className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-indigo-50 to-paper">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="group" aria-label={`Map of our ${branches.length} branches`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="group" aria-label={`Map of India with our ${branches.length} branches`}>
         <defs>
-          <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
-            <circle cx="1" cy="1" r="1" fill="#D3C6F0" />
+          <pattern id="sea" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+            <path d="M0 7h14" stroke="#DCD3F2" strokeWidth="1" />
           </pattern>
+          <linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FFFDF8" />
+            <stop offset="1" stopColor="#F4EFFC" />
+          </linearGradient>
         </defs>
-        <rect width={W} height={H} fill="url(#grid)" />
+        <rect width={W} height={H} fill="url(#sea)" opacity=".7" />
+        <text x={x(85.5)} y={y(14)} fontSize="11" letterSpacing="4" fill="#A79CC4" fontFamily="Manrope, sans-serif" fontWeight={700}>BAY OF BENGAL</text>
+        <text x={x(68.6)} y={y(6.6)} fontSize="11" letterSpacing="2.5" fill="#A79CC4" fontFamily="Manrope, sans-serif" fontWeight={700}>ARABIAN SEA</text>
+        <path d={outline(SRI_LANKA)} fill="url(#land)" stroke="#B9AEDA" strokeWidth="1.2" strokeLinejoin="round" />
+        <path d={outline(INDIA)} fill="url(#land)" stroke="#8F7FC4" strokeWidth="1.6" strokeLinejoin="round"
+          style={{ filter: "drop-shadow(0 4px 10px rgba(67,40,130,.12))" }} />
         {route && (
           <g>
             <path d={route} fill="none" stroke="#432882" strokeWidth="3" strokeDasharray="7 5" className="animate-dash" />
@@ -90,18 +104,26 @@ function BranchMap({ branches, pickup, drop, roundTrip, onPick }: {
         )}
         {branches.map((b) => {
           const isP = b.id === pickup, isD = !roundTrip && b.id === drop && b.id !== pickup, on = isP || isD;
+          const bx = x(b.lng), by = y(b.lat), l = labels.get(b.id);
           return (
             <g key={b.id} role="button" tabIndex={0} aria-label={`${b.city}: ${b.name}`} className="cursor-pointer outline-none"
               onClick={() => onPick(b.id)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onPick(b.id))}
               onMouseEnter={() => setHover(b.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(b.id)} onBlur={() => setHover(null)}>
-              <circle cx={x(b.lng)} cy={y(b.lat)} r="14" fill="transparent" />
-              {on && <circle cx={x(b.lng)} cy={y(b.lat)} r="8" fill={isP ? "#432882" : "#FF5A3C"} opacity=".4"
+              <circle cx={bx} cy={by} r="12" fill="transparent" />
+              {l?.leader && (
+                <line x1={bx} y1={by} x2={l.anchor === "start" ? l.box.x + 2 : l.anchor === "end" ? l.box.x + l.box.w - 2 : l.x}
+                  y2={l.box.y + l.box.h / 2} stroke="#B9AEDA" strokeWidth="1" />
+              )}
+              {on && <circle cx={bx} cy={by} r="8" fill={isP ? "#432882" : "#FF5A3C"} opacity=".4"
                 className="animate-ping2" style={{ transformBox: "fill-box", transformOrigin: "center" }} />}
-              <circle cx={x(b.lng)} cy={y(b.lat)} r={on ? 7 : hover === b.id ? 6 : 4.5}
-                fill={isP ? "#432882" : isD ? "#FF5A3C" : hover === b.id ? "#6A47B8" : "#9F98AF"}
+              <circle cx={bx} cy={by} r={on ? 6.5 : hover === b.id ? 5.5 : 4}
+                fill={isP ? "#432882" : isD ? "#FF5A3C" : hover === b.id ? "#6A47B8" : "#7E7594"}
                 stroke="#fff" strokeWidth={on ? 2.5 : 1.5} className="transition-all duration-200" />
-              <text x={x(b.lng) + 11} y={y(b.lat) + 4} fontSize="12" fill={on || hover === b.id ? "#1E1A26" : "#736C82"}
-                fontFamily="Manrope, sans-serif" fontWeight={on ? 800 : hover === b.id ? 700 : 500}>{b.city}</text>
+              {l && (
+                <text x={l.x} y={l.y} textAnchor={l.anchor} fontSize="11.5" fill={on || hover === b.id ? "#1E1A26" : "#5E5770"}
+                  fontFamily="Manrope, sans-serif" fontWeight={on ? 800 : hover === b.id ? 700 : 600}
+                  paintOrder="stroke" stroke="#FFFDF8" strokeWidth="3" strokeLinejoin="round">{b.city}</text>
+              )}
             </g>
           );
         })}

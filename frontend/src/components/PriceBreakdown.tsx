@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Breakdown } from "../api/types";
 import { rupees } from "../lib/format";
+import { Modal } from "./ui";
 
 interface Line {
   label: string;
@@ -52,21 +53,19 @@ export function PriceBreakdown({ breakdown, explanation }: { breakdown: Breakdow
   );
 }
 
-/** Button that opens the breakdown as a popover. */
+/** Button that opens the breakdown in a dialog (a popover would be clipped by the result card). */
 export function WhyThisPrice({ breakdown, explanation }: { breakdown: Breakdown; explanation?: string | null }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="relative">
-      <button type="button" className="text-sm font-medium text-indigo-600 underline-offset-2 hover:underline"
-        aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+    <>
+      <button type="button" className="text-sm font-bold text-indigo-600 underline-offset-2 hover:underline"
+        aria-expanded={open} onClick={() => setOpen(true)}>
         Why this price?
       </button>
-      {open && (
-        <div className="absolute right-0 z-20 mt-2 w-80 rounded-xl bg-white p-4 shadow-xl ring-1 ring-slate-200">
-          <PriceBreakdown breakdown={breakdown} explanation={explanation} />
-          <button type="button" className="btn-secondary mt-3 w-full" onClick={() => setOpen(false)}>Close</button>
-        </div>
-      )}
-    </div>
+      <Modal title="Why this price?" open={open} onClose={() => setOpen(false)}>
+        <PriceBreakdown breakdown={breakdown} explanation={explanation} />
+        <button type="button" className="btn-primary mt-4 w-full" onClick={() => setOpen(false)}>Got it</button>
+      </Modal>
+    </>
   );
 }
