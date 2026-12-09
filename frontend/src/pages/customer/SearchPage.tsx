@@ -478,9 +478,9 @@ export default function SearchPage() {
           <div className="sticky top-24 overflow-hidden rounded-3xl bg-gradient-to-b from-indigo-900 to-indigo-950 p-6 text-paper shadow-[0_30px_60px_-30px_rgba(28,16,58,.6)]">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-marigold">Your trip</p>
             <div className="my-4 flex h-20 items-end justify-center">
-              <div key={v.vehicle_type ?? "all"} className="w-40 animate-pop text-marigold"><VehicleIcon type={v.vehicle_type ?? "Sedan"} moving /></div>
+              <div key={v.vehicle_type ?? "all"} className="w-40 animate-pop text-marigold"><VehicleIcon type={v.vehicle_type ?? "Sedan"} /></div>
             </div>
-            <div className="road mb-4 h-[3px] animate-lane rounded-full" />
+            <div className="road mb-4 h-[3px] rounded-full" />
             <SummaryRow label="Route" onEdit={() => void go(0)}>
               {pickup ? <>{branchName(pickup)} {roundTrip ? "↺ round trip" : <>→ {drop && drop !== pickup ? branchName(drop) : "…"}</>}</> : <span className="text-indigo-300">Choose a city</span>}
             </SummaryRow>
