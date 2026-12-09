@@ -40,10 +40,14 @@ test("register, search, book, start, complete, rate", async ({ page }) => {
 
   // 2. search: Bengaluru, starting in 70 minutes (staff may start a trip up to 2 hours early)
   const start = new Date(Date.now() + 70 * 60_000);
+  // the search is four steps: route -> when -> vehicle -> extras
   await page.getByLabel("Pickup branch").selectOption({ label: "Bengaluru Central Branch" });
+  await page.getByRole("button", { name: /Next: When/ }).click();
   await page.getByLabel("Start (IST)").fill(istInput(start));
   await page.getByLabel("End (IST)").fill(istInput(new Date(start.getTime() + 3 * 3600_000)));
-  await page.getByLabel("Estimated km").fill("60");
+  await page.getByRole("button", { name: /Next: Vehicle/ }).click();
+  await page.getByRole("button", { name: /Next: Extras/ }).click();
+  await page.getByLabel("Estimated km", { exact: true }).fill("60");
   await page.getByRole("button", { name: "Search vehicles" }).click();
   await expect(page.getByRole("heading", { name: "Available vehicles" })).toBeVisible();
 

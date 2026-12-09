@@ -1,19 +1,17 @@
 // Small building blocks used by every page: loading, empty and error states, badges, modal, stat card.
 import { type ReactNode, useEffect, useRef } from "react";
+import { RoadLoader, VehicleIcon } from "./VehicleIcon";
 
+/** Loading indicator: a little car driving along a road. */
 export function Spinner({ label = "Loading" }: { label?: string }) {
-  return (
-    <div className="flex items-center justify-center gap-3 py-10 text-slate-500" role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" aria-hidden />
-      <span>{label}…</span>
-    </div>
-  );
+  return <RoadLoader label={label} />;
 }
 
 export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
-    <div className="card text-center">
-      <p className="font-medium text-slate-700">{title}</p>
+    <div className="card animate-rise text-center">
+      <div className="mx-auto mb-3 w-24 text-slate-300"><VehicleIcon type="Hatchback" /></div>
+      <p className="font-semibold text-slate-700">{title}</p>
       {hint && <p className="mt-1 text-sm text-slate-500">{hint}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -72,8 +70,8 @@ export function Modal({ title, open, onClose, children }: {
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-4" onClick={onClose}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="card w-full max-w-md"
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-indigo-950/50 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="card w-full max-w-md animate-pop"
         onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
@@ -89,7 +87,7 @@ export function StatCard({ label, value, hint }: { label: string; value: ReactNo
   return (
     <div className="card">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className="mt-2 font-headline text-[32px] font-medium leading-none text-slate-900">{value}</p>
+      <p className="mt-2 font-headline text-[32px] font-bold leading-none text-slate-900">{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );

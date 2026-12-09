@@ -11,6 +11,7 @@ import type { AuthResponse } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { Field, ServerError } from "../../components/forms";
 import { Logo } from "../../components/Layout";
+import { VehicleIcon } from "../../components/VehicleIcon";
 import {
   type AdminLoginForm, type LoginForm, type RegisterForm, adminLoginSchema, loginSchema, registerSchema,
 } from "../../lib/validation";
@@ -35,23 +36,27 @@ const SECURITY_POINTS = [
 function AuthFrame({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: string; children: ReactNode }) {
   return (
     <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-paper lg:grid-cols-5">
-      <aside className="relative flex flex-col justify-between gap-10 bg-indigo-600 p-8 text-paper lg:col-span-2">
-        <div className="space-y-4">
-          <p className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-sand">
-            <span className="h-0.5 w-6 bg-terracotta" aria-hidden />{eyebrow}
+      <aside className="relative flex flex-col justify-between gap-10 overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-700 p-8 text-paper lg:col-span-2">
+        {/* night sky */}
+        {[[12, 18], [70, 10], [40, 30], [85, 40], [25, 55], [60, 62]].map(([x, y], i) => (
+          <span key={i} aria-hidden className="absolute h-1 w-1 animate-twinkle rounded-full bg-paper"
+            style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.5}s` }} />
+        ))}
+        <div className="relative space-y-4">
+          <p className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[.18em] text-marigold">
+            <span className="h-1 w-6 rounded-full bg-coral" aria-hidden />{eyebrow}
           </p>
           <h1 className="text-[40px] leading-[44px] text-paper">{title}</h1>
           <p className="text-sm leading-relaxed text-indigo-100/90">{intro}</p>
         </div>
-        <svg viewBox="0 0 220 40" className="w-full max-w-[220px]" aria-hidden>
-          <circle cx="6" cy="20" r="4" fill="#FFFEFB" />
-          <path d="M11 20C60 20 70 6 112 20C154 34 166 20 210 20" stroke="#FFFEFB" strokeWidth="1.5" strokeDasharray="4 3" fill="none" />
-          <circle cx="212" cy="20" r="4" fill="#C47755" />
-        </svg>
-        <ul className="space-y-2.5 text-sm">
+        <div className="relative -mx-8 h-16 overflow-hidden" aria-hidden>
+          <div className="road absolute inset-x-0 bottom-3 h-[3px] animate-lane" />
+          <div className="absolute bottom-3 w-24 animate-cross text-marigold"><VehicleIcon type="SUV" moving /></div>
+        </div>
+        <ul className="relative space-y-2.5 text-sm">
           {SECURITY_POINTS.map((p) => (
             <li key={p} className="flex gap-2.5">
-              <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta" />
+              <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-coral" />
               <span className="text-indigo-100">{p}</span>
             </li>
           ))}
