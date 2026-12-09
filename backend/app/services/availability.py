@@ -84,13 +84,17 @@ SELECT vs.*
                     WHERE b.Vehicle_ID = vs.Vehicle_ID AND b.Status = 'Active' AND b.End_Date <= UTC_TIMESTAMP())
    -- UNIQUE(Vehicle_ID, Start_Date) also covers cancelled rows, so skip an exact clash
    AND NOT EXISTS (SELECT 1 FROM Booking b WHERE b.Vehicle_ID = vs.Vehicle_ID AND b.Start_Date = :start)
-   -- a later booking of this car must start where this trip ends, unless the car is lent and an
-   -- approved return move takes it back from the drop branch after this trip
+   -- a later booking of this car must start where this trip ends, unless an approved return move
+   -- takes it back from the drop branch after this trip, or there is a free day after this trip to
+   -- drive it back (sp_create_booking then plans that move; same rule as its step 7)
    AND (COALESCE((SELECT b.Pickup_Branch_ID FROM Booking b
                    WHERE b.Vehicle_ID = vs.Vehicle_ID AND b.Status IN ('Reserved','Active') AND b.Start_Date >= :end
                    ORDER BY b.Start_Date LIMIT 1), :drop) = :drop
         OR EXISTS (SELECT 1 FROM Relocation_Plan rp WHERE rp.Vehicle_ID = vs.Vehicle_ID AND rp.Status = 'Approved'
-                     AND rp.From_Branch_ID = :drop AND rp.Planned_Date > DATE(:end)))
+                     AND rp.From_Branch_ID = :drop AND rp.Planned_Date > DATE(:end))
+        OR (SELECT MIN(b.Start_Date) FROM Booking b
+             WHERE b.Vehicle_ID = vs.Vehicle_ID AND b.Status IN ('Reserved','Active') AND b.Start_Date >= :end)
+           >= fn_return_ready_by(:end))
    AND vs.KMs_To_Service >= :km + :buffer
    AND vs.Days_To_Service >= 0
  ORDER BY vs.Vehicle_ID

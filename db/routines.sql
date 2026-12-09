@@ -99,6 +99,37 @@ BEGIN
   RETURN LEAST(v_minutes / 60, v_days * fn_policy_num('MAX_DRIVER_HOURS_PER_DAY'));
 END $$
 
+-- ---------------------------------------------------------------------
+-- fn_road_km: road distance between two branches = haversine distance x
+-- ROAD_DISTANCE_FACTOR (same formula as backend/app/services/geo.py).
+-- ---------------------------------------------------------------------
+DROP FUNCTION IF EXISTS fn_road_km $$
+CREATE FUNCTION fn_road_km(p_from INT, p_to INT) RETURNS DECIMAL(8,1)
+READS SQL DATA
+BEGIN
+  DECLARE v_lat1, v_lng1, v_lat2, v_lng2 DOUBLE;
+  IF p_from = p_to THEN RETURN 0; END IF;
+  SELECT RADIANS(Latitude), RADIANS(Longitude) INTO v_lat1, v_lng1 FROM Branch WHERE Branch_ID = p_from;
+  SELECT RADIANS(Latitude), RADIANS(Longitude) INTO v_lat2, v_lng2 FROM Branch WHERE Branch_ID = p_to;
+  RETURN ROUND(2 * 6371.0088 * ASIN(SQRT(POW(SIN((v_lat2 - v_lat1) / 2), 2)
+               + COS(v_lat1) * COS(v_lat2) * POW(SIN((v_lng2 - v_lng1) / 2), 2)))
+               * fn_policy_num('ROAD_DISTANCE_FACTOR'), 1);
+END $$
+
+-- ---------------------------------------------------------------------
+-- fn_return_ready_by: a one-way trip ending at p_end may strand the car
+-- away from its next booking's branch only if that next booking starts at
+-- or after this time. The return move is then planned for the day after
+-- the trip ends, and sp_execute_relocation needs 06:00-18:00 of that day
+-- free, so the next booking must start at 18:00 of that day or later.
+-- ---------------------------------------------------------------------
+DROP FUNCTION IF EXISTS fn_return_ready_by $$
+CREATE FUNCTION fn_return_ready_by(p_end DATETIME) RETURNS DATETIME
+DETERMINISTIC
+BEGIN
+  RETURN TIMESTAMP(DATE(p_end) + INTERVAL 1 DAY, '18:00:00');
+END $$
+
 -- =====================================================================
 -- PROCEDURES
 -- =====================================================================
@@ -120,6 +151,9 @@ BEGIN
   DECLARE v_km_left INT;
   DECLARE v_expiry DATE;
   DECLARE v_next_pickup INT;
+  DECLARE v_next_start DATETIME;
+  DECLARE v_return_needed BOOL DEFAULT FALSE;
+  DECLARE v_km DECIMAL(8,1);
   DECLARE v_buffer DECIMAL(12,4) DEFAULT fn_policy_num('SERVICE_BUFFER_KM');
 
   -- UNIQUE(Vehicle_ID, Start_Date) clash = someone booked this exact slot.
@@ -172,16 +206,20 @@ BEGIN
   END IF;
 
   -- 7) A later booking of this car must start where this one ends, otherwise this trip
-  --    would leave the car at the wrong branch - unless the car is lent and an approved
-  --    return move takes it back from the drop branch after this trip.
-  SELECT b.Pickup_Branch_ID INTO v_next_pickup FROM Booking b
+  --    would leave the car at the wrong branch - unless an approved return move already
+  --    takes it back from the drop branch after this trip, or there is a free day after
+  --    this trip to drive it back (then step 9 plans that return move).
+  SELECT b.Pickup_Branch_ID, b.Start_Date INTO v_next_pickup, v_next_start FROM Booking b
    WHERE b.Vehicle_ID = p_vehicle AND b.Status IN ('Reserved','Active')
      AND b.Start_Date >= p_end
    ORDER BY b.Start_Date LIMIT 1;
   IF v_next_pickup IS NOT NULL AND v_next_pickup <> p_drop
      AND NOT EXISTS (SELECT 1 FROM Relocation_Plan rp WHERE rp.Vehicle_ID = p_vehicle AND rp.Status = 'Approved'
                        AND rp.From_Branch_ID = p_drop AND rp.Planned_Date > DATE(p_end)) THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AVAILABLE';
+    IF v_next_start < fn_return_ready_by(p_end) THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AVAILABLE';
+    END IF;
+    SET v_return_needed = TRUE;
   END IF;
 
   -- 8) Driver hard rules (the Trip triggers check overlap and monthly caps).
@@ -202,6 +240,19 @@ BEGIN
   SET p_booking_id = LAST_INSERT_ID();
 
   INSERT INTO Trip (Booking_ID, Driver_ID, Status) VALUES (p_booking_id, p_driver_id, 'Scheduled');
+
+  -- 9) One-way trip before another booking elsewhere: plan (already approved) the move that
+  --    brings the car back the day after this trip. Admin marks it done on the Relocation page.
+  --    Cost = road km x (the type's running cost + the cost of the person who drives it).
+  IF v_return_needed THEN
+    SET v_km = fn_road_km(p_drop, v_next_pickup);
+    INSERT INTO Relocation_Plan (Resource_Type, Vehicle_ID, From_Branch_ID, To_Branch_ID, Planned_Date,
+                                 Distance_KM, Cost, Reason, Status, Booking_ID)
+    SELECT 'Vehicle', p_vehicle, p_drop, v_next_pickup, DATE(p_end) + INTERVAL 1 DAY, v_km,
+           ROUND(v_km * (vt.Operating_Cost_Per_KM + fn_policy_num('DRIVER_TRAVEL_COST_PER_KM')), 2),
+           CONCAT('One-way return after booking #', p_booking_id), 'Approved', p_booking_id
+      FROM Vehicle v JOIN Vehicle_Type vt ON vt.Type = v.Type WHERE v.Vehicle_ID = p_vehicle;
+  END IF;
 
   COMMIT;
 END $$
@@ -398,6 +449,8 @@ BEGIN
     UPDATE Booking SET Status = 'Cancelled', Payment_Status = 'PartiallyRefunded' WHERE Booking_ID = p_booking;
   END IF;
   UPDATE Trip SET Status = 'Cancelled' WHERE Booking_ID = p_booking;
+  -- a one-way return move planned for this booking is no longer needed
+  UPDATE Relocation_Plan SET Status = 'Rejected' WHERE Booking_ID = p_booking AND Status = 'Approved';
 
   COMMIT;
 END $$

@@ -80,9 +80,12 @@ make verify          # scripts/verify_all.sh: everything on separate *_verify da
 - Everything is stored in UTC (MySQL runs at `+00:00`); the UI shows IST (Asia/Kolkata).
 - `make seed` drops and rebuilds the `vehicle_rental` database.
 - The dataset has future bookings (to Jan 2027). The importer cancels reservations whose start has passed
-  (no-shows), and `scenario_demo.py` frees its own demo cars by cancelling their reservations in the demo
+  (no-shows), thins the rest to 35 % of fleet hours per month (`thin_future`), and `scenario_demo.py` frees its own demo cars by cancelling their reservations in the demo
   window (tagged `Quote_Ref = 'DEMO-FREED'`, restored on reset). Never let the demo depend on cars being idle;
   `tests/seed/test_demo_dates.py` runs import + core-flow rehearsal with the clock moved 1 and 6 months ahead.
+- One-way trips: allowed only if the car's next booking starts at the drop branch or at/after
+  `fn_return_ready_by(end)`; then `sp_create_booking` adds an Approved return `Relocation_Plan` (with
+  `Booking_ID`). The search SQL in `services/availability.py` must keep the same rule.
 - `UNIQUE(Vehicle_ID, Start_Date)` also covers cancelled bookings: pick an unused start time when inserting.
 - Input rules live in three places that must stay identical: `backend/app/schemas/api.py` (pydantic),
   `frontend/src/lib/validation.ts` (zod) and the CHECK constraints in `db/schema.sql`. Add cases to

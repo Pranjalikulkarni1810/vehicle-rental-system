@@ -260,12 +260,14 @@ CREATE TABLE IF NOT EXISTS Relocation_Plan (
   Created_At     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   Decided_By     INT NULL,
   Executed_At    DATETIME NULL,
+  Booking_ID     INT NULL,   -- set for the return move a one-way booking needs (sp_create_booking)
   CONSTRAINT fk_reloc_vehicle FOREIGN KEY (Vehicle_ID)     REFERENCES Vehicle(Vehicle_ID)   ON DELETE RESTRICT,
   CONSTRAINT fk_reloc_driver  FOREIGN KEY (Driver_ID)      REFERENCES Driver(Driver_ID)     ON DELETE RESTRICT,
   CONSTRAINT fk_reloc_from    FOREIGN KEY (From_Branch_ID) REFERENCES Branch(Branch_ID)     ON DELETE RESTRICT,
   CONSTRAINT fk_reloc_to      FOREIGN KEY (To_Branch_ID)   REFERENCES Branch(Branch_ID)     ON DELETE RESTRICT,
   CONSTRAINT fk_reloc_run     FOREIGN KEY (Model_Run_ID)   REFERENCES ML_Model_Run(Run_ID)  ON DELETE RESTRICT,
   CONSTRAINT fk_reloc_admin   FOREIGN KEY (Decided_By)     REFERENCES Admin_User(Admin_ID)  ON DELETE RESTRICT,
+  CONSTRAINT fk_reloc_booking FOREIGN KEY (Booking_ID)     REFERENCES Booking(Booking_ID)   ON DELETE CASCADE,
   -- exactly one of Vehicle_ID / Driver_ID, and it must match Resource_Type
   CONSTRAINT ck_reloc_one_resource CHECK (
        (Resource_Type = 'Vehicle' AND Vehicle_ID IS NOT NULL AND Driver_ID IS NULL)

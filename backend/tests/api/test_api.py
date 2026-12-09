@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.db import mongo, mysql
 from app.main import app
-from tests.helpers import ADMIN_PASSWORD, CUSTOMER_PASSWORD, STAFF_PASSWORD, Seeded, db_now
+from tests.helpers import ADMIN_PASSWORD, CUSTOMER_PASSWORD, STAFF_PASSWORD, Seeded, db_now, insert_booking
 
 client = TestClient(app)
 
@@ -134,6 +134,17 @@ def test_search_with_driver(db: Seeded) -> None:
     r = client.post("/api/search", json=search_body(db, now + timedelta(days=1), driver_requested=True))
     first = r.json()["results"][0]
     assert first["driver_included"] and first["price_breakdown"]["driver_charge"] == 1200
+
+
+def test_one_way_search_needs_a_free_day_before_the_next_booking(db: Seeded) -> None:
+    start = db_now().replace(hour=4, minute=0, second=0, microsecond=0) + timedelta(days=1)
+    # both sedans are booked again from A: sedan1 the evening after the trip, sedan2 two days later
+    insert_booking(db.customer, db.sedan1, db.branch_a, db.branch_a, start + timedelta(days=1, hours=6),
+                   start + timedelta(days=2))
+    insert_booking(db.customer, db.sedan2, db.branch_a, db.branch_a, start + timedelta(days=3),
+                   start + timedelta(days=4))
+    r = client.post("/api/search", json=search_body(db, start, drop_branch_id=db.branch_b))
+    assert [x["vehicle"]["id"] for x in r.json()["results"]] == [db.sedan2]
 
 
 def test_search_hides_vehicle_in_maintenance(db: Seeded) -> None:

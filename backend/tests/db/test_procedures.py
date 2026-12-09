@@ -51,12 +51,45 @@ def test_vehicle_branch_at_follows_future_bookings(db: Seeded) -> None:
     book(db, db.sedan1, later, later + timedelta(days=1), pickup=db.branch_b)
 
 
-def test_earlier_one_way_cannot_strand_a_later_booking(db: Seeded) -> None:
-    now = db_now()
-    book(db, db.sedan1, now + timedelta(days=5), now + timedelta(days=6))  # later trip from A
-    # a one-way trip A -> B before it would leave the car at the wrong branch
+def return_plans(booking: int) -> list[dict]:  # type: ignore[type-arg]
+    return mysql.fetch_all("SELECT * FROM Relocation_Plan WHERE Booking_ID = :b", {"b": booking})
+
+
+def test_one_way_refused_when_next_booking_is_too_close(db: Seeded) -> None:
+    now = db_now().replace(hour=8, minute=0, second=0)
+    # later trip from A the day after the one-way ends, at 10:00 - no free day to bring the car back
+    book(db, db.sedan1, now + timedelta(days=3, hours=2), now + timedelta(days=4))
     code = code_of(lambda: book(db, db.sedan1, now + timedelta(days=1), now + timedelta(days=2), drop=db.branch_b))
     assert code == "VEHICLE_NOT_AVAILABLE"
+
+
+def test_one_way_with_a_free_day_plans_the_return(db: Seeded) -> None:
+    now = db_now().replace(hour=8, minute=0, second=0)
+    end = now + timedelta(days=2)
+    book(db, db.sedan1, now + timedelta(days=5), now + timedelta(days=6))  # later trip from A
+    one_way = book(db, db.sedan1, now + timedelta(days=1), end, drop=db.branch_b)
+    [plan] = return_plans(one_way)
+    assert (plan["Status"], plan["From_Branch_ID"], plan["To_Branch_ID"]) == ("Approved", db.branch_b, db.branch_a)
+    assert plan["Planned_Date"] == (end + timedelta(days=1)).date()
+    assert float(plan["Distance_KM"]) > 0 and float(plan["Cost"]) > 0
+    # same distance as the Python formula
+    from app.services import geo
+    geo.clear_cache()
+    assert float(plan["Distance_KM"]) == pytest.approx(geo.road_km(db.branch_b, db.branch_a), abs=0.1)
+
+
+def test_one_way_without_later_booking_needs_no_return(db: Seeded) -> None:
+    now = db_now()
+    one_way = book(db, db.sedan1, now + timedelta(days=1), now + timedelta(days=2), drop=db.branch_b)
+    assert return_plans(one_way) == []
+
+
+def test_cancelling_a_one_way_drops_its_return(db: Seeded) -> None:
+    now = db_now().replace(hour=8, minute=0, second=0)
+    book(db, db.sedan1, now + timedelta(days=5), now + timedelta(days=6))
+    one_way = book(db, db.sedan1, now + timedelta(days=2), now + timedelta(days=3), drop=db.branch_b)
+    call_proc("sp_cancel_booking", [one_way, db.customer], out_params=1)
+    assert [p["Status"] for p in return_plans(one_way)] == ["Rejected"]
 
 
 # ---------------------------------------------------------------- sp_create_booking

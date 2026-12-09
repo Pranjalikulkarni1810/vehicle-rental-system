@@ -51,6 +51,10 @@ JOINED_ON = date(2023, 11, 1)  # the dataset starts on 2023-11-25
 STATUS_MAP = {"Pending": "Reserved", "Confirmed": "Reserved", "Completed": "Completed", "Cancelled": "Cancelled"}
 PAYMENT_MAP = {"Reserved": "Pending", "Completed": "Paid", "Cancelled": "Refunded"}
 DEMO_PASSWORDS = {"admin": "Admin@1234", "staff_bengaluru": "Staff@1234"}
+# The dataset's future reservations fill about two thirds of the fleet (past months: about 35-40 %),
+# which leaves almost nothing to search for. Future reservations are thinned to this share of
+# vehicle-hours per month (assumption, close to the historical share); see thin_future().
+FUTURE_BOOKED_SHARE = 0.35
 
 # Approximate city-centre coordinates (latitude, longitude) for distance estimates.
 CITY_COORDS = {
@@ -89,6 +93,32 @@ def now_utc() -> datetime:
 def is_no_show(status: str, start: datetime, now: datetime) -> bool:
     """A reservation whose pickup time has passed without a trip (the dataset was generated earlier)."""
     return status == "Reserved" and start < now
+
+
+def thin_future(bookings: list[dict[str, Any]], now: datetime, n_vehicles: int,
+                share: float = FUTURE_BOOKED_SHARE) -> int:
+    """Cancel future reservations until each month's booked vehicle-hours are at most `share` of the fleet.
+
+    Which bookings go is fixed (a hash of Booking_ID), so every import gives the same result.
+    Returns how many were cancelled.
+    """
+    by_month: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
+    for b in bookings:
+        if b["Status"] == "Reserved" and b["Start_Date"] >= now:
+            by_month[(b["Start_Date"].year, b["Start_Date"].month)].append(b)
+    cancelled = 0
+    for (y, m), rows in by_month.items():
+        first = datetime(y, m, 1)
+        days = ((first + timedelta(days=32)).replace(day=1) - first).days
+        allowed = share * n_vehicles * days * 24
+        hours = sum((b["End_Date"] - b["Start_Date"]).total_seconds() / 3600 for b in rows)
+        for b in sorted(rows, key=lambda x: (x["Booking_ID"] * 2654435761) % 2**32):
+            if hours <= allowed:
+                break
+            hours -= (b["End_Date"] - b["Start_Date"]).total_seconds() / 3600
+            b.update(Status="Cancelled", Payment_Status="Refunded")
+            cancelled += 1
+    return cancelled
 
 
 # ------------------------------------------------------------------ building rows
@@ -148,6 +178,8 @@ def bookings_and_trips(raw_b: list[dict[str, str]], raw_t: list[dict[str, str]],
             b["Start_Date"] += timedelta(minutes=1)
         used_starts.add((b["Vehicle_ID"], b["Start_Date"]))
     report["future_bookings_cancelled_for_overlap"] = cancelled_overlaps
+    report["future_bookings_cancelled_to_free_cars"] = thin_future(
+        bookings, now, len({b["Vehicle_ID"] for b in bookings}))
 
     # Trips: the dataset's trips (completed) + a Scheduled/Cancelled trip for every other booking,
     # because in this application every booking has exactly one Trip row.
@@ -326,6 +358,8 @@ def main() -> None:
           f"{rep['future_bookings_cancelled_for_overlap']:,}")
     print(f"  reservations whose start had already passed, imported as Cancelled no-shows: "
           f"{rep['past_reservations_cancelled_as_no_show']:,}")
+    print(f"  future reservations cancelled so that at most {FUTURE_BOOKED_SHARE:.0%} of fleet hours are booked: "
+          f"{rep['future_bookings_cancelled_to_free_cars']:,}")
 
 
 if __name__ == "__main__":

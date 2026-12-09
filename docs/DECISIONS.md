@@ -18,7 +18,7 @@ One line per decision that the specification left open, or where we chose a spec
 - (Superseded by the dataset switch below: `Vehicle_Type_Cost` became `Vehicle_Type`, which also holds `Seating_Cap` and `Vehicle_Class`.)
 - `Entity_Flag` has a generated column `Open_Key` with a UNIQUE index: it is filled only while a flag is Open, so the database itself allows one Open flag per entity and type.
 - `fn_booking_driver_hours`: a booking uses at most `MAX_DRIVER_HOURS_PER_DAY` driver hours per booked day (a 3-day trip is 30 hours, not 72). The trigger, the view and Python all use this rule.
-- `sp_create_booking` also refuses a booking whose drop branch differs from where the vehicle's NEXT booking starts (otherwise a one-way trip would strand a later customer). Same idea for drivers in the assignment service.
+- `sp_create_booking` also refuses a booking whose drop branch differs from where the vehicle's NEXT booking starts (otherwise a one-way trip would strand a later customer). Same idea for drivers in the assignment service. *Changed later:* a one-way trip IS allowed when the next booking starts at or after 18:00 of the day after the trip ends (`fn_return_ready_by`), and the booking then inserts an Approved `Relocation_Plan` return move (drop branch → next booking's branch) for that day, linked by `Relocation_Plan.Booking_ID`, costed at road km × (type running cost + `DRIVER_TRAVEL_COST_PER_KM`). Cancelling the booking marks the move Rejected. With the old rule no one-way search ever returned a car, because every car has a later booking from its home branch. Drivers keep the old rule.
 - A UNIQUE(Vehicle_ID, Start_Date) clash inside `sp_create_booking` is reported as `VEHICLE_OVERLAP`. Because that key also covers cancelled bookings, search hides a vehicle that has any booking with exactly the same start.
 - `sp_start_trip` also checks the staff member's branch (`WRONG_BRANCH`), that the vehicle is still Available and physically at the pickup branch.
 - `sp_complete_trip` stores the ACTUAL drop branch in `Booking.Drop_Branch_ID`, and if the car comes back early it shortens `Booking.End_Date` to the return time, so `fn_vehicle_branch_at` stays correct.
@@ -182,3 +182,5 @@ The synthetic generator was replaced by the team's dataset (`data/dataset/`, 8 C
   regex) and `shared/validation-cases.json` is run against both.
 - Test branches get distinct contact numbers (`tests/helpers.py`) because of the new UNIQUE key.
 
+
+- Import thins the dataset's future reservations: per month it cancels (Refunded) future Reserved bookings, chosen by a fixed hash of Booking_ID, until their vehicle-hours are at most `FUTURE_BOOKED_SHARE` = 35 % of the fleet (about the share of past months; the dataset had ~67 % for December 2026, so most searches found nothing). Counted in the import report as `future_bookings_cancelled_to_free_cars`.
