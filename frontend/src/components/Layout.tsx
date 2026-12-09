@@ -1,13 +1,15 @@
 // Page frames: the customer header and the admin sidebar (menu depends on the role).
+import { useEffect, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import { AdminIcon } from "./AdminIcons";
 import { Spinner, SyntheticNotice } from "./ui";
 import { VehicleIcon } from "./VehicleIcon";
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `relative px-1 py-1 text-sm font-bold transition-colors after:absolute after:inset-x-1 after:-bottom-0.5 after:h-[3px] after:rounded-full after:bg-marigold after:transition-transform after:duration-300 ${isActive ? "text-paper after:scale-x-100" : "text-indigo-200 after:scale-x-0 hover:text-paper hover:after:scale-x-100"}`;
 const sideClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${isActive ? "bg-indigo-600 text-paper" : "text-slate-700 hover:bg-slate-200/60 hover:text-slate-900"}`;
+  `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-all duration-200 before:absolute before:-left-3 before:top-1/2 before:h-6 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-marigold before:transition-transform ${isActive ? "bg-paper/10 text-paper before:scale-y-100" : "text-indigo-200 before:scale-y-0 hover:translate-x-0.5 hover:bg-paper/5 hover:text-paper"}`;
 
 /** The ROVE word mark: a route line from a green start to a terracotta destination. */
 export function Logo({ light = false }: { light?: boolean }) {
@@ -74,19 +76,42 @@ export function RequireCustomer() {
   return <Outlet />;
 }
 
-const ADMIN_MENU: { to: string; label: string; end?: boolean }[] = [
-  { to: "/admin", label: "Dashboard", end: true },
-  { to: "/admin/bookings", label: "Bookings & trips" },
-  { to: "/admin/fleet", label: "Fleet" },
-  { to: "/admin/drivers", label: "Drivers" },
-  { to: "/admin/branches", label: "Branches" },
-  { to: "/admin/relocation", label: "Relocation" },
-  { to: "/admin/demand", label: "Demand forecast" },
-  { to: "/admin/ratings", label: "Ratings & flags" },
-  { to: "/admin/pricing", label: "Price explain" },
-  { to: "/admin/ml", label: "ML models" },
+type MenuItem = { to: string; label: string; icon: string; end?: boolean };
+// core DBMS features first; the ML pages are grouped apart (out of the demo's scope)
+const ADMIN_MENU: { group: string; items: MenuItem[] }[] = [
+  { group: "Operations", items: [
+    { to: "/admin", label: "Dashboard", icon: "dashboard", end: true },
+    { to: "/admin/bookings", label: "Bookings & trips", icon: "bookings" },
+    { to: "/admin/fleet", label: "Fleet", icon: "fleet" },
+    { to: "/admin/drivers", label: "Drivers", icon: "drivers" },
+    { to: "/admin/branches", label: "Branches", icon: "branches" },
+  ] },
+  { group: "Insights", items: [
+    { to: "/admin/relocation", label: "Relocation", icon: "relocation" },
+    { to: "/admin/demand", label: "Demand forecast", icon: "demand" },
+    { to: "/admin/ratings", label: "Ratings & flags", icon: "ratings" },
+    { to: "/admin/pricing", label: "Price explain", icon: "pricing" },
+    { to: "/admin/ml", label: "ML models", icon: "ml" },
+  ] },
 ];
-const STAFF_MENU: { to: string; label: string; end?: boolean }[] = [{ to: "/admin/bookings", label: "Bookings & trips" }];
+const STAFF_MENU = [{ group: "Branch counter", items: [{ to: "/admin/bookings", label: "Bookings & trips", icon: "bookings" }] }];
+
+/** A ticking IST clock for the console's top bar. */
+function IstClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const ist = (o: Intl.DateTimeFormatOptions) => now.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...o });
+  const hour = Number(ist({ hour: "numeric", hour12: false }));
+  return (
+    <div className="text-right">
+      <p className="text-xs font-semibold text-slate-500">{hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening"} · {ist({ weekday: "long", day: "numeric", month: "long" })}</p>
+      <p className="font-mono text-lg font-semibold tabular-nums text-slate-900">{ist({ hour: "2-digit", minute: "2-digit", second: "2-digit" })} <span className="text-xs text-slate-500">IST</span></p>
+    </div>
+  );
+}
 
 export function AdminLayout() {
   const { user, loading, logout } = useAuth();
@@ -96,26 +121,55 @@ export function AdminLayout() {
   const menu = user.role === "admin" ? ADMIN_MENU : STAFF_MENU;
   return (
     <div className="min-h-screen md:flex">
-      <aside className="border-b border-slate-200 bg-paper md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r">
-        <div className="space-y-3 bg-indigo-950 px-5 py-5">
+      <aside className="relative flex flex-col bg-gradient-to-b from-indigo-950 via-indigo-950 to-indigo-900 text-paper md:sticky md:top-0 md:h-screen md:w-72 md:shrink-0 md:overflow-y-auto">
+        <div className="space-y-5 px-6 pb-4 pt-6">
           <Logo light />
-          <div>
-            <p className="eyebrow">Operations console</p>
-            <p className="mt-1 text-xs text-indigo-200">
-              <span className="font-mono">{user.username}</span> · {user.role === "admin" ? "Administrator" : `Staff, ${user.branch_name}`}
-            </p>
+          <div className="flex items-center gap-3 rounded-2xl bg-paper/5 p-3 ring-1 ring-inset ring-paper/10">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-marigold to-coral font-headline text-lg font-extrabold uppercase text-indigo-950">
+              {(user.username ?? "?").slice(0, 1)}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-mono text-sm font-semibold">{user.username}</p>
+              <p className="truncate text-xs text-indigo-300">{user.role === "admin" ? "Administrator" : `Staff · ${user.branch_name}`}</p>
+            </div>
           </div>
         </div>
-        <nav className="flex flex-wrap gap-1 px-3 pb-4 md:flex-col" aria-label="Admin">
-          {menu.map((m) => (
-            <NavLink key={m.to} to={m.to} end={m.end} className={sideClass}>{m.label}</NavLink>
+        <nav className="flex-1 space-y-5 px-6 pb-4" aria-label="Admin">
+          {menu.map((sec) => (
+            <div key={sec.group}>
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-[.2em] text-indigo-400">{sec.group}</p>
+              <div className="flex flex-wrap gap-1 md:flex-col">
+                {sec.items.map((m) => (
+                  <NavLink key={m.to} to={m.to} end={(m as MenuItem).end} className={sideClass}>
+                    <AdminIcon name={m.icon} className="h-5 w-5 shrink-0 transition-transform group-hover:scale-110" />{m.label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
           ))}
-          <button className="btn-secondary mt-2" onClick={() => { logout(); navigate("/admin/login"); }}>Log out</button>
         </nav>
+        <div className="px-6 pb-6">
+          <div className="relative mb-4 h-10 overflow-hidden" aria-hidden>
+            <div className="road absolute inset-x-0 bottom-2 h-[3px] animate-lane opacity-60" />
+            <div className="absolute bottom-2 w-16 animate-cross text-marigold [animation-duration:7s]"><VehicleIcon type="Hatchback" moving /></div>
+          </div>
+          <button className="flex w-full items-center justify-center gap-2 rounded-xl border border-paper/15 py-2.5 text-sm font-bold text-indigo-100 transition-colors hover:border-coral hover:text-coral"
+            onClick={() => { logout(); navigate("/admin/login"); }}>
+            <AdminIcon name="logout" /> Log out
+          </button>
+        </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-8 md:px-10">
-        <Outlet />
-        <SyntheticNotice />
+      <main className="min-w-0 flex-1">
+        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200 bg-ivory/85 px-4 py-3 backdrop-blur md:px-10">
+          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-indigo-500">
+            <span className="h-2 w-2 animate-glow rounded-full bg-emerald-500" /> Operations console · live
+          </p>
+          <IstClock />
+        </div>
+        <div className="px-4 py-8 md:px-10">
+          <Outlet />
+          <SyntheticNotice />
+        </div>
       </main>
     </div>
   );

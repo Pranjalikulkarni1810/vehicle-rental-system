@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../../api/client";
 import { showToast } from "../../components/Toast";
-import { Badge, EmptyState, ErrorState, Modal, PageTitle, Spinner, StatusBadge } from "../../components/ui";
+import { Badge, EmptyState, ErrorState, Meter, Modal, PageTitle, Spinner, StatusBadge } from "../../components/ui";
+
+const AVATAR = ["from-indigo-400 to-indigo-700", "from-marigold to-amber-500", "from-coral to-rose-500", "from-emerald-500 to-emerald-700"];
 import { rupees } from "../../lib/format";
 import { type Driver, useBranches } from "./common";
 
@@ -42,7 +44,7 @@ export default function DriversPage() {
       {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       {q.data && q.data.items.length === 0 && <EmptyState title="No drivers at this branch." />}
       {q.data && q.data.items.length > 0 && (
-        <div className="card overflow-x-auto p-0">
+        <div className="card animate-rise overflow-x-auto p-0">
           <table className="min-w-full">
             <thead className="bg-slate-50"><tr>
               {["Driver", "Branch", "Trips / hours this month", "Avg driver score", "Predicted", "Priority", "Status", ""].map((h) => <th key={h} className="th">{h}</th>)}
@@ -50,13 +52,20 @@ export default function DriversPage() {
             <tbody className="divide-y divide-slate-100">
               {q.data.items.map((d) => (
                 <tr key={d.driver_id}>
-                  <td className="td font-medium">{d.name}<br /><span className="text-xs text-slate-500">{rupees(d.monthly_salary)}/month</span></td>
+                  <td className="td">
+                    <span className="flex items-center gap-3">
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-xs font-extrabold uppercase text-paper ${AVATAR[d.driver_id % AVATAR.length]}`}>
+                        {d.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                      </span>
+                      <span><span className="font-semibold">{d.name}</span><span className="block text-xs text-slate-500">{rupees(d.monthly_salary)}/month</span></span>
+                    </span>
+                  </td>
                   <td className="td">{d.branch_name}<br /><span className="text-xs text-slate-500">{d.availability}</span></td>
                   <td className="td">
                     {d.trips_this_month} / {q.data.limits.max_trips} trips · {Number(d.hours_booked).toFixed(0)} h
-                    <div className="mt-1 h-1.5 w-32 rounded bg-slate-100"><div className="h-1.5 rounded bg-indigo-500" style={{ width: `${Math.min(100, (100 * d.trips_this_month) / q.data.limits.max_trips)}%` }} /></div>
+                    <Meter value={d.trips_this_month} max={q.data.limits.max_trips} className="mt-1.5 w-32" />
                   </td>
-                  <td className="td">{d.avg_driver_score ?? "-"} <span className="text-xs text-slate-500">({d.rating_count} ratings)</span></td>
+                  <td className="td"><span className="font-bold text-amber-700">★</span> {d.avg_driver_score ?? "-"} <span className="text-xs text-slate-500">({d.rating_count} ratings)</span></td>
                   <td className="td">{d.predicted_driver_score ?? "-"}</td>
                   <td className="td">{Number(d.priority_weight).toFixed(2)}{Number(d.priority_weight) < 1 && <span className="ml-1 text-xs text-amber-700">(reduced)</span>}</td>
                   <td className="td"><StatusBadge status={d.status} /> {d.open_flags.map((f) => <Badge key={f} color="red">⚑ {f}</Badge>)}</td>

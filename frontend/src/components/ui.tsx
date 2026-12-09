@@ -83,21 +83,50 @@ export function Modal({ title, open, onClose, children }: {
   );
 }
 
-export function StatCard({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+const TONES = {
+  violet: "from-indigo-500 to-indigo-700 text-paper",
+  marigold: "from-marigold to-amber-500 text-slate-950",
+  coral: "from-coral to-rose-500 text-paper",
+  teal: "from-emerald-500 to-emerald-700 text-paper",
+} as const;
+
+/** A KPI tile. `icon` and `tone` are optional (the older pages pass only label/value/hint). */
+export function StatCard({ label, value, hint, icon, tone = "violet", delay = 0 }: {
+  label: string; value: ReactNode; hint?: string; icon?: ReactNode; tone?: keyof typeof TONES; delay?: number;
+}) {
   return (
-    <div className="card">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className="mt-2 font-headline text-[32px] font-bold leading-none text-slate-900">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    <div className="card card-hover group animate-rise" style={{ animationDelay: `${delay}ms` }}>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+        {icon && (
+          <span className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br shadow-md transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${TONES[tone]}`}>
+            {icon}
+          </span>
+        )}
+      </div>
+      <p className="mt-2 font-headline text-[32px] font-extrabold leading-none tracking-tight text-slate-900">{value}</p>
+      {hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>}
+    </div>
+  );
+}
+
+/** A thin bar showing used / total, turning coral near the limit. */
+export function Meter({ value, max, className = "w-32" }: { value: number; max: number; className?: string }) {
+  const pct = max > 0 ? Math.min(100, (100 * value) / max) : 0;
+  return (
+    <div className={`h-2 overflow-hidden rounded-full bg-slate-100 ${className}`} role="meter" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
+      <div className={`h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ${pct >= 90 ? "from-coral to-rose-500" : pct >= 70 ? "from-marigold to-amber-500" : "from-indigo-400 to-indigo-600"}`}
+        style={{ width: `${pct}%` }} />
     </div>
   );
 }
 
 export function PageTitle({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-5">
+    <div className="mb-8 flex animate-rise flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-[36px] leading-[42px] text-slate-900">{title}</h1>
+        <p className="eyebrow">ROVE operations</p>
+        <h1 className="mt-1 text-[40px] font-extrabold leading-[44px] text-slate-900">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
       {actions}

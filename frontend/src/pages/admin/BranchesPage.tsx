@@ -6,7 +6,17 @@ import { useForm } from "react-hook-form";
 import { api } from "../../api/client";
 import { Field, ServerError } from "../../components/forms";
 import { showToast } from "../../components/Toast";
-import { EmptyState, ErrorState, Modal, PageTitle, Spinner } from "../../components/ui";
+import { AdminIcon } from "../../components/AdminIcons";
+import { EmptyState, ErrorState, Meter, Modal, PageTitle, Spinner } from "../../components/ui";
+
+function Capacity({ used, max }: { used: number; max: number }) {
+  return (
+    <div>
+      <span className="font-mono text-sm font-semibold">{used}</span><span className="text-xs text-slate-500"> / {max}</span>
+      <Meter value={used} max={max} className="mt-1 w-24" />
+    </div>
+  );
+}
 import { type BranchForm, branchSchema } from "../../lib/validation";
 
 export interface AdminBranch {
@@ -100,12 +110,12 @@ export default function BranchesPage() {
   return (
     <div>
       <PageTitle title="Branches" subtitle="Branch name and contact number are unique (UNIQUE constraints in MySQL)."
-        actions={<button className="btn-primary" onClick={() => setForm({ branch: null })}>Add branch</button>} />
+        actions={<button className="btn-accent" onClick={() => setForm({ branch: null })}><AdminIcon name="plus" className="h-4 w-4" />Add branch</button>} />
       {q.isLoading && <Spinner />}
       {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       {q.data && q.data.length === 0 && <EmptyState title="No branches yet." />}
       {q.data && q.data.length > 0 && (
-        <div className="card overflow-x-auto p-0">
+        <div className="card animate-rise overflow-x-auto p-0">
           <table className="min-w-full">
             <thead className="bg-slate-50"><tr>
               {["Branch", "Address", "Contact", "Two-wheelers", "Four-wheelers", "Drivers", ""].map((h) => <th key={h} className="th">{h}</th>)}
@@ -113,12 +123,17 @@ export default function BranchesPage() {
             <tbody className="divide-y divide-slate-100">
               {q.data.map((b) => (
                 <tr key={b.branch_id}>
-                  <td className="td font-medium">{b.branch_name}<br /><span className="text-xs text-slate-500">#{b.branch_id}</span></td>
+                  <td className="td">
+                    <span className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700"><AdminIcon name="branches" /></span>
+                      <span><span className="font-semibold">{b.branch_name}</span><span className="block font-mono text-xs text-slate-500">#{b.branch_id}</span></span>
+                    </span>
+                  </td>
                   <td className="td">{b.address}<br /><span className="text-xs text-slate-500">{b.city}</span></td>
                   <td className="td font-mono text-xs">{b.contact_no}</td>
-                  <td className="td">{b.two_total ?? 0} / {b.capacity_twowheeler}</td>
-                  <td className="td">{b.four_total ?? 0} / {b.capacity_fourwheeler}</td>
-                  <td className="td">{b.drivers} / {b.capacity_driver}</td>
+                  <td className="td"><Capacity used={b.two_total ?? 0} max={b.capacity_twowheeler} /></td>
+                  <td className="td"><Capacity used={b.four_total ?? 0} max={b.capacity_fourwheeler} /></td>
+                  <td className="td"><Capacity used={b.drivers} max={b.capacity_driver} /></td>
                   <td className="td"><button className="btn-secondary px-2 py-1" onClick={() => setForm({ branch: b })}>Edit</button></td>
                 </tr>
               ))}

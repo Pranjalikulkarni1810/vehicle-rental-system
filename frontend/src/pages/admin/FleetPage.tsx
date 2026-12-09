@@ -4,7 +4,8 @@ import { useState } from "react";
 import { api } from "../../api/client";
 import type { Page, VehicleType } from "../../api/types";
 import { showToast } from "../../components/Toast";
-import { Badge, EmptyState, ErrorState, Modal, PageTitle, Pager, Spinner, StatusBadge } from "../../components/ui";
+import { VehicleIcon } from "../../components/VehicleIcon";
+import { Badge, EmptyState, ErrorState, Meter, Modal, PageTitle, Pager, Spinner, StatusBadge } from "../../components/ui";
 import { rupees } from "../../lib/format";
 import { type Vehicle, useBranches } from "./common";
 
@@ -43,24 +44,33 @@ export default function FleetPage() {
           <option value="">All statuses</option>
           {["Available", "Maintenance", "Retired"].map((t) => <option key={t}>{t}</option>)}
         </select>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={filters.flagged} onChange={(e) => set("flagged", e.target.checked)} /> Flagged only</label>
+        <label className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 px-3 text-sm font-bold transition-all ${filters.flagged ? "border-coral bg-rose-50 text-rose-700" : "border-slate-200 text-slate-600 hover:border-coral"}`}>
+          <input type="checkbox" className="sr-only" checked={filters.flagged} onChange={(e) => set("flagged", e.target.checked)} />⚑ Flagged only
+        </label>
       </div>
       {q.isLoading && <Spinner />}
       {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       {q.data && q.data.items.length === 0 && <EmptyState title="No vehicles match these filters." />}
       {q.data && q.data.items.length > 0 && (
-        <div className="card overflow-x-auto p-0">
+        <div className="card animate-rise overflow-x-auto p-0">
           <table className="min-w-full">
             <thead className="bg-slate-50"><tr>
               {["Vehicle", "Branch", "Condition", "Km / service", "Price/km", "Ratings", "Status", ""].map((h) => <th key={h} className="th">{h}</th>)}
             </tr></thead>
             <tbody className="divide-y divide-slate-100">
               {q.data.items.map((v) => (
-                <tr key={v.vehicle_id}>
-                  <td className="td"><span className="font-mono">{v.reg_no}</span><br /><span className="text-xs text-slate-500">{[v.type, v.year_mfg, v.fuel_type].filter(Boolean).join(" · ")}</span></td>
+                <tr key={v.vehicle_id} className="group">
+                  <td className="td">
+                    <span className="flex items-center gap-3">
+                      <span className={`w-16 shrink-0 transition-transform duration-300 group-hover:translate-x-1 ${v.status === "Retired" ? "text-slate-300" : v.status === "Maintenance" ? "text-amber-500" : "text-indigo-600"}`}><VehicleIcon type={v.type} /></span>
+                      <span><span className="font-mono font-semibold">{v.reg_no}</span><span className="block text-xs text-slate-500">{[v.type, v.year_mfg, v.fuel_type].filter(Boolean).join(" · ")}</span></span>
+                    </span>
+                  </td>
                   <td className="td">{v.branch_name}</td>
                   <td className="td"><StatusBadge status={v.vehicle_condition} /></td>
-                  <td className="td">{v.mileage_km.toLocaleString("en-IN")} km<br />
+                  <td className="td">{v.mileage_km.toLocaleString("en-IN")} km
+                    {/* how much of the 5,000 km service interval is used up */}
+                    <Meter value={Math.max(0, 5000 - v.kms_to_service)} max={5000} className="my-1 w-32" />
                     <span className={`text-xs ${v.kms_to_service < 300 || v.days_to_service < 10 ? "font-semibold text-rose-600" : "text-slate-500"}`}>
                       service in {v.kms_to_service} km / {v.days_to_service} days</span></td>
                   <td className="td">{rupees(v.per_km_price_basic, true)}{v.rating_price_multiplier < 1 && <><br /><span className="text-xs text-amber-700">×{v.rating_price_multiplier.toFixed(2)} (value cut)</span></>}</td>

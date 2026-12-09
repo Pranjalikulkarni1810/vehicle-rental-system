@@ -35,7 +35,14 @@
   .eyebrow { @apply inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[.18em] text-indigo-500; }
   .eyebrow::before { content: ""; @apply h-1 w-6 rounded-full bg-coral; }
   .th { @apply px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500; }
-  .td { @apply px-3 py-2.5 text-sm text-slate-800; }
+  .td { @apply px-3 py-3 text-sm text-slate-800; }
+  /* tables inside cards: night header, rows light up on hover */
+  .card table thead { @apply bg-indigo-950; }
+  .card table thead .th { @apply text-indigo-200; }
+  .card table tbody tr { @apply transition-colors duration-150; }
+  .card table tbody tr:hover { @apply bg-indigo-50/70; }
+  .card table tbody tr:nth-child(even) { @apply bg-slate-50/60; }
+  .card table tbody tr:nth-child(even):hover { @apply bg-indigo-50/70; }
 
   /* a road with moving lane markings: put it on any strip */
   .road { background-color: #1e1a26; background-image: linear-gradient(90deg, #ffb31f 0 32px, transparent 32px 64px); background-size: 64px 3px; background-repeat: repeat-x; background-position: 0 50%; }

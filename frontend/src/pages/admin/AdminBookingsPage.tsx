@@ -4,7 +4,9 @@ import { useState } from "react";
 import { api } from "../../api/client";
 import type { Booking, Page } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
+import { AdminIcon } from "../../components/AdminIcons";
 import { showToast } from "../../components/Toast";
+import { VehicleIcon } from "../../components/VehicleIcon";
 import { EmptyState, ErrorState, Modal, PageTitle, Pager, Spinner, StatusBadge } from "../../components/ui";
 import { istDateTime, rupees } from "../../lib/format";
 import { useBranches } from "./common";
@@ -37,17 +39,21 @@ export default function AdminBookingsPage() {
   return (
     <div>
       <PageTitle title="Bookings & trips" subtitle={`${isStaff ? `Showing ${user?.branch_name} only. ` : ""}Bookings starting closest to now are listed first.`} />
-      <div className="card mb-4 grid gap-3 sm:grid-cols-4">
+      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Status">
+        {["", "Reserved", "Active", "Completed", "Cancelled"].map((st) => (
+          <button key={st || "all"} role="tab" aria-selected={f.status === st} onClick={() => set("status", st)}
+            className={`rounded-full border-2 px-4 py-1.5 text-xs font-bold transition-all ${f.status === st ? "border-indigo-600 bg-indigo-600 text-paper shadow-md" : "border-slate-200 bg-paper text-slate-700 hover:-translate-y-0.5 hover:border-indigo-300"}`}>
+            {st || "All"}{st === "Active" && <span className="ml-1.5 inline-block h-2 w-2 animate-glow rounded-full bg-marigold" />}
+          </button>
+        ))}
+      </div>
+      <div className="card mb-4 grid gap-3 sm:grid-cols-3">
         {!isStaff && (
           <select aria-label="Branch" className="input" value={f.branch_id} onChange={(e) => set("branch_id", e.target.value)}>
             <option value="">All branches</option>
             {branches.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
         )}
-        <select aria-label="Status" className="input" value={f.status} onChange={(e) => set("status", e.target.value)}>
-          <option value="">All statuses</option>
-          {["Reserved", "Active", "Completed", "Cancelled"].map((s) => <option key={s}>{s}</option>)}
-        </select>
         <label className="text-sm text-slate-600">From <input type="date" className="input" value={f.from} onChange={(e) => set("from", e.target.value)} /></label>
         <label className="text-sm text-slate-600">To <input type="date" className="input" value={f.to} onChange={(e) => set("to", e.target.value)} /></label>
       </div>
@@ -55,21 +61,45 @@ export default function AdminBookingsPage() {
       {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       {q.data && q.data.items.length === 0 && <EmptyState title="No bookings match these filters." />}
       {q.data && q.data.items.length > 0 && (
-        <div className="card overflow-x-auto p-0">
+        <div className="card animate-rise overflow-x-auto p-0">
           <table className="min-w-full">
             <thead className="bg-slate-50"><tr>{["#", "Customer", "Vehicle", "Pickup → drop", "Price", "Status", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-slate-100">
               {q.data.items.map((b) => (
-                <tr key={b.booking_id}>
-                  <td className="td">{b.booking_id}</td>
-                  <td className="td">{b.customer_name}{b.driver_name && <><br /><span className="text-xs text-slate-500">driver {b.driver_name}</span></>}</td>
-                  <td className="td"><span className="font-mono">{b.reg_no}</span><br /><span className="text-xs text-slate-500">{b.type}</span></td>
-                  <td className="td">{b.pickup_branch_name} · {istDateTime(b.start_date)}<br />→ {b.drop_branch_name} · {istDateTime(b.end_date)}</td>
-                  <td className="td">{rupees(b.final_price ?? b.est_price)}</td>
+                <tr key={b.booking_id} className="group">
+                  <td className="td font-mono text-xs text-slate-500">#{b.booking_id}</td>
+                  <td className="td">
+                    <span className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-extrabold uppercase text-indigo-700">
+                        {b.customer_name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                      </span>
+                      <span>{b.customer_name}{b.driver_name && <span className="block text-xs text-slate-500">driver {b.driver_name}</span>}</span>
+                    </span>
+                  </td>
+                  <td className="td">
+                    <span className="flex items-center gap-2">
+                      <span className={`w-14 shrink-0 ${b.status === "Active" ? "text-marigold" : "text-indigo-600"}`}><VehicleIcon type={b.type} moving={b.status === "Active"} /></span>
+                      <span><span className="font-mono text-xs">{b.reg_no}</span><span className="block text-xs text-slate-500">{b.type}</span></span>
+                    </span>
+                  </td>
+                  <td className="td">
+                    <span className="flex items-stretch gap-2.5">
+                      <span className="flex flex-col items-center py-1" aria-hidden>
+                        <span className="h-2 w-2 rounded-full bg-indigo-600" />
+                        <span className="w-px flex-1 border-l-2 border-dotted border-slate-300" />
+                        <span className="h-2 w-2 rounded-full bg-coral" />
+                      </span>
+                      <span className="space-y-1">
+                        <span className="block"><strong className="font-semibold">{b.pickup_branch_name}</strong> <span className="text-xs text-slate-500">{istDateTime(b.start_date)}</span></span>
+                        <span className="block"><strong className="font-semibold">{b.drop_branch_name}</strong> <span className="text-xs text-slate-500">{istDateTime(b.end_date)}</span></span>
+                      </span>
+                    </span>
+                  </td>
+                  <td className="td font-bold">{rupees(b.final_price ?? b.est_price)}</td>
                   <td className="td"><StatusBadge status={b.status} /></td>
                   <td className="td whitespace-nowrap">
-                    {b.status === "Reserved" && <button className="btn-primary px-3 py-1" onClick={() => setStarting(b)}>Start trip</button>}
-                    {b.status === "Active" && <button className="btn-primary px-3 py-1" onClick={() => setCompleting(b)}>Complete trip</button>}
+                    {b.status === "Reserved" && <button className="btn-accent px-3 py-1.5" onClick={() => setStarting(b)}><AdminIcon name="key" className="h-4 w-4" />Start trip</button>}
+                    {b.status === "Active" && <button className="btn-primary px-3 py-1.5" onClick={() => setCompleting(b)}>Complete trip</button>}
                   </td>
                 </tr>
               ))}
@@ -93,11 +123,15 @@ function StartModal({ b, onClose, onDone }: { b: Booking; onClose: () => void; o
   return (
     <Modal title={`Start trip - booking #${b.booking_id}`} open onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); m.mutate(); }} className="space-y-3">
-        <p className="text-sm text-slate-600">{b.type} {b.reg_no} for {b.customer_name}. Booked start {istDateTime(b.start_date)} (can start up to 2 hours early).</p>
+        <div className="relative -mx-5 -mt-1 mb-2 h-24 overflow-hidden bg-gradient-to-b from-indigo-950 to-indigo-800" aria-hidden>
+          <div className="road absolute inset-x-0 bottom-4 h-[3px] animate-lane" />
+          <div className={`absolute bottom-4 left-1/2 w-28 -translate-x-1/2 text-marigold ${m.isPending ? "animate-cross" : ""}`}><VehicleIcon type={b.type} moving /></div>
+        </div>
+        <p className="text-sm text-slate-600">{b.type} <span className="font-mono">{b.reg_no}</span> for <strong>{b.customer_name}</strong>. Booked start {istDateTime(b.start_date)} (can start up to 2 hours early).</p>
         <label className="label" htmlFor="odo">Odometer reading (km)</label>
-        <input id="odo" type="number" className="input" value={odo} onChange={(e) => setOdo(e.target.value)} required />
+        <input id="odo" type="number" className="input font-mono text-lg tracking-widest" value={odo} onChange={(e) => setOdo(e.target.value)} required />
         <p className="text-xs text-slate-500">Our records say {b.mileage_km} km; the reading must be within 5 km.</p>
-        <button className="btn-primary w-full" disabled={m.isPending}>Hand over vehicle</button>
+        <button className="btn-accent w-full py-3" disabled={m.isPending}><AdminIcon name="key" className="h-4 w-4" />Hand over vehicle</button>
       </form>
     </Modal>
   );
@@ -122,16 +156,17 @@ function CompleteModal({ b, onClose, onDone }: { b: Booking; onClose: () => void
     <Modal title={`Complete trip - booking #${b.booking_id}`} open onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); m.mutate(); }} className="space-y-3">
         <label className="label" htmlFor="eodo">End odometer (km) - started at {start}</label>
-        <input id="eodo" type="number" min={start} className="input" value={odo} onChange={(e) => setOdo(e.target.value)} required />
+        <input id="eodo" type="number" min={start} className="input font-mono text-lg tracking-widest" value={odo} onChange={(e) => setOdo(e.target.value)} required />
         <label className="label" htmlFor="drop">Returned at branch</label>
         <select id="drop" className="input" value={drop} onChange={(e) => setDrop(e.target.value)}>
           {branches.data?.map((br) => <option key={br.id} value={br.id}>{br.name}</option>)}
         </select>
         {preview.data && (
-          <div className="rounded-lg bg-slate-50 p-3 text-sm">
-            <p>Distance {preview.data.actual_km} km (billed {preview.data.billed_km} km).</p>
-            {preview.data.extra_km > 0 && <p>Extra {preview.data.extra_km} km × {rupees(preview.data.overage_rate_per_km, true)} = {rupees(preview.data.overage)}</p>}
-            <p className="mt-1 text-base font-semibold">Final price {rupees(preview.data.final_price)}</p>
+          <div key={preview.data.final_price} className="animate-pop overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-950 to-indigo-800 p-4 text-sm text-indigo-100">
+            <p>Distance <strong className="text-paper">{preview.data.actual_km} km</strong> (billed {preview.data.billed_km} km).</p>
+            {preview.data.extra_km > 0 && <p className="text-marigold">Extra {preview.data.extra_km} km × {rupees(preview.data.overage_rate_per_km, true)} = {rupees(preview.data.overage)}</p>}
+            <p className="mt-2 text-[10px] font-bold uppercase tracking-[.2em] text-indigo-300">Final price</p>
+            <p className="font-headline text-3xl font-extrabold text-paper">{rupees(preview.data.final_price)}</p>
           </div>
         )}
         <button className="btn-primary w-full" disabled={!valid || m.isPending}>Complete trip</button>
