@@ -38,6 +38,11 @@ def cancel(booking_id: int, user: CurrentUser = Depends(require_customer)) -> di
     return ser(booking.cancel_booking(booking_id, user.id))
 
 
+@router.post("/bookings/{booking_id}/return")
+def request_return(booking_id: int, user: CurrentUser = Depends(require_customer)) -> dict[str, Any]:
+    return ser(booking.request_return(booking_id, user.id))
+
+
 @router.post("/ratings", status_code=201)
 def rate(body: RatingIn, user: CurrentUser = Depends(require_customer)) -> dict[str, Any]:
     return ratings.submit(user.id, body.trip_id, body.car_score, body.driver_score, body.value_score, body.comment)

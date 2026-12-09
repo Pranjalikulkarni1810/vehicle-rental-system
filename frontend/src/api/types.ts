@@ -130,6 +130,8 @@ export interface Booking {
   rated: boolean;
   can_rate: boolean;
   can_cancel: boolean;
+  can_request_return: boolean;
+  return_requested_at: string | null;
   cancel_fee_if_now?: number;
   cancellation_fee?: number;
   price_breakdown?: Breakdown;

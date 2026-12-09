@@ -96,7 +96,15 @@ export default function AdminBookingsPage() {
                     </span>
                   </td>
                   <td className="td font-bold">{rupees(b.final_price ?? b.est_price)}</td>
-                  <td className="td"><StatusBadge status={b.status} /></td>
+                  <td className="td">
+                    <StatusBadge status={b.status} />
+                    {b.status === "Active" && b.return_requested_at && (
+                      <span className="mt-1 flex w-max items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800"
+                        title={`Customer said it was returned at ${istDateTime(b.return_requested_at)}`}>
+                        <span className="h-2 w-2 animate-glow rounded-full bg-marigold" />Return requested
+                      </span>
+                    )}
+                  </td>
                   <td className="td whitespace-nowrap">
                     {b.status === "Reserved" && <button className="btn-accent px-3 py-1.5" onClick={() => setStarting(b)}><AdminIcon name="key" className="h-4 w-4" />Start trip</button>}
                     {b.status === "Active" && <button className="btn-primary px-3 py-1.5" onClick={() => setCompleting(b)}>Complete trip</button>}
@@ -155,6 +163,11 @@ function CompleteModal({ b, onClose, onDone }: { b: Booking; onClose: () => void
   return (
     <Modal title={`Complete trip - booking #${b.booking_id}`} open onClose={onClose}>
       <form onSubmit={(e) => { e.preventDefault(); m.mutate(); }} className="space-y-3">
+        {b.return_requested_at && (
+          <p className="rounded-xl bg-amber-100 px-3 py-2 text-sm text-amber-900">
+            {b.customer_name} said the vehicle was returned at {istDateTime(b.return_requested_at)}. Check it and read the odometer.
+          </p>
+        )}
         <label className="label" htmlFor="eodo">End odometer (km) - started at {start}</label>
         <input id="eodo" type="number" min={start} className="input font-mono text-lg tracking-widest" value={odo} onChange={(e) => setOdo(e.target.value)} required />
         <label className="label" htmlFor="drop">Returned at branch</label>

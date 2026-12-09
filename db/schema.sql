@@ -165,6 +165,8 @@ CREATE TABLE IF NOT EXISTS Trip (
   End_Odometer   INT NULL,
   Distance_KM    DECIMAL(8,1) NULL,
   Final_Price    DECIMAL(10,2) NULL,
+  -- set when the customer says they have dropped the car off; staff still check the odometer and complete the trip
+  Return_Requested_At DATETIME NULL,
   CONSTRAINT uq_trip_booking UNIQUE (Booking_ID),
   CONSTRAINT fk_trip_booking FOREIGN KEY (Booking_ID) REFERENCES Booking(Booking_ID) ON DELETE RESTRICT,
   CONSTRAINT fk_trip_driver  FOREIGN KEY (Driver_ID)  REFERENCES Driver(Driver_ID)   ON DELETE RESTRICT,

@@ -195,6 +195,20 @@ def test_complete_trip_moves_vehicle_and_driver(db: Seeded) -> None:
     assert b == {"Status": "Completed", "Payment_Status": "Paid"}
 
 
+def test_request_return_rules(db: Seeded) -> None:
+    bid, trip = _reserved_soon(db)
+    assert code_of(lambda: call_proc("sp_request_return", [bid, db.customer])) == "TRIP_NOT_IN_PROGRESS"
+    call_proc("sp_start_trip", [trip, 10000, db.admin])
+    assert code_of(lambda: call_proc("sp_request_return", [bid, db.customer2])) == "NOT_OWNER"
+    assert code_of(lambda: call_proc("sp_request_return", [999999, db.customer])) == "BOOKING_NOT_FOUND"
+    call_proc("sp_request_return", [bid, db.customer])
+    t = mysql.fetch_one("SELECT Status, Return_Requested_At FROM Trip WHERE Trip_ID = :t", {"t": trip})
+    assert t["Status"] == "InProgress" and t["Return_Requested_At"] is not None  # staff still complete it
+    assert code_of(lambda: call_proc("sp_request_return", [bid, db.customer])) == "RETURN_ALREADY_REQUESTED"
+    call_proc("sp_complete_trip", [trip, 10100, db.branch_b, 3000])
+    assert code_of(lambda: call_proc("sp_request_return", [bid, db.customer])) == "TRIP_NOT_IN_PROGRESS"
+
+
 def test_complete_trip_sets_loyalty_flag_at_first_tier(db: Seeded) -> None:
     for day in (1, 2):  # two past completed trips
         insert_booking(db.customer, db.sedan2, db.branch_a, db.branch_a,

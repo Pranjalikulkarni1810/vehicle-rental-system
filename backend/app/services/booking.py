@@ -138,7 +138,7 @@ SELECT b.Booking_ID, b.Customer_ID, c.Name AS Customer_Name, b.Vehicle_ID, v.Reg
        db.Branch_Name AS Drop_Branch_Name, b.Start_Date, b.End_Date, b.Est_KM, b.Driver_Requested, b.Est_Price,
        b.Status, b.Payment_Status, b.Created_At, t.Trip_ID, t.Status AS Trip_Status, t.Driver_ID,
        d.Name AS Driver_Name, t.Start_Time, t.End_Time, t.Start_Odometer, t.End_Odometer, t.Distance_KM,
-       t.Final_Price, r.Rating_ID, r.Car_Score, r.Driver_Score, r.Value_Score
+       t.Final_Price, t.Return_Requested_At, r.Rating_ID, r.Car_Score, r.Driver_Score, r.Value_Score
   FROM Booking b
   JOIN Customer c ON c.Customer_ID = b.Customer_ID
   JOIN Vehicle v ON v.Vehicle_ID = b.Vehicle_ID
@@ -156,6 +156,7 @@ def booking_view(row: dict[str, Any]) -> dict[str, Any]:
     out["rated"] = row["Rating_ID"] is not None
     out["can_rate"] = row["Trip_Status"] == "Completed" and row["Rating_ID"] is None
     out["can_cancel"] = row["Status"] == "Reserved"
+    out["can_request_return"] = row["Trip_Status"] == "InProgress" and row["Return_Requested_At"] is None
     if out["can_cancel"]:
         out["cancel_fee_if_now"] = cancel_fee_preview(row)
     return out
@@ -188,8 +189,8 @@ def list_admin_bookings(branch_id: int | None, status: str | None, date_from: da
              " AND (:st IS NULL OR b.Status = :st) AND (:df IS NULL OR b.Start_Date >= :df)"
              " AND (:dt IS NULL OR b.Start_Date < :dt)")
     params = {"br": branch_id, "st": status, "df": date_from, "dt": date_to}
-    # Counter view: bookings starting closest to now first (today's pickups and returns at the top).
-    rows = mysql.fetch_all(BOOKING_SELECT + where + " ORDER BY ABS(TIMESTAMPDIFF(MINUTE, b.Start_Date, UTC_TIMESTAMP())), "
+    # Counter view: cars the customer says are back come first, then bookings starting closest to now.
+    rows = mysql.fetch_all(BOOKING_SELECT + where + " ORDER BY (t.Status = 'InProgress' AND t.Return_Requested_At IS NOT NULL) DESC, ABS(TIMESTAMPDIFF(MINUTE, b.Start_Date, UTC_TIMESTAMP())), "
                            "b.Booking_ID LIMIT :l OFFSET :o",
                            {**params, "l": limit, "o": offset})
     total = mysql.scalar("SELECT COUNT(*) FROM Booking b" + where, params)
@@ -207,6 +208,16 @@ def cancel_booking(booking_id: int, customer_id: int) -> dict[str, Any]:
     out = get_booking(booking_id, customer_id)
     out["cancellation_fee"] = float(fee)
     return out
+
+
+def request_return(booking_id: int, customer_id: int) -> dict[str, Any]:
+    """The customer says the car is back; staff then check it and complete the trip (the bill is made there)."""
+    try:
+        call_proc("sp_request_return", [booking_id, customer_id])
+    except DbRuleError as exc:
+        raise from_db_code(exc.code) from exc
+    audit.log("return_requested", "Booking", booking_id, actor_type="customer", actor_id=customer_id)
+    return get_booking(booking_id, customer_id)
 
 
 def trip_context(trip_id: int) -> dict[str, Any]:

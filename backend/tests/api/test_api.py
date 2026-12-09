@@ -179,6 +179,16 @@ def test_full_flow_book_start_complete_rate(db: Seeded) -> None:
                  422, "ODOMETER_MISMATCH")
     assert client.post(f"/api/admin/trips/{trip}/start", headers=a, json={"odometer": 10000}).json()["status"] == "Active"
 
+    # the customer says the car is back; it shows up first, flagged, on the staff list
+    assert client.get(f"/api/bookings/{bk['booking_id']}", headers=c).json()["can_request_return"] is True
+    back = client.post(f"/api/bookings/{bk['booking_id']}/return", headers=c)
+    assert back.status_code == 200, back.text
+    assert back.json()["return_requested_at"] and back.json()["can_request_return"] is False
+    assert back.json()["status"] == "Active"
+    assert_error(client.post(f"/api/bookings/{bk['booking_id']}/return", headers=c), 409, "RETURN_ALREADY_REQUESTED")
+    first = client.get("/api/admin/bookings", headers=a).json()["items"][0]
+    assert first["booking_id"] == bk["booking_id"] and first["return_requested_at"]
+
     preview = client.get(f"/api/admin/trips/{trip}/price-preview?end_odometer=10500", headers=a).json()
     assert preview["extra_km"] > 0 and preview["final_price"] > preview["est_price"]
     done = client.post(f"/api/admin/trips/{trip}/complete", headers=a,
@@ -284,7 +294,7 @@ def test_openapi_lists_every_endpoint() -> None:
     expected = [
         "/api/auth/register", "/api/auth/login", "/api/auth/admin/login", "/api/auth/me", "/api/branches",
         "/api/vehicle-types", "/api/search", "/api/quotes/{quote_ref}", "/api/bookings", "/api/bookings/{booking_id}",
-        "/api/bookings/{booking_id}/cancel", "/api/ratings", "/api/me/stats", "/api/admin/bookings",
+        "/api/bookings/{booking_id}/cancel", "/api/bookings/{booking_id}/return", "/api/ratings", "/api/me/stats", "/api/admin/bookings",
         "/api/admin/trips/{trip_id}/start", "/api/admin/trips/{trip_id}/complete", "/api/admin/vehicles",
         "/api/admin/vehicles/{vehicle_id}", "/api/admin/drivers", "/api/admin/drivers/{driver_id}",
         "/api/admin/branches", "/api/admin/branches/{branch_id}", "/api/admin/maintenance", "/api/admin/flags",

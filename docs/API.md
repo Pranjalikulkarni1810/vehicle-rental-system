@@ -26,6 +26,7 @@ Auth column: `-` public · `C` customer · `S` branch staff (own branch only) ·
 | `POST /api/bookings` | C | `{quote_ref, vehicle_id, driver_requested, accepted_price?}` → booking (201) |
 | `GET /api/bookings` · `GET /api/bookings/{id}` | C | my bookings with trip, driver, rating status, cancel-fee preview |
 | `POST /api/bookings/{id}/cancel` | C | `sp_cancel_booking`; returns `cancellation_fee` |
+| `POST /api/bookings/{id}/return` | C | `sp_request_return`: customer says the car is back (sets `Trip.Return_Requested_At`); staff still complete the trip |
 | `POST /api/ratings` | C | `{trip_id, car_score, driver_score?, value_score, comment?}`: comment → MongoDB, scores → MySQL, then rating rules |
 | `GET /api/me/stats` | C | previous trips, loyalty discount, next tier |
 | `GET /api/admin/bookings` | S/A | filters `branch_id, status, from, to` (staff: own branch) |
@@ -69,6 +70,7 @@ Database rules (raised by `SIGNAL SQLSTATE '45000'` in procedures and triggers) 
 | `ODOMETER_MISMATCH` / `ODOMETER_INVALID` | 422 | `sp_start_trip` (±5 km), `sp_complete_trip`, `sp_log_service` |
 | `WRONG_BRANCH` | 403 | `sp_start_trip` and the API's staff checks |
 | `NOT_OWNER` / `NOT_CANCELLABLE` | 403 / 409 | `sp_cancel_booking` |
+| `RETURN_ALREADY_REQUESTED` | 409 | `sp_request_return` |
 | `RATING_NOT_ALLOWED` | 409 | `trg_rating_only_after_completion` |
 | `PLAN_NOT_APPROVED` | 409 | `sp_execute_relocation` |
 

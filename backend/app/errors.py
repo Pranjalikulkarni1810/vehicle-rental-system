@@ -37,6 +37,7 @@ DB_ERRORS: dict[str, tuple[int, str]] = {
     "BOOKING_NOT_FOUND": (404, "Booking not found."),
     "NOT_OWNER": (403, "This booking belongs to another customer."),
     "NOT_CANCELLABLE": (409, "Only reserved bookings can be cancelled."),
+    "RETURN_ALREADY_REQUESTED": (409, "You have already told us this vehicle is returned."),
     "RATING_NOT_ALLOWED": (409, "You can only rate your own completed trips, once."),
     "PLAN_NOT_FOUND": (404, "Relocation plan not found."),
     "PLAN_NOT_APPROVED": (409, "Only approved plans can be executed."),

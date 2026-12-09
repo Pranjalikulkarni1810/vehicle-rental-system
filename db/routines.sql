@@ -409,6 +409,47 @@ BEGIN
 END $$
 
 -- ---------------------------------------------------------------------
+-- sp_request_return: customer says "I've returned the vehicle". Only
+-- marks the trip; the bill is made when staff complete it.
+-- ---------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_request_return $$
+CREATE PROCEDURE sp_request_return(IN p_booking INT, IN p_customer INT)
+BEGIN
+  DECLARE v_owner INT;
+  DECLARE v_trip_status VARCHAR(20);
+  DECLARE v_requested DATETIME;
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+
+  START TRANSACTION;
+
+  SELECT b.Customer_ID, t.Status, t.Return_Requested_At INTO v_owner, v_trip_status, v_requested
+    FROM Booking b JOIN Trip t ON t.Booking_ID = b.Booking_ID
+   WHERE b.Booking_ID = p_booking FOR UPDATE;
+
+  IF v_owner IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'BOOKING_NOT_FOUND';
+  END IF;
+  IF v_owner <> p_customer THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'NOT_OWNER';
+  END IF;
+  IF v_trip_status <> 'InProgress' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'TRIP_NOT_IN_PROGRESS';
+  END IF;
+  IF v_requested IS NOT NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'RETURN_ALREADY_REQUESTED';
+  END IF;
+
+  UPDATE Trip SET Return_Requested_At = UTC_TIMESTAMP() WHERE Booking_ID = p_booking;
+
+  COMMIT;
+END $$
+
+-- ---------------------------------------------------------------------
 -- sp_cancel_booking: customer cancels. Free up to CANCEL_FREE_HOURS
 -- before start, otherwise a fee of CANCEL_FEE_PCT of the estimate.
 -- ---------------------------------------------------------------------
