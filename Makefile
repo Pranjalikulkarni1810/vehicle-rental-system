@@ -31,6 +31,7 @@ run dev:       ## start the API (8000) and the web app (5173)
 
 train:
 	cd backend && $(PY) -m app.ml.train --all
+	cd backend && $(PY) -m app.ml.recommender
 
 nightly:
 	cd backend && $(PY) -m app.jobs.nightly --force

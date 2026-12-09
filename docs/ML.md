@@ -133,3 +133,26 @@ recovers at ≥ 3.8. Driver average < 3.0 → priority weight 0.5 (`ReducedTrips
 rules flag exactly the vehicles whose recent ratings are low (checked by
 `tests/ml/test_ml.py::test_rules_flag_exactly_the_low_rated_vehicles`). The dataset's random scores average
 about 3, so the demo adds a few tagged demo ratings to create clear cases (docs/DEMO.md).
+
+## 5. Recommender for "Picked for you" (`app/ml/recommender.py`, `services/recommendations.py`)
+
+Item-based collaborative filtering on completed trips: a customer x vehicle matrix (each trip weighted by
+the car score given: 1★ 0.2 … 5★ 1.3, unrated 1.0), columns scaled to length 1, cosine similarity S = XᵀX.
+A customer's taste score for a car is Σ history × S. Trained by `python -m app.ml.recommender` (the seed
+scripts and `make train` run it), saved through the registry as `recommender`; without a model the page
+uses popularity.
+
+**Check:** hide each customer's latest trip (customers with 3+ trips), train on the rest, and see whether
+the hidden car is in their top 10 of all 400 cars. On the team dataset: model **3.0 %**, most-popular
+2.05 %, random 2.5 % (4,827 customers). The dataset's customers choose cars, types and branches at random
+(their favourite type predicts the next trip 22.5 % of the time vs 24.4 % for the overall most popular
+type; car scores of the same car on different trips do not correlate), so no model can learn much.
+`tests/unit/test_recommender.py` shows the same code reaching > 70 % when the data has real taste groups,
+and ≈ random on random data.
+
+That is why the page does not rank by taste alone:
+**match = trip fit × (55 % + 20 % taste + 15 % price + 10 % car rating)**. Trip fit (rules) checks seats,
+boot space (suitcases count 3×, and a too-small boot is penalised squared), long-drive comfort vs. city
+parking (km per day) and the budget. The candidates and prices come from the normal search, so each pick
+has a real quote and "Book this" opens the booking page.
+

@@ -9,6 +9,7 @@ if [ "${1:-}" = "--small" ]; then SIZE_ARGS="--small"; fi
 "$PY" -m app.db.init --drop
 "$PY" -m app.seed.import_dataset $SIZE_ARGS
 "$PY" -m app.ml.train --all
+"$PY" -m app.ml.recommender
 "$PY" -m app.jobs.nightly
 "$PY" -m app.seed.scenario_demo
 "$PY" -m app.seed.report

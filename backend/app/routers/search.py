@@ -6,9 +6,9 @@ from typing import Any
 from fastapi import APIRouter, Depends
 
 from app.db import mysql
-from app.schemas.api import SearchIn
+from app.schemas.api import RecommendIn, SearchIn
 from app.security import CurrentUser, optional_customer, require_customer
-from app.services import availability, booking
+from app.services import availability, booking, recommendations
 from app.util import ser, to_naive_utc
 
 router = APIRouter(prefix="/api", tags=["search"])
@@ -39,6 +39,15 @@ def search(body: SearchIn, user: CurrentUser | None = Depends(optional_customer)
         vehicle_class=body.vehicle_class, vehicle_type=body.vehicle_type, min_seats=body.min_seats,
         min_price=body.min_price, max_price=body.max_price, sort=body.sort)
     return ser(availability.search(req, user.id if user else None))
+
+
+@router.post("/recommendations")
+def recommend(body: RecommendIn, user: CurrentUser = Depends(require_customer)) -> dict[str, Any]:
+    """Picked for you: cars free for this round trip, ranked by fit, taste (ML), price and rating."""
+    req = availability.SearchRequest(pickup=body.pickup_branch_id, drop=body.pickup_branch_id,
+                                     start=to_naive_utc(body.start), end=to_naive_utc(body.end), est_km=body.est_km)
+    needs = recommendations.TripNeeds(people=body.people, luggage=body.luggage, budget=body.budget)
+    return ser(recommendations.recommend(user.id, req, needs))
 
 
 @router.get("/quotes/{quote_ref}")

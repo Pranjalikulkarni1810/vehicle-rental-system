@@ -9,6 +9,7 @@ import BookPage from "./pages/customer/BookPage";
 import ProfilePage from "./pages/customer/ProfilePage";
 import RatePage from "./pages/customer/RatePage";
 import ResultsPage from "./pages/customer/ResultsPage";
+import RecommendPage from "./pages/customer/RecommendPage";
 import SearchPage from "./pages/customer/SearchPage";
 
 const Dashboard = lazy(() => import("./pages/admin/DashboardPage"));
@@ -33,6 +34,7 @@ export default function App() {
           <Route element={<RequireCustomer />}>
             <Route path="/" element={<SearchPage />} />
             <Route path="/results" element={<ResultsPage />} />
+            <Route path="/for-you" element={<RecommendPage />} />
             <Route path="/book/:quoteRef" element={<BookPage />} />
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/rate/:tripId" element={<RatePage />} />

@@ -36,6 +36,11 @@ export function CustomerLayout() {
           <Link to="/" aria-label="ROVE home"><Logo light /></Link>
           <nav className="flex flex-wrap items-center gap-x-6 gap-y-2" aria-label="Main">
             {isCustomer && <NavLink to="/" end className={navClass}>Find a vehicle</NavLink>}
+            {isCustomer && (
+              <NavLink to="/for-you" className={navClass}>
+                <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 animate-glow rounded-full bg-marigold" aria-hidden />Picked for you</span>
+              </NavLink>
+            )}
             {isCustomer && <NavLink to="/bookings" className={navClass}>My bookings</NavLink>}
             {isCustomer && <NavLink to="/profile" className={navClass}>Profile</NavLink>}
             {isCustomer ? (

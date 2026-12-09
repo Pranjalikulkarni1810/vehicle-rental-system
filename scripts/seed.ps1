@@ -8,6 +8,7 @@ $size = @(); if ($Small) { $size = @("--small") }
 Invoke-Checked { & $Py -m app.db.init --drop }
 Invoke-Checked { & $Py -m app.seed.import_dataset @size }
 Invoke-Checked { & $Py -m app.ml.train --all }
+Invoke-Checked { & $Py -m app.ml.recommender }
 Invoke-Checked { & $Py -m app.jobs.nightly }
 Invoke-Checked { & $Py -m app.seed.scenario_demo }
 Invoke-Checked { & $Py -m app.seed.report }

@@ -21,6 +21,7 @@ Auth column: `-` public · `C` customer · `S` branch staff (own branch only) ·
 | `PATCH /api/auth/me` | C | `{name?, phone?, email?}` → updated profile. Same rules as registration (name 2–80 characters after trimming, 10-digit mobile starting 6–9, email pattern, lower-cased); another customer's email/phone → 409 `EMAIL_TAKEN` / `PHONE_TAKEN`; any other field (e.g. `licence_no`, which is read-only) → 422; nothing sent → 422 `NOTHING_TO_UPDATE` |
 | `GET /api/branches` | - | the 20 branches |
 | `GET /api/vehicle-types` | - | rows of `Vehicle_Type`: type, class, seats, base rate |
+| `POST /api/recommendations` | C | "Picked for you": `{pickup_branch_id, start, end, est_km, people, luggage: none/light/heavy, budget?}` → up to 6 free cars for that round trip, each a normal search result plus `match` (0-100), `reasons[]`, `warnings[]`, `scores{fit, taste, price, rating}`; also `profile`, `taste_source` (model/popularity), `weights` and the model's test metrics |
 | `POST /api/search` | C optional | `{vehicle_class?, vehicle_type?, min_seats, pickup_branch_id, drop_branch_id, start, end, est_km, driver_requested, min_price?, max_price?, sort}` → `{results[], lost_reason, loyalty_rate}`; each result has `price`, `price_breakdown`, `explanation`, `expected_value_score`, `quote_ref` (valid 15 min) |
 | `GET /api/quotes/{quote_ref}` | C | stored quote with request and breakdown |
 | `POST /api/bookings` | C | `{quote_ref, vehicle_id, driver_requested, accepted_price?}` → booking (201) |

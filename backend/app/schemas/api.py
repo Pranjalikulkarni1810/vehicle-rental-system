@@ -125,6 +125,16 @@ class SearchIn(BaseModel):
     sort: Literal["best_value", "price_asc", "price_desc", "rating_desc"] = "best_value"
 
 
+class RecommendIn(BaseModel):
+    pickup_branch_id: int
+    start: datetime
+    end: datetime
+    est_km: float = Field(gt=0, le=10000)
+    people: int = Field(default=1, ge=1, le=12)
+    luggage: Literal["none", "light", "heavy"] = "light"
+    budget: float | None = Field(default=None, gt=0, le=1_000_000)
+
+
 class BookingIn(BaseModel):
     quote_ref: str = Field(min_length=1)
     vehicle_id: int

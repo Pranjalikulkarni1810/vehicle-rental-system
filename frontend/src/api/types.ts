@@ -70,6 +70,29 @@ export interface SearchResponse {
   previous_trips?: number;
 }
 
+export interface Recommendation extends SearchResult {
+  match: number; // 0-100
+  reasons: string[];
+  warnings: string[];
+  scores: { fit: number; taste: number; price: number; rating: number };
+}
+
+export interface RecommendResponse {
+  results: Recommendation[];
+  considered: number;
+  lost_reason: string | null;
+  profile: { trips: number; favourite_type: string | null; types: Record<string, number> };
+  taste_source: "model" | "popularity";
+  weights: { fit: number; taste: number; price: number; rating: number };
+  model: {
+    available: boolean;
+    version?: string;
+    trained_at?: string;
+    metrics?: { k: number; customers_tested: number; hit_rate: number; popularity_hit_rate: number;
+      random_hit_rate: number; customers: number; vehicles: number; trips: number };
+  };
+}
+
 export interface Quote {
   quote_ref: string | null;
   vehicle_id: number;

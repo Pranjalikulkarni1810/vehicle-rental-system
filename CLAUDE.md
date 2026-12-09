@@ -13,6 +13,10 @@ models, the rating rules they drive (auto-maintenance, price cuts, driver priori
   starting and completing a trip with the final bill; cancelling a booking; rating after a completed trip
   with the comment saved in MongoDB; admin management of vehicles, branches, drivers and maintenance;
   branch-restricted staff access; and the MySQL constraints, triggers, procedures and views behind these.
+- Also in scope (added later at the team's request): the customer **"Picked for you"** page
+  (`/for-you`, `POST /api/recommendations`, `app/services/recommendations.py`) and its own model
+  `app/ml/recommender.py` (item-based collaborative filtering, trained by `python -m app.ml.recommender`,
+  popularity fallback). It is separate from the out-of-scope ML code above, which stays untouched.
 - The demo (`app/seed/scenario_demo.py`, `app/seed/demo_rehearsal.py`, `docs/DEMO.md`) covers only that
   core flow.
 
