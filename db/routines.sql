@@ -590,6 +590,14 @@ BEGIN
     IF v_res_status <> 'Available' THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'VEHICLE_NOT_AVAILABLE';
     END IF;
+    -- A LENT car (moved here by an executed plan) stays until its return date: bringing it back early would
+    -- undo the move it was lent for, and the optimizer would only propose the same move again.
+    IF v_date > DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+05:30'))
+       AND EXISTS (SELECT 1 FROM Relocation_Plan rp
+                    WHERE rp.Vehicle_ID = v_vehicle AND rp.Status = 'Executed' AND rp.To_Branch_ID = v_from
+                      AND rp.Planned_Date < v_date) THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'RETURN_NOT_DUE';
+    END IF;
     -- The car must not be booked within 6 hours of the planned midday (the spec's rule) ...
     IF EXISTS (SELECT 1 FROM Booking WHERE Vehicle_ID = v_vehicle AND Status IN ('Reserved','Active')
                  AND Start_Date < v_mid + INTERVAL 6 HOUR AND End_Date > v_mid - INTERVAL 6 HOUR) THEN

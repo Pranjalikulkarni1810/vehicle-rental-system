@@ -41,6 +41,7 @@ DB_ERRORS: dict[str, tuple[int, str]] = {
     "RATING_NOT_ALLOWED": (409, "You can only rate your own completed trips, once."),
     "PLAN_NOT_FOUND": (404, "Relocation plan not found."),
     "PLAN_NOT_APPROVED": (409, "Only approved plans can be executed."),
+    "RETURN_NOT_DUE": (409, "This car is lent to the other branch until its planned return date; execute the return on that day."),
 }
 
 

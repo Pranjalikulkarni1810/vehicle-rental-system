@@ -13,7 +13,8 @@ type Tab = "Vehicle" | "Driver";
 export default function RelocationPage() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<Tab>("Vehicle");
-  const [chartClass, setChartClass] = useState("FourWheeler");
+  const [pickedClass, setChartClass] = useState<string | null>(null);
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const q = useQuery({
     queryKey: ["plans"],
@@ -31,7 +32,19 @@ export default function RelocationPage() {
   });
 
   const summary = q.data?.summary;
-  const chartDate = summary?.chart.find((c) => c.class === chartClass)?.date;
+  // the chart opens on a class that is short somewhere (else four-wheelers), until one is picked
+  const chartClass = pickedClass
+    ?? ["FourWheeler", "TwoWheeler", "Driver"].find((k) => summary?.chart.some((c) => c.class === k && c.supply_before < c.demand))
+    ?? "FourWheeler";
+  const chartDates = useMemo(
+    () => [...new Set((summary?.chart ?? []).filter((c) => c.class === chartClass).map((c) => c.date))].sort(),
+    [summary, chartClass],
+  );
+  // default: the first day with a shortage, else the first day
+  const shortDay = chartDates.find((d) => summary?.chart.some((c) => c.class === chartClass && c.date === d && c.supply_before < c.demand));
+  const chartDate = pickedDate && chartDates.includes(pickedDate) ? pickedDate : shortDay ?? chartDates[0];
+  const days = chartDates.length;
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });  // YYYY-MM-DD in IST
   const chartRows = useMemo(
     () => (summary?.chart ?? []).filter((c) => c.class === chartClass && c.date === chartDate)
       .map((c) => ({ ...c, name: shortBranch(c.branch_name) })),
@@ -50,7 +63,7 @@ export default function RelocationPage() {
       {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       {summary && (
         <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Unmet bookings before" value={summary.unmet_before} hint="next 2 days, all classes" />
+          <StatCard label="Unmet bookings before" value={summary.unmet_before} hint={`next ${days} days, all classes`} />
           <StatCard label="Unmet after moves" value={summary.unmet_after} />
           <StatCard label="Cost of moves" value={rupees(summary.total_cost)} hint={`solver: ${summary.methods.join(", ")}`} />
           <StatCard label="Estimated value" value={rupees(summary.estimated_value)}
@@ -64,7 +77,7 @@ export default function RelocationPage() {
           </p>
           <p className="mt-1">
             {summary.unmet_before === 0
-              ? "For the next 2 days, each branch has at least as many free cars and drivers as its forecast demand × 1.15 (see the chart), so the optimizer leaves everything where it is. Moves appear when a branch is short and another has spare."
+              ? `For the next ${days} days, each branch has at least as many free cars and drivers as its forecast demand × 1.15 (see the chart), so the optimizer leaves everything where it is. Moves appear when a branch is short and another has spare.`
               : `${summary.unmet_before} bookings may go unserved, but every possible move costs more than the ${summary.unmet_penalty ? rupees(summary.unmet_penalty) : "penalty"} each saved booking is worth (the branches are in different cities), so the optimizer keeps the cars where they are.`}
           </p>
         </div>
@@ -73,9 +86,17 @@ export default function RelocationPage() {
         <section className="card mb-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold">Supply vs forecast demand on {istDate(chartDate)}</h2>
-            <select aria-label="Class" className="input w-48" value={chartClass} onChange={(e) => setChartClass(e.target.value)}>
-              <option value="FourWheeler">Four-wheelers</option><option value="TwoWheeler">Two-wheelers</option><option value="Driver">Drivers</option>
-            </select>
+            <div className="flex gap-2">
+              <select aria-label="Day" className="input w-52" value={chartDate} onChange={(e) => setPickedDate(e.target.value)}>
+                {chartDates.map((d) => {
+                  const short = summary?.chart.filter((c) => c.class === chartClass && c.date === d && c.supply_before < c.demand).length ?? 0;
+                  return <option key={d} value={d}>{istDate(d)}{short ? ` · ${short} short` : ""}</option>;
+                })}
+              </select>
+              <select aria-label="Class" className="input w-48" value={chartClass} onChange={(e) => setChartClass(e.target.value)}>
+                <option value="FourWheeler">Four-wheelers</option><option value="TwoWheeler">Two-wheelers</option><option value="Driver">Drivers</option>
+              </select>
+            </div>
           </div>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={chartRows}>
@@ -124,7 +145,9 @@ export default function RelocationPage() {
                         <button className="btn-secondary px-2 py-1" onClick={() => act.mutate({ id: p.plan_id, verb: "reject" })}>Reject</button>
                       </div>
                     )}
-                    {p.status === "Approved" && <button className="btn-primary px-2 py-1" onClick={() => act.mutate({ id: p.plan_id, verb: "execute" })}>Execute</button>}
+                    {p.status === "Approved" && (p.reason.startsWith("Return before") && p.planned_date.slice(0, 10) > today
+                      ? <span className="text-xs text-slate-500" title="The car is lent until then">Return due {istDate(p.planned_date)}</span>
+                      : <button className="btn-primary px-2 py-1" onClick={() => act.mutate({ id: p.plan_id, verb: "execute" })}>Execute</button>)}
                   </td>
                 </tr>
               ))}

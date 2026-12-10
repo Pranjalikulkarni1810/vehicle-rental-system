@@ -20,7 +20,7 @@ INSERT INTO Policy (Policy_Key, Policy_Value, Description) VALUES
  ('MAX_DRIVER_HOURS_PER_MONTH',     '208',   'Hard cap on driver booked hours per month (trigger)'),
  ('MAX_DRIVER_HOURS_PER_DAY',       '10',    'Driver working hours per booked day'),
  ('DEMAND_SAFETY_FACTOR',           '1.15',  'Plan stock for this much above forecast'),
- ('RELOCATION_LOOKAHEAD_DAYS',      '2',     'Relocation planning window in days'),
+ ('RELOCATION_LOOKAHEAD_DAYS',      '7',     'Relocation planning window in days'),
  ('RELOCATION_MIN_FREE_DAYS',       '3',     'A car is only lent to another branch if its next booking is at least this many days after the move'),
  ('RELOCATION_UNMET_PENALTY',       '5000',  'Rupees lost per unmet booking (optimizer penalty; about the profit of one booking)'),
  ('DRIVER_TRAVEL_COST_PER_KM',      '6',     'Rupees per km to move a driver between branches'),

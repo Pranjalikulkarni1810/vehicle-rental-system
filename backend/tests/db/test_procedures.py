@@ -304,6 +304,25 @@ def test_branch_at_follows_executed_relocation(db: Seeded) -> None:
     book(db, db.sedan2, tomorrow, tomorrow + timedelta(hours=5), pickup=db.branch_b)
 
 
+def test_lent_car_cannot_come_back_before_its_return_date(db: Seeded) -> None:
+    """Regression: executing the automatic return straight away undid the move it was lent for."""
+    now = db_now()
+    book(db, db.sedan2, now + timedelta(days=8), now + timedelta(days=9))  # next booking, from A
+    out = _plan(db, vehicle=db.sedan2, day=(now + timedelta(days=1)).date())
+    mysql.execute("UPDATE Relocation_Plan SET Status = 'Approved' WHERE Plan_ID = :p", {"p": out})
+    call_proc("sp_execute_relocation", [out, db.admin])
+    back = mysql.scalar("SELECT Plan_ID FROM Relocation_Plan WHERE Vehicle_ID = :v AND Status = 'Approved' "
+                        "AND From_Branch_ID = :b", {"v": db.sedan2, "b": db.branch_b})
+    assert back is not None
+    assert code_of(lambda: call_proc("sp_execute_relocation", [back, db.admin])) == "RETURN_NOT_DUE"
+    assert mysql.scalar("SELECT Branch_ID FROM Vehicle WHERE Vehicle_ID = :v", {"v": db.sedan2}) == db.branch_b
+    # on its planned date the return goes through
+    mysql.execute("UPDATE Relocation_Plan SET Planned_Date = DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+05:30')) "
+                  "WHERE Plan_ID = :p", {"p": back})
+    call_proc("sp_execute_relocation", [back, db.admin])
+    assert mysql.scalar("SELECT Branch_ID FROM Vehicle WHERE Vehicle_ID = :v", {"v": db.sedan2}) == db.branch_a
+
+
 def test_relocation_refused_when_vehicle_is_booked(db: Seeded) -> None:
     now = db_now()
     book(db, db.sedan1, now + timedelta(days=1, hours=2), now + timedelta(days=2))

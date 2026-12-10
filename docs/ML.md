@@ -61,7 +61,7 @@ time.
 
 ## 2. Relocation optimizer (`app/ml/relocation.py`)
 
-An integer program per class (two-wheelers, four-wheelers, drivers) and per day of the next 2 days. Days are
+An integer program per class (two-wheelers, four-wheelers, drivers) and per day of the next `RELOCATION_LOOKAHEAD_DAYS` days (7). Days are
 solved in order, and the moves of day 1 are applied before day 2 is solved.
 
 ```
