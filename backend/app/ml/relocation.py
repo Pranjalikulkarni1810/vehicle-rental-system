@@ -323,6 +323,7 @@ def generate_plans(days: int | None = None, write: bool = True, actor_id: int | 
     summary["estimated_value"] = round((summary["unmet_before"] - summary["unmet_after"]) * penalty
                                        - summary["total_cost"], 2)
     summary["plans"] = len(plans)
+    summary["unmet_penalty"] = penalty
     summary["chart"] = chart
     if write:
         run_id = registry.record_run("relocation", datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"),

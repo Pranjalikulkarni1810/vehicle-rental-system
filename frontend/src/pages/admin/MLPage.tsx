@@ -26,7 +26,12 @@ function headline(run: Run): string {
     const c = m.car as Record<string, number> | undefined;
     return c ? `car MAE ${c.mae} (baseline ${c.baseline_global_mean_mae})` : "";
   }
-  if (run.model_name === "relocation") return `${m.plans} plans, unmet ${m.unmet_before} → ${m.unmet_after}`;
+  if (run.model_name === "relocation") return `${m.plans} plan${m.plans === 1 ? "" : "s"}, unmet ${m.unmet_before} → ${m.unmet_after}`;
+  if (run.model_name === "recommender") {
+    const pct = (k: string) => `${((m[k] as number) * 100).toFixed(1)}%`;
+    return typeof m.hit_rate === "number"
+      ? `hit rate@10 ${pct("hit_rate")} (popular ${pct("popularity_hit_rate")}, random ${pct("random_hit_rate")})` : "";
+  }
   return "";
 }
 

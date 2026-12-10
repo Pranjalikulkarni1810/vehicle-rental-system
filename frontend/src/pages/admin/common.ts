@@ -89,6 +89,7 @@ export interface RelocationSummary {
   total_cost: number;
   estimated_value: number;
   plans: number;
+  unmet_penalty?: number;  // missing in summaries saved before it was added
   methods: string[];
   chart: { class: string; date: string; branch_id: number; branch_name: string; supply_before: number;
     supply_after: number; demand: number; capacity: number }[];

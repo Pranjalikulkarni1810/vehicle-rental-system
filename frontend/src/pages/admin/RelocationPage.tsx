@@ -53,7 +53,20 @@ export default function RelocationPage() {
           <StatCard label="Unmet bookings before" value={summary.unmet_before} hint="next 2 days, all classes" />
           <StatCard label="Unmet after moves" value={summary.unmet_after} />
           <StatCard label="Cost of moves" value={rupees(summary.total_cost)} hint={`solver: ${summary.methods.join(", ")}`} />
-          <StatCard label="Estimated value" value={rupees(summary.estimated_value)} hint="bookings saved × ₹1,500 − cost" />
+          <StatCard label="Estimated value" value={rupees(summary.estimated_value)}
+            hint={`bookings saved × ${summary.unmet_penalty ? rupees(summary.unmet_penalty) : "penalty"} − cost`} />
+        </div>
+      )}
+      {summary && summary.plans === 0 && (
+        <div role="status" className="card mb-6 border-l-4 border-l-indigo-500 text-sm text-slate-700">
+          <p className="font-semibold text-slate-900">
+            {summary.unmet_before === 0 ? "No moves needed: every branch has enough." : "No move is worth its cost."}
+          </p>
+          <p className="mt-1">
+            {summary.unmet_before === 0
+              ? "For the next 2 days, each branch has at least as many free cars and drivers as its forecast demand × 1.15 (see the chart), so the optimizer leaves everything where it is. Moves appear when a branch is short and another has spare."
+              : `${summary.unmet_before} bookings may go unserved, but every possible move costs more than the ${summary.unmet_penalty ? rupees(summary.unmet_penalty) : "penalty"} each saved booking is worth (the branches are in different cities), so the optimizer keeps the cars where they are.`}
+          </p>
         </div>
       )}
       {summary && chartRows.length > 0 && (
@@ -87,7 +100,9 @@ export default function RelocationPage() {
           Show expired and rejected plans
         </label>
       </div>
-      {q.data && plans.length === 0 && <EmptyState title="No plans yet." hint='Press "Generate plan" to run the optimizer.' />}
+      {q.data && plans.length === 0 && (summary
+        ? <EmptyState title={`No ${tab.toLowerCase()} moves in the latest run.`} hint='Press "Generate plan" to run the optimizer again with fresh stock and forecasts.' />
+        : <EmptyState title="No plans yet." hint='Press "Generate plan" to run the optimizer.' />)}
       {plans.length > 0 && (
         <div className="card overflow-x-auto p-0">
           <table className="min-w-full">

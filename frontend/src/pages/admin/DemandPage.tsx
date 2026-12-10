@@ -17,11 +17,13 @@ interface ForecastResponse {
 
 export default function DemandPage() {
   const branches = useBranches();
-  const [branch, setBranch] = useState("8");
+  const [picked, setPicked] = useState<string | null>(null);
+  const branch = picked ?? (branches.data?.[0] ? String(branches.data[0].id) : "");  // first branch until one is chosen
   const [cls, setCls] = useState("FourWheeler");
   const q = useQuery({
     queryKey: ["forecast", branch, cls],
     queryFn: () => api.get<ForecastResponse>("/api/admin/ml/forecast", { branch_id: branch, vehicle_class: cls }),
+    enabled: branch !== "",
   });
   const rows = useMemo(() => {
     if (!q.data) return [];
@@ -37,7 +39,7 @@ export default function DemandPage() {
       <PageTitle title="Demand forecast" subtitle="Requests per day = bookings + requests we could not serve (lost demand)."
         actions={
           <div className="flex gap-2">
-            <select aria-label="Branch" className="input w-56" value={branch} onChange={(e) => setBranch(e.target.value)}>
+            <select aria-label="Branch" className="input w-56" value={branch} onChange={(e) => setPicked(e.target.value)}>
               {branches.data?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
             <select aria-label="Class" className="input w-44" value={cls} onChange={(e) => setCls(e.target.value)}>
