@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import random
 import re
 import secrets
 from collections import defaultdict
@@ -46,7 +47,12 @@ from app.services import policy
 
 DATA = REPO_ROOT / "data" / "dataset"
 IST = timedelta(hours=5, minutes=30)
-CAPACITY = {"two": 12, "four": 30, "drivers": 15}  # per branch (assumption: not in the dataset)
+CAPACITY = {"two": 20, "four": 45, "drivers": 20}  # per branch (assumption: not in the dataset)
+# The dataset has only 20 vehicles per branch, so a search shows 6-10 cars. We add this many NEW vehicles per
+# branch (team decision, docs/DECISIONS.md). They have no past trips; their rates follow the dataset's own
+# rates for the same type. Fixed seed, so every import adds the same cars.
+EXTRA_PER_BRANCH = {"Two-Wheeler": 8, "Hatchback": 4, "Sedan": 4, "SUV": 3, "MUV": 3}
+EXTRA_SEED = 2026
 DEFAULT_SALARY = 22000.0
 JOINED_ON = date(2023, 11, 1)  # the dataset starts on 2023-11-25
 STATUS_MAP = {"Pending": "Reserved", "Confirmed": "Reserved", "Completed": "Completed", "Cancelled": "Cancelled"}
@@ -134,6 +140,37 @@ def branches(raw: list[dict[str, str]]) -> list[dict[str, Any]]:
                     "Address": street, "Latitude": lat, "Longitude": lng, "Contact_No": r["Contact_No"],
                     "Capacity_TwoWheeler": CAPACITY["two"], "Capacity_FourWheeler": CAPACITY["four"],
                     "Capacity_Driver": CAPACITY["drivers"]})
+    return out
+
+
+def extra_vehicles(raw_v: list[dict[str, str]], branch_rows: list[dict[str, Any]], today: date,
+                   interval: float, min_km: float) -> list[dict[str, Any]]:
+    """EXTRA_PER_BRANCH new vehicles at every branch, priced like the dataset's cars of the same type."""
+    rnd = random.Random(EXTRA_SEED)
+    rates: dict[str, list[float]] = defaultdict(list)
+    seats: dict[str, int] = {}
+    for v in raw_v:
+        rates[v["Type"]].append(float(v["Base_Rate"]))
+        seats[v["Type"]] = int(v["Seating_Cap"])
+    used = {v["Reg_No"] for v in raw_v}
+    next_id = max(int(v["Vehicle_ID"]) for v in raw_v) + 1
+    out = []
+    for br in branch_rows:
+        for vtype, count in EXTRA_PER_BRANCH.items():
+            for _ in range(count):
+                reg = ""
+                while not reg or reg in used:
+                    reg = (f"KA{rnd.randint(1, 99):02d}{chr(65 + rnd.randrange(26))}{chr(65 + rnd.randrange(26))}"
+                           f"{rnd.randint(1000, 9999)}")
+                used.add(reg)
+                mileage = rnd.randint(4000, 60000)
+                out.append({
+                    "Vehicle_ID": next_id, "Reg_No": reg, "Type": vtype, "Fuel_Type": None, "Year_Mfg": None,
+                    "Mileage_KM": mileage, "Next_Service_KM": mileage + round(interval), "Last_Service_Date": today,
+                    "Per_KM_Price_Basic": round(rnd.choice(rates[vtype]) / min_km, 2),
+                    "Vehicle_Condition": rnd.choices(["Excellent", "Good", "Fair"], [3, 5, 2])[0],
+                    "Status": "Available", "Branch_ID": br["Branch_ID"]})
+                next_id += 1
     return out
 
 
@@ -247,6 +284,9 @@ def build(small: bool = False) -> Imported:
         "Next_Service_KM": round(km.get(int(v["Vehicle_ID"]), 0.0)) + interval, "Last_Service_Date": today,
         "Per_KM_Price_Basic": round(float(v["Base_Rate"]) / min_km, 2), "Vehicle_Condition": v["Condition"],
         "Status": "Available", "Branch_ID": int(v["Branch_ID"])} for v in raw["vehicle"]]
+
+    out.tables["Vehicle"] += extra_vehicles(raw["vehicle"], out.tables["Branch"], today, interval, min_km)
+    rep["extra_vehicles_added"] = len(out.tables["Vehicle"]) - len(raw["vehicle"])
 
     out.tables["Driver"] = [{
         "Driver_ID": int(d["Driver_ID"]), "Name": d["Name"], "Phone": None, "Licence_No": d["Licence_No"],

@@ -53,7 +53,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function PickCard({ p, i, weights, onBook }: { p: Recommendation; i: number; weights: RecommendResponse["weights"]; onBook: () => void }) {
   const [open, setOpen] = useState(false);
-  const best = i === 0;
+  const best = i === 0 && !p.over_budget;
   return (
     <li className={`card card-hover group relative animate-rise overflow-hidden ${best ? "ring-2 ring-marigold" : ""}`} style={{ animationDelay: `${i * 90}ms` }}>
       {best && <span className="absolute right-0 top-0 rounded-bl-2xl bg-gradient-to-r from-marigold to-coral px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-indigo-950">Best match</span>}
@@ -257,6 +257,13 @@ export default function RecommendPage() {
                   </p>
                 )}
               </div>
+              {d.within_budget !== null && d.within_budget < d.results.length && (
+                <div role="status" className="mb-4 rounded-2xl bg-coral/10 px-4 py-3 text-sm text-slate-800 ring-1 ring-coral/30">
+                  {d.within_budget === 0
+                    ? "No free car fits your budget for this trip, so these are the cheapest options above it. Try a higher budget, fewer km or a shorter trip."
+                    : `Only ${d.within_budget} car${d.within_budget > 1 ? "s fit" : " fits"} your budget; the rest of the list is the cheapest options above it.`}
+                </div>
+              )}
               <ul className="space-y-4">
                 {d.results.map((p, i) => (
                   <PickCard key={p.quote_ref} p={p} i={i} weights={d.weights} onBook={() => navigate(`/book/${encodeURIComponent(p.quote_ref)}`)} />

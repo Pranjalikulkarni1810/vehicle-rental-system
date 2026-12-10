@@ -79,3 +79,26 @@ def test_uses_the_trained_model(db: Seeded) -> None:
     d = client.post("/api/recommendations", headers=login(), json=body(db)).json()
     assert d["taste_source"] == "model" and d["model"]["available"] is True
     assert d["profile"] == {"trips": 3, "favourite_type": "Sedan", "types": {"Sedan": 3}}
+
+
+def test_budget_is_a_hard_line(db: Seeded) -> None:
+    """Regression: a car far over the budget was shown as the best match."""
+    d = client.post("/api/recommendations", headers=login(), json=body(db, people=1, est_km=300)).json()
+    prices = sorted(p["price"] for p in d["results"])
+    assert len(prices) >= 2
+    budget = prices[0]  # only the cheapest car fits
+    d = client.post("/api/recommendations", headers=login(), json=body(db, people=1, est_km=300, budget=budget)).json()
+    assert d["within_budget"] >= 1
+    first = d["results"][0]
+    assert first["price"] <= budget and not first.get("over_budget")
+    seen_over = False
+    for p in d["results"]:  # every car within budget comes before every car over it
+        if p["price"] > budget:
+            seen_over = True
+            assert p["over_budget"] and f"₹{p['price'] - budget:,.0f} over your budget" in p["warnings"]
+        else:
+            assert not seen_over
+    # a budget nothing meets: list the cheapest first, all flagged
+    d = client.post("/api/recommendations", headers=login(), json=body(db, people=1, est_km=300, budget=1)).json()
+    assert d["within_budget"] == 0 and all(p["over_budget"] for p in d["results"])
+    assert [p["price"] for p in d["results"]] == sorted(p["price"] for p in d["results"])

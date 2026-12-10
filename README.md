@@ -3,7 +3,8 @@
 A web platform for a vehicle rental company with 20 branches in 20 Indian cities, built for a
 **Database Management Systems** course project. It runs on the **team dataset** in `data/dataset/`
 (8 tables: 20 branches, 5,000 customers, 400 vehicles, 200 drivers, 50,000 bookings, 35,000 trips,
-2,000 maintenance records, 25,000 ratings).
+2,000 maintenance records, 25,000 ratings). The importer adds 22 more vehicles per branch (840 in total) so
+every search has enough choice (docs/DECISIONS.md).
 
 - **Customers** search, see a dynamic price with an explanation, book, cancel and rate trips.
 - **Branch staff** start and complete trips at the counter.

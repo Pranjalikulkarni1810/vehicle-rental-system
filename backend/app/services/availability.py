@@ -16,7 +16,7 @@ from app.services.pricing_core import billing_days
 from app.util import iso, local_dt, now_utc
 
 QUOTE_VALID_MINUTES = 15
-MAX_RESULTS = 20
+MAX_RESULTS = 40
 SORTS = ("best_value", "price_asc", "price_desc", "rating_desc")
 
 

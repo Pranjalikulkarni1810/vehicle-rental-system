@@ -151,10 +151,19 @@ def recommend(customer_id: int, req: availability.SearchRequest, needs: TripNeed
         picks.append({**r, "match": round(100 * match), "reasons": (reasons + extra)[:4], "warnings": warnings,
                       "scores": {"fit": round(fit, 3), "taste": round(taste_s, 3), "price": round(price_s, 3),
                                  "rating": round(rating_s, 3)}})
-    picks.sort(key=lambda p: (-p["match"], p["price"], p["vehicle"]["id"]))
+    # A budget is a hard line: every car within it ranks above every car over it. Over-budget cars only fill
+    # the list when fewer than TOP_N fit, cheapest first, and carry a warning.
+    budget = needs.budget
+    within = [p for p in picks if budget is None or p["price"] <= budget]
+    over = [p for p in picks if budget is not None and p["price"] > budget]
+    within.sort(key=lambda p: (-p["match"], p["price"], p["vehicle"]["id"]))
+    over.sort(key=lambda p: (p["price"], -p["match"], p["vehicle"]["id"]))
+    for p in over:
+        p["over_budget"] = True
     fav = past_types.most_common(1)[0][0] if past_types else None
     return {
-        "results": picks[:TOP_N], "considered": n, "lost_reason": found["lost_reason"],
+        "results": (within + over)[:TOP_N], "considered": n, "lost_reason": found["lost_reason"],
+        "within_budget": len(within) if budget is not None else None,
         "profile": {"trips": len(past), "favourite_type": fav, "types": dict(past_types)},
         "taste_source": source, "weights": WEIGHTS, "model": recommender.info(),
     }

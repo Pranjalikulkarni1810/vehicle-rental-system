@@ -75,11 +75,13 @@ export interface Recommendation extends SearchResult {
   reasons: string[];
   warnings: string[];
   scores: { fit: number; taste: number; price: number; rating: number };
+  over_budget?: boolean;
 }
 
 export interface RecommendResponse {
   results: Recommendation[];
   considered: number;
+  within_budget: number | null; // cars at or under the budget; null when no budget was given
   lost_reason: string | null;
   profile: { trips: number; favourite_type: string | null; types: Record<string, number> };
   taste_source: "model" | "popularity";
