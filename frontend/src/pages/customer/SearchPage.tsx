@@ -10,7 +10,7 @@ import { api } from "../../api/client";
 import type { Branch, VehicleType } from "../../api/types";
 import { VehicleIcon } from "../../components/VehicleIcon";
 import { ErrorState, Spinner } from "../../components/ui";
-import { INDIA, SRI_LANKA, placeLabels } from "../../lib/indiaMap";
+import { INDIA, INDIA_ISLANDS, placeLabels } from "../../lib/indiaMap";
 import { localInputToUtc, rupees, toLocalInput } from "../../lib/format";
 import { type SearchForm, searchSchemaFor, suggestKm } from "../../lib/validation";
 
@@ -62,8 +62,9 @@ function BranchMap({ branches, pickup, drop, roundTrip, onPick }: {
 }) {
   const [hover, setHover] = useState<number | null>(null);
   // equirectangular projection; longitudes shrunk by cos(22°) so the country keeps its real shape
-  const LNG0 = 67.6, LAT1 = 36.2, SCALE = 17.2, KX = 0.93, W = 520, H = 540;
-  const x = (lng: number) => 10 + (lng - LNG0) * KX * SCALE;
+  // frame: 67.6°E-97.5°E, 37.6°N (top of Ladakh) to 6.4°N (Indira Point, Great Nicobar)
+  const LNG0 = 67.6, LAT1 = 37.6, SCALE = 16.6, KX = 0.93, W = 520, H = 540;
+  const x = (lng: number) => 28 + (lng - LNG0) * KX * SCALE;
   const y = (lat: number) => 10 + (LAT1 - lat) * SCALE;
   const outline = (pts: [number, number][]) => pts.map(([lng, lat], i) => `${i ? "L" : "M"}${x(lng).toFixed(1)} ${y(lat).toFixed(1)}`).join(" ") + "Z";
   const labels = useMemo(
@@ -88,9 +89,11 @@ function BranchMap({ branches, pickup, drop, roundTrip, onPick }: {
         </defs>
         <rect width={W} height={H} fill="url(#sea)" opacity=".7" />
         <text x={x(85.5)} y={y(14)} fontSize="11" letterSpacing="4" fill="#A79CC4" fontFamily="Manrope, sans-serif" fontWeight={700}>BAY OF BENGAL</text>
-        <text x={x(68.6)} y={y(6.6)} fontSize="11" letterSpacing="2.5" fill="#A79CC4" fontFamily="Manrope, sans-serif" fontWeight={700}>ARABIAN SEA</text>
-        <path d={outline(SRI_LANKA)} fill="url(#land)" stroke="#B9AEDA" strokeWidth="1.2" strokeLinejoin="round" />
-        <path d={outline(INDIA)} fill="url(#land)" stroke="#8F7FC4" strokeWidth="1.6" strokeLinejoin="round"
+        <text x={x(67.8)} y={y(9)} fontSize="11" letterSpacing="2.5" fill="#A79CC4" fontFamily="Manrope, sans-serif" fontWeight={700}>ARABIAN SEA</text>
+        {INDIA_ISLANDS.map((isl, i) => (
+          <path key={i} d={outline(isl)} fill="url(#land)" stroke="#8F7FC4" strokeWidth="0.8" strokeLinejoin="round" />
+        ))}
+        <path d={outline(INDIA)} fill="url(#land)" stroke="#8F7FC4" strokeWidth="1.2" strokeLinejoin="round"
           style={{ filter: "drop-shadow(0 4px 10px rgba(67,40,130,.12))" }} />
         {route && (
           <g>
