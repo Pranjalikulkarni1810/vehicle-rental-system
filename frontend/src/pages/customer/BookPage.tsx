@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ApiError, api } from "../../api/client";
-import type { Booking, Quote } from "../../api/types";
+import type { Alternative, Booking, Quote } from "../../api/types";
 import { PriceBreakdown } from "../../components/PriceBreakdown";
 import { showToast } from "../../components/Toast";
 import { EmptyState, ErrorState, Spinner } from "../../components/ui";
@@ -50,6 +50,14 @@ export default function BookPage() {
       if (err instanceof ApiError && err.code === "PRICE_CHANGED") setNewPrice(Number(err.details.new_price));
     },
   });
+  // Smart No: the database refused this booking, but sent the closest bookings it would accept
+  const refusal = book.error instanceof ApiError ? book.error : null;
+  const alternatives = (refusal?.details.alternatives as Alternative[] | undefined) ?? [];
+  const tryAlternative = (a: Alternative) => {
+    book.reset();
+    setNewPrice(null);
+    navigate(`/book/${encodeURIComponent(a.quote_ref)}`);
+  };
 
   if (q.isLoading) return <Spinner label="Loading your quote" />;
   if (q.error) return <ErrorState error={q.error} />;
@@ -110,6 +118,38 @@ export default function BookPage() {
           <div className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800" role="alert">
             The price changed from {rupees(quote.price)} to <strong>{rupees(newPrice)}</strong> since you searched
             (for example demand or a driver changed). Do you accept the new price?
+          </div>
+        )}
+
+        {alternatives.length > 0 && (
+          <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-4" role="alert" aria-label="Closest options">
+            <p className="text-sm font-semibold text-indigo-900">{refusal?.message}</p>
+            <p className="mt-1 text-xs text-indigo-800">
+              Our database refused this booking ({refusal?.code}), so we searched for the closest ones it accepts:
+            </p>
+            <ul className="mt-3 space-y-2">
+              {alternatives.map((a) => (
+                <li key={a.quote_ref} className="rounded-lg bg-paper p-3 shadow-sm">
+                  <p className="text-sm font-bold text-slate-900">{a.label}</p>
+                  <p className="text-xs text-slate-600">
+                    {a.vehicle.type} · {a.vehicle.seats} seats · {istDateTime(a.start)} to {istDateTime(a.end)}
+                  </p>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold">
+                      {rupees(a.price)}
+                      {a.price_diff !== null && Math.abs(a.price_diff) >= 1 && (
+                        <span className="ml-1 text-xs font-normal text-slate-500">
+                          ({a.price_diff > 0 ? "+" : "-"}{rupees(Math.abs(a.price_diff))})
+                        </span>
+                      )}
+                    </span>
+                    <button type="button" className="btn-primary px-3 py-1.5 text-xs" onClick={() => tryAlternative(a)}>
+                      Book this instead
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

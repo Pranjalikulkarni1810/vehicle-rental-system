@@ -6,6 +6,7 @@ import { Spinner } from "./components/ui";
 import { AdminLoginPage, LoginPage, RegisterPage } from "./pages/customer/AuthPages";
 import BookingsPage from "./pages/customer/BookingsPage";
 import BookPage from "./pages/customer/BookPage";
+import DealsPage from "./pages/customer/DealsPage";
 import ProfilePage from "./pages/customer/ProfilePage";
 import RatePage from "./pages/customer/RatePage";
 import ResultsPage from "./pages/customer/ResultsPage";
@@ -22,6 +23,8 @@ const Demand = lazy(() => import("./pages/admin/DemandPage"));
 const Ratings = lazy(() => import("./pages/admin/RatingsPage"));
 const Pricing = lazy(() => import("./pages/admin/PricingPage"));
 const ML = lazy(() => import("./pages/admin/MLPage"));
+const AdminDeals = lazy(() => import("./pages/admin/DealsPage"));
+const Reviews = lazy(() => import("./pages/admin/ReviewsPage"));
 
 export default function App() {
   return (
@@ -35,6 +38,7 @@ export default function App() {
             <Route path="/" element={<SearchPage />} />
             <Route path="/results" element={<ResultsPage />} />
             <Route path="/for-you" element={<RecommendPage />} />
+            <Route path="/deals" element={<DealsPage />} />
             <Route path="/book/:quoteRef" element={<BookPage />} />
             <Route path="/bookings" element={<BookingsPage />} />
             <Route path="/rate/:tripId" element={<RatePage />} />
@@ -54,6 +58,8 @@ export default function App() {
             <Route path="ratings" element={<Ratings />} />
             <Route path="pricing" element={<Pricing />} />
             <Route path="ml" element={<ML />} />
+            <Route path="deals" element={<AdminDeals />} />
+            <Route path="reviews" element={<Reviews />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

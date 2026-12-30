@@ -177,3 +177,65 @@ export interface MyStats {
   next_tier: { trips_needed: number; discount: number; trips_to_go: number } | null;
   tiers: { trips: number; discount: number }[];
 }
+
+// ---------------------------------------------------------------- novelty features
+/** Relocation Deal: a planned car move offered to customers as a cheap one-way trip. */
+export interface Deal {
+  deal_id: number;
+  plan_id: number;
+  status: "Open" | "Taken" | "Withdrawn";
+  discount_pct: number;
+  normal_price: number;
+  deal_price: number;
+  you_save: number;
+  pickup_at: string;
+  drop_by: string;
+  distance_km: number;
+  from: { id: number; city: string; name: string };
+  to: { id: number; city: string; name: string };
+  vehicle: { id: number; type: string; seats: number; fuel: string | null; condition: string; reg_no: string };
+  why: string;
+  // admin only
+  plan_cost?: number;
+  booking_id?: number | null;
+  customer_name?: string | null;
+  plan_status?: string;
+  company_saving?: number | null;
+}
+
+/** Smart No: a booking the database WOULD accept, offered when it refused the one asked for. */
+export interface Alternative {
+  kind: "same_car_new_time" | "no_driver" | "similar_car" | "other_type";
+  label: string;
+  quote_ref: string;
+  price: number;
+  price_diff: number | null;
+  start: string;
+  end: string;
+  vehicle: { id: number; type: string; seats: number; reg_no: string; condition: string };
+  driver_included: boolean;
+}
+
+export interface PartMention {
+  part: string;
+  keyword: string;
+  clause: string;
+  sentiment: number;
+  complaint: boolean;
+}
+
+export interface ServiceRequest {
+  request_id: number;
+  vehicle_id: number;
+  reg_no: string;
+  type: string;
+  branch: string;
+  city: string;
+  part: string;
+  mentions: number;
+  avg_sentiment: number;
+  status: "Open" | "Done" | "Dismissed";
+  created_at: string;
+  resolved_at: string | null;
+  evidence: string[];
+}

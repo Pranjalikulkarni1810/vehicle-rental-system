@@ -12,8 +12,8 @@ from app.config import settings
 from app.db import mongo, mysql
 from app.db.mysql import DbRuleError, call_proc
 from app.errors import ApiError, from_db_code
-from app.services import audit, driver_assignment, policy, pricing, rating_rules
-from app.util import now_utc, to_naive_utc
+from app.services import alternatives, audit, availability, driver_assignment, policy, pricing, rating_rules
+from app.util import now_utc, ser, to_naive_utc
 
 PRICE_TOLERANCE = 0.02  # re-priced quote may differ by at most 2 %
 
@@ -95,7 +95,8 @@ def create_booking(customer_id: int, quote_ref: str, vehicle_id: int, driver_req
     if driver_requested:  # step 3: choose the driver now (the winner is audited)
         driver = driver_assignment.choose(treq.pickup, treq.drop, treq.start, treq.end)
         if driver is None:
-            raise ApiError(409, "NO_DRIVER_AVAILABLE", "No driver is free for this trip any more.")
+            raise _smart_no(ApiError(409, "NO_DRIVER_AVAILABLE", "No driver is free for this trip any more."),
+                            customer_id, vehicle_id, treq, float(doc["shown_price"]))
 
     vehicle = mysql.fetch_one("SELECT * FROM v_vehicle_status WHERE Vehicle_ID = :v", {"v": vehicle_id})
     if vehicle is None:
@@ -115,7 +116,7 @@ def create_booking(customer_id: int, quote_ref: str, vehicle_id: int, driver_req
             treq.driver_requested, driver.driver_id if driver else None, res.price,
             str(doc["_id"]) if doc.get("_id") else None], out_params=1)
     except DbRuleError as exc:
-        raise from_db_code(exc.code) from exc
+        raise _smart_no(from_db_code(exc.code), customer_id, vehicle_id, treq, res.price) from exc
     booking_id = int(out[0])
 
     if doc.get("_id"):
@@ -129,6 +130,19 @@ def create_booking(customer_id: int, quote_ref: str, vehicle_id: int, driver_req
     detail["price_breakdown"] = res.breakdown
     detail["explanation"] = res.explanation
     return detail
+
+
+def _smart_no(err: ApiError, customer_id: int, vehicle_id: int, treq: pricing.TripRequest,
+              price: float) -> ApiError:
+    """Smart No: attach the closest bookings the database WOULD accept to a refusal."""
+    base = availability.SearchRequest(pickup=treq.pickup, drop=treq.drop, start=treq.start, end=treq.end,
+                                      est_km=treq.est_km, driver_requested=treq.driver_requested)
+    alts = alternatives.suggest(customer_id, vehicle_id, base, price, err.code)
+    if alts:
+        err.extra["alternatives"] = ser(alts)
+        audit.log("smart_no_offered", "Vehicle", vehicle_id, actor_type="customer", actor_id=customer_id,
+                  after={"refusal": err.code, "suggested": [a["kind"] for a in alts]})
+    return err
 
 
 # ------------------------------------------------------------------ read

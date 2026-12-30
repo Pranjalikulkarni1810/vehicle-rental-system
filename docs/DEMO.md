@@ -112,3 +112,16 @@ admin screens are `v_vehicle_status`, `v_branch_stock`, `v_customer_stats` and `
 
 **After the demo:** `make demo-reset` removes the demo customer's bookings, ratings and comments and restores the
 freed dataset reservations.
+
+## 9. Novelty features (3 min)
+
+Run `cd backend && .venv/Scripts/python -m app.seed.demo_novelty` once before the demo (safe to re-run).
+
+1. **Relocation Deals.** Customer → *Deals*: cheap one-way trips, each with "Why so cheap?". Take one; it shows in
+   *My bookings*. Admin → *Relocation deals*: every planned move has **Offer to customers** and **Company driver**;
+   *Plan a move* creates one by hand. Cancel the customer's booking and the deal is open again (trigger).
+2. **Smart No.** Get two quotes for the same car (search twice), book one, then pay for the other: the database
+   refuses it (`VEHICLE_OVERLAP`) and the page lists the closest bookings it will accept.
+3. **Review insights.** Admin → *Review insights*: type a review in the analyser (e.g. "no issues with the engine, but
+   the AC was not cooling") to see the part-by-part reading; below, service requests opened by repeated complaints,
+   with the comments as evidence. *Log service* closes one (inside `sp_log_service`).

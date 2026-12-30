@@ -542,6 +542,8 @@ BEGIN
 
   UPDATE Entity_Flag SET Status = 'Resolved', Resolved_At = UTC_TIMESTAMP()
    WHERE Entity_Type = 'Vehicle' AND Entity_ID = p_vehicle AND Flag_Type = 'NeedsService' AND Status = 'Open';
+  UPDATE Service_Request SET Status = 'Done', Resolved_At = UTC_TIMESTAMP()
+   WHERE Vehicle_ID = p_vehicle AND Status = 'Open';
 
   COMMIT;
 END $$
@@ -634,10 +636,68 @@ BEGIN
     UPDATE Driver SET Branch_ID = v_to WHERE Driver_ID = v_driver;
   END IF;
 
+  -- the company moved it itself, so the customer deal for this move (if any) is off
+  UPDATE Relocation_Deal SET Status = 'Withdrawn' WHERE Plan_ID = p_plan AND Status = 'Open';
+
   UPDATE Relocation_Plan
      SET Status = 'Executed', Executed_At = UTC_TIMESTAMP(), Decided_By = COALESCE(Decided_By, p_admin)
    WHERE Plan_ID = p_plan;
 
+  COMMIT;
+END $$
+
+-- ---------------------------------------------------------------------
+-- Novelty 1: a customer takes a Relocation Deal. The booking itself goes
+-- through sp_create_booking (all its checks, the vehicle row lock and the
+-- overlap trigger), so two customers can never take the same move. Then the
+-- deal is marked Taken and the plan Executed in one transaction; if an admin
+-- withdrew the deal meanwhile, the new booking is cancelled again.
+-- ---------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_take_relocation_deal $$
+CREATE PROCEDURE sp_take_relocation_deal(IN p_deal INT, IN p_customer INT, OUT p_booking_id INT)
+BEGIN
+  DECLARE v_status, v_plan_status VARCHAR(20);
+  DECLARE v_plan, v_vehicle, v_from, v_to INT;
+  DECLARE v_start, v_end DATETIME;
+  DECLARE v_km DECIMAL(8,1);
+  DECLARE v_price DECIMAL(10,2);
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+
+  SELECT d.Status, d.Plan_ID, d.Pickup_At, d.Drop_By, d.Deal_Price, rp.Status, rp.Vehicle_ID,
+         rp.From_Branch_ID, rp.To_Branch_ID, rp.Distance_KM
+    INTO v_status, v_plan, v_start, v_end, v_price, v_plan_status, v_vehicle, v_from, v_to, v_km
+    FROM Relocation_Deal d JOIN Relocation_Plan rp ON rp.Plan_ID = d.Plan_ID
+   WHERE d.Deal_ID = p_deal;
+
+  IF v_status IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'DEAL_NOT_FOUND';
+  END IF;
+  IF v_status <> 'Open' OR v_plan_status <> 'Approved' OR v_start <= UTC_TIMESTAMP() THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'DEAL_NOT_OPEN';
+  END IF;
+
+  -- one-way booking From -> To at the deal price (commits on its own)
+  CALL sp_create_booking(p_customer, v_vehicle, v_from, v_to, v_start, v_end, v_km, FALSE, NULL, v_price,
+                         CONCAT('DEAL-', p_deal), p_booking_id);
+
+  START TRANSACTION;
+  UPDATE Relocation_Deal SET Status = 'Taken', Booking_ID = p_booking_id
+   WHERE Deal_ID = p_deal AND Status = 'Open';
+  IF ROW_COUNT() = 0 THEN
+    -- withdrawn between our check and the booking: undo the booking
+    UPDATE Booking SET Status = 'Cancelled', Payment_Status = 'Refunded' WHERE Booking_ID = p_booking_id;
+    UPDATE Trip SET Status = 'Cancelled' WHERE Booking_ID = p_booking_id;
+    COMMIT;
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'DEAL_NOT_OPEN';
+  END IF;
+  -- the customer drives it: no company driver, no relocation cost
+  UPDATE Relocation_Plan SET Status = 'Executed', Executed_At = UTC_TIMESTAMP(), Cost = 0
+   WHERE Plan_ID = v_plan;
   COMMIT;
 END $$
 

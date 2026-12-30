@@ -327,7 +327,7 @@ def build(small: bool = False) -> Imported:
 
 
 # ------------------------------------------------------------------ writing
-TABLES = ["Rating", "Trip", "Booking", "Maintenance", "Relocation_Plan", "Demand_Forecast", "Price_Factor",
+TABLES = ["Relocation_Deal", "Service_Request", "Rating", "Trip", "Booking", "Maintenance", "Relocation_Plan", "Demand_Forecast", "Price_Factor",
           "Entity_Flag", "ML_Model_Run", "Admin_User", "Driver", "Vehicle", "Customer", "Branch"]
 
 

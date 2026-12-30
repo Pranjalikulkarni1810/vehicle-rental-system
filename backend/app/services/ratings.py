@@ -47,14 +47,17 @@ def submit(customer_id: int, trip_id: int, car: int, driver: int | None, value: 
     if mysql.scalar("SELECT COUNT(*) FROM Rating WHERE Trip_ID = :t", {"t": trip_id}):
         raise ApiError(409, "ALREADY_RATED", "You have already rated this trip.")
 
+    from app.services import review_issues  # local import: review_issues uses sentiment() from this module
+
     comment_ref = None
     text = (comment or "").strip()
+    parts = review_issues.analyse(text) if text else []
     if text:
         # rating_id is unknown until MySQL inserts the row, so use a unique placeholder first
         comment_ref = mongo.safe_insert("rating_comments", {
             "rating_id": f"pending-trip-{trip_id}", "trip_id": trip_id, "vehicle_id": int(trip["Vehicle_ID"]),
             "driver_id": trip["Driver_ID"], "customer_id": customer_id, "comment": text,
-            "sentiment": sentiment(text), "created_at": datetime.now(timezone.utc)})
+            "sentiment": sentiment(text), "parts": parts, "created_at": datetime.now(timezone.utc)})
         if comment_ref is None:
             log.warning("Comment for trip %s not stored: MongoDB unavailable", trip_id)
 
@@ -76,8 +79,11 @@ def submit(customer_id: int, trip_id: int, car: int, driver: int | None, value: 
     audit.log("rating_created", "Rating", rating_id, actor_type="customer", actor_id=customer_id,
               after={"trip_id": trip_id, "car": car, "driver": driver, "value": value})
     actions = rating_rules.run_for_trip(trip_id)
+    if comment_ref and parts:  # the comment is stored: see if it adds up to a service request
+        actions += [f"Service request: {r['part']} on vehicle {r['vehicle_id']} ({r['mentions']} complaints)"
+                    for r in review_issues.raise_requests(int(trip["Vehicle_ID"]), parts)]
     return {"rating_id": rating_id, "comment_ref": comment_ref, "comment_saved": bool(comment_ref) or not text,
-            "rule_actions": actions}
+            "rule_actions": actions, "parts_mentioned": parts}
 
 
 def _drop_comment(ref: str | None) -> None:

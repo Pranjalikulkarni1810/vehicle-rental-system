@@ -21,7 +21,17 @@ from app.db import mongo, mysql
 from app.db.mysql import DbRuleError
 from app.errors import ApiError, from_db_code
 from app.ml import registry
-from app.routers import admin_bookings, admin_fleet, admin_ml, admin_relocation, auth, customers, reports, search
+from app.routers import (
+    admin_bookings,
+    admin_fleet,
+    admin_ml,
+    admin_relocation,
+    auth,
+    customers,
+    novelty,
+    reports,
+    search,
+)
 
 logging.basicConfig(level=settings.log_level)
 log = logging.getLogger("app")
@@ -43,7 +53,7 @@ app = FastAPI(title="Intelligent Vehicle Rental System", version="1.0.0", lifesp
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
 
-for r in (auth, search, customers, admin_bookings, admin_fleet, admin_relocation, admin_ml, reports):
+for r in (auth, search, customers, admin_bookings, admin_fleet, admin_relocation, admin_ml, reports, novelty):
     app.include_router(r.router)
 
 

@@ -142,4 +142,25 @@ BEGIN
   END IF;
 END $$
 
+-- ---------------------------------------------------------------------
+-- Novelty 1: if a customer cancels a booking that took a Relocation Deal,
+-- the deal opens again and the move goes back to the admins (with its
+-- original company-driver cost), so the car still gets where it is needed.
+-- ---------------------------------------------------------------------
+DROP TRIGGER IF EXISTS trg_deal_reopen_on_cancel $$
+CREATE TRIGGER trg_deal_reopen_on_cancel AFTER UPDATE ON Booking
+FOR EACH ROW
+BEGIN
+  DECLARE v_plan INT;
+  DECLARE v_cost DECIMAL(10,2);
+  IF NEW.Status = 'Cancelled' AND OLD.Status <> 'Cancelled' THEN
+    SELECT Plan_ID, Plan_Cost INTO v_plan, v_cost FROM Relocation_Deal
+     WHERE Booking_ID = NEW.Booking_ID AND Status = 'Taken';
+    IF v_plan IS NOT NULL THEN
+      UPDATE Relocation_Deal SET Status = 'Open', Booking_ID = NULL WHERE Booking_ID = NEW.Booking_ID;
+      UPDATE Relocation_Plan SET Status = 'Approved', Executed_At = NULL, Cost = v_cost WHERE Plan_ID = v_plan;
+    END IF;
+  END IF;
+END $$
+
 DELIMITER ;

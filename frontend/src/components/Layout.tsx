@@ -41,6 +41,7 @@ export function CustomerLayout() {
                 <span className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 animate-glow rounded-full bg-marigold" aria-hidden />Picked for you</span>
               </NavLink>
             )}
+            {isCustomer && <NavLink to="/deals" className={navClass}>Deals</NavLink>}
             {isCustomer && <NavLink to="/bookings" className={navClass}>My bookings</NavLink>}
             {isCustomer && <NavLink to="/profile" className={navClass}>Profile</NavLink>}
             {isCustomer ? (
@@ -93,8 +94,10 @@ const ADMIN_MENU: { group: string; items: MenuItem[] }[] = [
   ] },
   { group: "Insights", items: [
     { to: "/admin/relocation", label: "Relocation", icon: "relocation" },
+    { to: "/admin/deals", label: "Relocation deals", icon: "ticket" },
     { to: "/admin/demand", label: "Demand forecast", icon: "demand" },
     { to: "/admin/ratings", label: "Ratings & flags", icon: "ratings" },
+    { to: "/admin/reviews", label: "Review insights", icon: "flag" },
     { to: "/admin/pricing", label: "Price explain", icon: "pricing" },
     { to: "/admin/ml", label: "ML models", icon: "ml" },
   ] },

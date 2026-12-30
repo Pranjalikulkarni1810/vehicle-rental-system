@@ -58,8 +58,8 @@ export default function DemandPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} />
                 <XAxis dataKey="date" fontSize={11} /><YAxis fontSize={12} />
                 <Tooltip /><Legend />
-                <Line dataKey="actual" name="Actual requests" stroke={CHART.slate} strokeWidth={2} dot={false} connectNulls={false} />
-                <Line dataKey="forecast" name="Forecast" stroke={CHART.indigo} strokeWidth={2} strokeDasharray="6 3" dot />
+                <Line isAnimationActive={false} dataKey="actual" name="Actual requests" stroke={CHART.slate} strokeWidth={2} dot={false} connectNulls={false} />
+                <Line isAnimationActive={false} dataKey="forecast" name="Forecast" stroke={CHART.indigo} strokeWidth={2} strokeDasharray="6 3" dot />
               </LineChart>
             </ResponsiveContainer>
           </section>

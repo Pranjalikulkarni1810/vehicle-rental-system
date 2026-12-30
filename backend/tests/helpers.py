@@ -9,7 +9,8 @@ from functools import lru_cache
 from app.db import mysql
 
 DATA_TABLES = [
-    "Rating", "Trip", "Booking", "Maintenance", "Relocation_Plan", "Demand_Forecast", "Price_Factor",
+    "Relocation_Deal", "Service_Request", "Rating", "Trip", "Booking", "Maintenance", "Relocation_Plan",
+    "Demand_Forecast", "Price_Factor",
     "Entity_Flag", "ML_Model_Run", "Admin_User", "Driver", "Vehicle", "Customer", "Branch",
 ]
 CUSTOMER_PASSWORD = "Demo@1234"

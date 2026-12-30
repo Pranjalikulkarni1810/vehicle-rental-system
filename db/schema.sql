@@ -325,6 +325,60 @@ CREATE TABLE IF NOT EXISTS Entity_Flag (
   CONSTRAINT uq_flag_one_open UNIQUE (Open_Key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ---------------------------------------------------------------------
+-- Novelty 1: Relocation Deals. A planned vehicle move (Relocation_Plan) can be
+-- offered to customers as a discounted one-way trip instead of paying a
+-- company driver. One OPEN deal per plan at most (same generated-column trick
+-- as Entity_Flag); a TAKEN deal always points to the booking that took it.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS Relocation_Deal (
+  Deal_ID      INT AUTO_INCREMENT PRIMARY KEY,
+  Plan_ID      INT NOT NULL,
+  Discount_Pct TINYINT NOT NULL,
+  Normal_Price DECIMAL(10,2) NOT NULL,
+  Deal_Price   DECIMAL(10,2) NOT NULL,
+  Plan_Cost    DECIMAL(10,2) NOT NULL,   -- what a company driver would have cost (the saving)
+  Pickup_At    DATETIME NOT NULL,        -- UTC
+  Drop_By      DATETIME NOT NULL,
+  Status       ENUM('Open','Taken','Withdrawn') NOT NULL DEFAULT 'Open',
+  Booking_ID   INT NULL,
+  Offered_By   INT NULL,
+  Created_At   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  Open_Key     INT GENERATED ALWAYS AS (IF(Status = 'Open', Plan_ID, NULL)) STORED,
+  CONSTRAINT uq_deal_one_open  UNIQUE (Open_Key),
+  CONSTRAINT uq_deal_booking   UNIQUE (Booking_ID),
+  CONSTRAINT fk_deal_plan    FOREIGN KEY (Plan_ID)    REFERENCES Relocation_Plan(Plan_ID) ON DELETE RESTRICT,
+  CONSTRAINT fk_deal_booking FOREIGN KEY (Booking_ID) REFERENCES Booking(Booking_ID)      ON DELETE RESTRICT,
+  CONSTRAINT fk_deal_admin   FOREIGN KEY (Offered_By) REFERENCES Admin_User(Admin_ID)    ON DELETE SET NULL,
+  CONSTRAINT ck_deal_discount CHECK (Discount_Pct BETWEEN 10 AND 90),
+  CONSTRAINT ck_deal_price    CHECK (Deal_Price >= 0 AND Deal_Price <= Normal_Price),
+  CONSTRAINT ck_deal_window   CHECK (Drop_By > Pickup_At),
+  CONSTRAINT ck_deal_taken    CHECK (Status <> 'Taken' OR Booking_ID IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- Novelty 3: Service requests raised from customer reviews. The review
+-- analyser finds which PART of a car customers complain about (comment text
+-- lives in MongoDB); two complaints about the same part open one request.
+-- Logging a service for the car (sp_log_service) closes its open requests.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS Service_Request (
+  Request_ID  INT AUTO_INCREMENT PRIMARY KEY,
+  Vehicle_ID  INT NOT NULL,
+  Part        ENUM('AC','Brakes','Tyres','Engine','Electrical','Interior','Steering') NOT NULL,
+  Mentions    INT NOT NULL,
+  Avg_Sentiment DECIMAL(4,3) NOT NULL,
+  Last_Comment VARCHAR(255) NOT NULL,
+  Status      ENUM('Open','Done','Dismissed') NOT NULL DEFAULT 'Open',
+  Created_At  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  Resolved_At DATETIME NULL,
+  Open_Key    VARCHAR(40) GENERATED ALWAYS AS (IF(Status = 'Open', CONCAT(Vehicle_ID, ':', Part), NULL)) STORED,
+  CONSTRAINT uq_request_one_open UNIQUE (Open_Key),
+  CONSTRAINT fk_request_vehicle FOREIGN KEY (Vehicle_ID) REFERENCES Vehicle(Vehicle_ID) ON DELETE RESTRICT,
+  CONSTRAINT ck_request_mentions CHECK (Mentions >= 1),
+  CONSTRAINT ck_request_sentiment CHECK (Avg_Sentiment BETWEEN -1 AND 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- =====================================================================
 -- Indexes required by the specification.
 -- MySQL 8.4 has no "CREATE INDEX IF NOT EXISTS", so on a re-run
@@ -339,3 +393,5 @@ CREATE INDEX ix_vehicle_branch_status   ON Vehicle (Branch_ID, Status);
 CREATE INDEX ix_maint_vehicle_date      ON Maintenance (Vehicle_ID, Service_Date);
 CREATE INDEX ix_reloc_status_date       ON Relocation_Plan (Status, Planned_Date);
 CREATE INDEX ix_flag_entity             ON Entity_Flag (Entity_Type, Entity_ID, Status);
+CREATE INDEX ix_deal_status_pickup       ON Relocation_Deal (Status, Pickup_At);
+CREATE INDEX ix_request_status          ON Service_Request (Status, Vehicle_ID);

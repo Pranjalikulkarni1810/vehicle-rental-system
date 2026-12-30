@@ -18,11 +18,16 @@ from app.services import policy, pricing
 from app.util import ser, to_naive_utc
 
 router = APIRouter(prefix="/api/admin", tags=["admin: machine learning"])
+FORECAST_DAYS = 7
 
 
 @router.get("/ml/forecast")
 def get_forecast(branch_id: int | None = None, vehicle_class: str | None = None, history_days: int = Query(28, le=90),
                  _: CurrentUser = Depends(require_admin)) -> dict[str, Any]:
+    # The nightly job may not have run (e.g. the laptop was off): never show an expired or half-expired forecast.
+    newest = mysql.scalar("SELECT MAX(Forecast_Date) FROM Demand_Forecast")
+    if newest is None or newest < data.today_local() + timedelta(days=FORECAST_DAYS - 1):
+        forecast.forecast_next(FORECAST_DAYS)
     fc = forecast.stored_forecast(branch_id, vehicle_class)
     hist = data.daily_demand(until=data.yesterday_local())
     if len(hist):
