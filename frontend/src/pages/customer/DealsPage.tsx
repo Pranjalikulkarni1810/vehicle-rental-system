@@ -33,8 +33,8 @@ export default function DealsPage() {
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-marigold">Relocation deals</p>
         <h1 className="mt-2 max-w-2xl text-3xl leading-tight sm:text-4xl">Drive a car where it is needed. Pay a fraction.</h1>
         <p className="mt-3 max-w-2xl text-sm text-indigo-100">
-          Our demand forecast tells us which cities will run short of cars. Instead of paying a driver to move a car there
-          empty, we offer the trip to you at a big discount. You get a cheap one-way ride, the car gets where it is needed.
+          Sometimes a car has to move to another city. Instead of paying a driver to take it there empty, we offer the trip
+          to you at a big discount. You get a cheap one-way ride, the car gets where it is needed.
         </p>
       </section>
 

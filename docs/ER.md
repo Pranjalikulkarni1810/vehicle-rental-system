@@ -29,6 +29,10 @@ erDiagram
     Admin_User |o--o{ Relocation_Plan : "decided by"
     Branch ||--o{ Demand_Forecast : "for"
     Branch ||--o{ Price_Factor : "for"
+    Relocation_Plan ||--o{ Relocation_Deal : "offered as"
+    Booking |o--o| Relocation_Deal : "taken by"
+    Admin_User |o--o{ Relocation_Deal : "offered by"
+    Vehicle ||--o{ Service_Request : "complaints about"
 
     Branch {
         int Branch_ID PK
@@ -162,6 +166,33 @@ erDiagram
         enum Status
         int Decided_By FK
         datetime Executed_At
+    }
+    Relocation_Deal {
+        int Deal_ID PK
+        int Plan_ID FK
+        tinyint Discount_Pct
+        decimal Normal_Price
+        decimal Deal_Price
+        decimal Plan_Cost
+        datetime Pickup_At
+        datetime Drop_By
+        enum Status
+        int Booking_ID FK,UK
+        int Offered_By FK
+        datetime Created_At
+        int Open_Key UK "generated"
+    }
+    Service_Request {
+        int Request_ID PK
+        int Vehicle_ID FK
+        enum Part
+        int Mentions
+        decimal Avg_Sentiment
+        varchar Last_Comment
+        enum Status
+        datetime Created_At
+        datetime Resolved_At
+        varchar Open_Key UK "generated"
     }
     Demand_Forecast {
         int Branch_ID PK,FK
